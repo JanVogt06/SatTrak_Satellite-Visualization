@@ -17,11 +17,17 @@ namespace Satellites
         public float earthModeModelDistance = 2000000f;
 
         [Header("Space Mode")]
-        [Tooltip("Sphere size in space mode")]
-        public float sphereSize = 20000f;
+        [Tooltip("Size of the ISS model in space mode relative to the satellite's own scale")]
+        public float issSpaceSize = 150f;
+
+        [Tooltip("Self-illumination of the ISS model in space mode, so it stays visible on the night side")]
+        public Color issSpaceGlow = new(0.45f, 0.45f, 0.45f);
+
+        private static readonly int EmissiveFactor = Shader.PropertyToID("emissiveFactor");
+        private MaterialPropertyBlock _glow;
 
         private GameObject _modelInstance;
-        private GameObject _spaceSphere;
+        private float _modelExtent;
         private bool _lastMode;
         private bool _lastModelVisible;
 
@@ -89,7 +95,6 @@ namespace Satellites
                 ? specialModelFile
                 : modelFiles != null && modelFiles.Length > 0 ? modelFiles[Random.Range(0, modelFiles.Length)] : null;
 
-            CreateOrUpdateSpaceSphere();
             return _modelFile != null;
         }
 
@@ -107,42 +112,12 @@ namespace Satellites
             _modelInstance = instance;
             _modelInstance.transform.localPosition = Vector3.zero;
             _modelInstance.transform.localRotation = Quaternion.identity;
-            NormalizeSatelliteSize();
+            MeasureModel();
             UpdateVisibility();
         }
 
-        private void CreateOrUpdateSpaceSphere()
+        private void MeasureModel()
         {
-
-            if (_spaceSphere != null)
-            {
-                Destroy(_spaceSphere);
-            }
-
-            if (!_isISS) return;
-
-            _spaceSphere = Primitives.Sphere("SpaceSphere", 8);
-            _spaceSphere.transform.SetParent(transform);
-            _spaceSphere.transform.localPosition = Vector3.zero;
-
-            _spaceSphere.transform.localScale = Vector3.one * 50f;
-
-            Material issMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            issMaterial.color = Color.yellow;
-            issMaterial.EnableKeyword("_EMISSION");
-            issMaterial.SetColor("_EmissionColor", Color.yellow * 0.5f);
-            _spaceSphere.GetComponent<MeshRenderer>().sharedMaterial = issMaterial;
-
-            bool isEarthMode = zoomController && zoomController.targetCamera &&
-                               zoomController.targetCamera.fieldOfView < fovThreshold;
-            _spaceSphere.SetActive(!isEarthMode);
-        }
-
-        private void NormalizeSatelliteSize()
-        {
-
-            float targetSize = (_isISS || _isSpecial) ? 100000f : 40000f;
-
             var filters = _modelInstance.GetComponentsInChildren<MeshFilter>(true);
             if (filters.Length == 0) return;
 
@@ -163,12 +138,24 @@ namespace Satellites
             }
             if (!any) return;
 
-            float maxDimension = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-            if (maxDimension > 0)
+            _modelExtent = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        }
+
+        private void ApplyModelLook(bool isEarthMode)
+        {
+            if (_modelExtent <= 0) return;
+            float targetSize = !isEarthMode ? issSpaceSize * transform.lossyScale.x
+                : (_isISS || _isSpecial) ? 100000f : 40000f;
+            _modelInstance.transform.localScale = Vector3.one * (targetSize / _modelExtent);
+
+            if (!_isISS) return;
+            if (_glow == null)
             {
-                float scaleFactor = targetSize / maxDimension;
-                _modelInstance.transform.localScale = Vector3.one * scaleFactor;
+                _glow = new MaterialPropertyBlock();
+                _glow.SetColor(EmissiveFactor, issSpaceGlow);
             }
+            foreach (var renderer in _modelInstance.GetComponentsInChildren<Renderer>(true))
+                renderer.SetPropertyBlock(isEarthMode ? null : _glow);
         }
 
         private void UpdateVisibility()
@@ -179,13 +166,15 @@ namespace Satellites
                                 (camera.transform.position - transform.position).sqrMagnitude <
                                 earthModeModelDistance * earthModeModelDistance;
 
-            if (_modelInstance != null)
-                _modelInstance.SetActive(modelVisible);
-            else if (modelVisible && !_loading && _modelFile != null)
-                LoadModel();
+            bool showModel = modelVisible || (_isISS && !isEarthMode);
 
-            if (_spaceSphere != null)
-                _spaceSphere.SetActive(!isEarthMode);
+            if (_modelInstance != null)
+            {
+                _modelInstance.SetActive(showModel);
+                ApplyModelLook(isEarthMode);
+            }
+            else if (showModel && !_loading && _modelFile != null)
+                LoadModel();
             _lastMode = isEarthMode;
             _lastModelVisible = modelVisible;
         }
@@ -194,8 +183,6 @@ namespace Satellites
         {
             if (_modelInstance != null)
                 Destroy(_modelInstance);
-            if (_spaceSphere != null)
-                Destroy(_spaceSphere);
         }
     }
 
