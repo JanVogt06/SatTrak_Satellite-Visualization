@@ -164,6 +164,15 @@ model now streams on demand, the first load halved again to about 26 MB, satelli
 uses real coordinates, and the text renders sharp after the TextMesh Pro shaders were brought
 up to date. The project moved to Unity 6000.6.7f1. Each is written up below.
 
+**City search and the ISS.** Picking a city flew to the first place with that name, because
+the rows were looked up by name: of the two Jenas, the one in Germany was never reachable. The
+row now hands its own entry over, and exact matches sort first, then prefixes. In space mode
+the ISS is its own model, about 1500 km across so it reads at globe distance, with a grey
+`emissiveFactor` through a property block so it stays visible on the night side; earth mode
+clears the block. The other satellites stay instanced spheres on purpose: 16000 glTF models
+would cost millions of triangles and over a hundred draws per model type, for objects a pixel
+or two wide at that distance.
+
 **Performance and caching.** The ISS model now loads on demand, distant satellite models are
 hidden in earth mode, the build files carry content hashes, and the free fly speed follows the
 altitude. Each is written up below, under the asset budget and the open items.
