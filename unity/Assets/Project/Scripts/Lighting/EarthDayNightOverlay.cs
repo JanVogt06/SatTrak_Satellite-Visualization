@@ -37,8 +37,7 @@ public class EarthDayNightOverlay : MonoBehaviour
     void CreateShadowSphere()
     {
 
-        shadowSphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        shadowSphere.name = "Earth Shadow Overlay";
+        shadowSphere = Primitives.Sphere("Earth Shadow Overlay", 128);
         shadowSphere.transform.SetParent(transform);
 
         if (georeference != null)
@@ -60,8 +59,6 @@ public class EarthDayNightOverlay : MonoBehaviour
         sphereRenderer.material = overlayMaterial;
         sphereRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sphereRenderer.receiveShadows = false;
-
-        Destroy(shadowSphere.GetComponent<Collider>());
 
         UpdateShaderProperties();
     }

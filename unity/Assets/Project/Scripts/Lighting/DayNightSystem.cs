@@ -137,8 +137,7 @@ public class DayNightSystem : MonoBehaviour
     void CreateTerminatorPlane()
     {
 
-        terminatorPlane = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        terminatorPlane.name = "Terminator";
+        terminatorPlane = Primitives.Quad("Terminator");
 
         terminatorPlane.transform.localScale = new Vector3(15000000, 15000000, 1);
 
@@ -152,8 +151,6 @@ public class DayNightSystem : MonoBehaviour
         terminatorPlane.GetComponent<Renderer>().material = terminatorMat;
 
         terminatorPlane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        Destroy(terminatorPlane.GetComponent<Collider>());
     }
 
     void UpdateTerminator(Vector3 sunDirection)
