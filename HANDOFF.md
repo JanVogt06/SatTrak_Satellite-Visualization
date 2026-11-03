@@ -13,7 +13,7 @@ The goal is to publish it as a WebGL build served from a container, installable 
 
 | | |
 | --- | --- |
-| Unity | 6000.6.0f1 |
+| Unity | 6000.6.7f1 |
 | Runs in the editor | yes, no account or API key needed |
 | WebGL build | works, 139 MB on disk, 51 MB first load, 5 to 10 minutes on a warm library |
 | Container | rebuilt on Unity 6 and verified end to end through nginx, music cache rule included |
@@ -247,7 +247,7 @@ the result as an artifact — use that to check a change before tagging. The fir
 one to three hours because the Unity library cache is cold; later runs reuse it.
 
 CI needs `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE`. GameCI publishes
-`unityci/editor:ubuntu-6000.6.0f1-webgl-3`. The licence is proven on Unity 6: the `v0.4.0` run
+`unityci/editor:ubuntu-6000.6.7f1-webgl-3`. The licence is proven on Unity 6: the `v0.4.0` run
 activated it and compiled the whole project.
 
 That run still failed, and the cause is worth knowing. With **Name Files As Hashes** turned on,
@@ -546,7 +546,7 @@ into "keep the previous data" rather than breaking, but do not poll it.
   the API updater does not run in batch mode and you get compile errors that are not real.
 
   ```bash
-  /Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Contents/MacOS/Unity \
+  /Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/MacOS/Unity \
     -batchmode -quit -nographics -accept-apiupdate -buildTarget WebGL \
     -projectPath unity -logFile /tmp/unity.log
   ```

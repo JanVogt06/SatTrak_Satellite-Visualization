@@ -47,7 +47,7 @@ three line TLE format, and the runtime does the same check before accepting a re
 
 ## Requirements
 
-- Unity 6000.6.0f1
+- Unity 6000.6.7f1
 - Git LFS
 
 ## Setup
