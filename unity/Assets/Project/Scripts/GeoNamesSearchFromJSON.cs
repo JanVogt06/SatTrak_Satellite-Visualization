@@ -49,7 +49,6 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     [Tooltip("Camera altitude in meters when flying to a city")]
     public double earthViewAltitude = 40000;
 
-    private readonly Dictionary<string, LocationEntry> _lookup = new();
 
     private int _currentPage = 0;
     private int _totalPages = 1;
@@ -84,9 +83,6 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     private void Awake()
     {
         _allLocations = CityDatabase.Read(cityDatabase.bytes);
-
-        foreach (var e in _allLocations)
-            _lookup[e.name] = e;
 
         _nameAsc = _allLocations;
         _nameDesc = Enumerable.Reverse(_allLocations).ToList();
@@ -219,7 +215,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             tmps[0].text = entry.name;
             tmps[1].text = $"Lat: {entry.lat:F4}  Lon: {entry.lon:F4}";
 
-            row.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(entry.name));
+            row.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(entry));
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
@@ -244,9 +240,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         pageLabel.text = L("GameScene", "PageLabel", 1, _totalPages);
     }
 
-    private void OnItemSelected(string placeName)
+    private void OnItemSelected(LocationEntry entry)
     {
-        LocationEntry entry = _lookup[placeName];
         StartCoroutine(SwitchSpaceThenZoom(entry));
 
         panel.SetActive(false);
@@ -288,8 +283,12 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             filterDropdown.SetValueWithoutNotify(0);
         }
 
+        var trimmed = query.Trim();
         _filtered = _allLocations
-            .Where(l => l.name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            .Select(l => (entry: l, at: l.name.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase)))
+            .Where(m => m.at >= 0)
+            .OrderBy(m => m.entry.name.Length == trimmed.Length ? 0 : m.at == 0 ? 1 : 2)
+            .Select(m => m.entry)
             .ToList();
 
         _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
