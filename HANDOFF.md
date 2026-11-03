@@ -15,7 +15,7 @@ The goal is to publish it as a WebGL build served from a container, installable 
 | --- | --- |
 | Unity | 6000.6.7f1 |
 | Runs in the editor | yes, no account or API key needed |
-| WebGL build | works, 139 MB on disk, 51 MB first load, 5 to 10 minutes on a warm library |
+| WebGL build | works, 26 MB first load, models stream on demand, 5 to 10 minutes on a warm library |
 | Container | rebuilt on Unity 6 and verified end to end through nginx, music cache rule included |
 | Release | `v0.3.0` is the last published release; the `v0.4.0` run failed in CI and published nothing |
 | Open blocker | none — the menu, the localization and the language switch all work in the browser |
@@ -59,7 +59,7 @@ Add `unity/` as a project in Unity Hub. There is no token or config file to fill
 
 ## What changed
 
-103 commits, in nine blocks.
+120 commits, in ten blocks.
 
 **Cleanup.** The repository was restructured: `unity/Assets/Project` holds everything
 written for this project, `unity/Assets/ThirdParty` holds vendored assets. Dead code and
@@ -98,7 +98,10 @@ agreement to 0.0000 mm, determinant −1.000, and the earth centre lands at
 **Shipping.** The asset budget was cut, the container and the release pipeline were built and
 `v0.1.0` was tagged. See the two sections after that.
 
-**Unity 6.** The project moved from 2022.3.62f3 to 6000.6.0f1. It cost far less than the
+**Unity 6.** The project moved from 2022.3.62f3 to 6000.6.0f1, and later to the patch release
+6000.6.7f1, which changed nothing but four package versions. Unity Hub installs editors without
+the WebGL module unless it is ticked; a build without it fails with *SBP ErrorError* after
+*Switching to WebGLSupport is disabled*. It cost far less than the
 `unity6-upgrade` branch suggested: exactly one compile error in the whole project
 (`TMP_Text.enableWordWrapping`, now `textWrappingMode`) and one file the API updater fixed by
 itself (`Rigidbody2D.velocity`, now `linearVelocity`). URP went 14.0.12 to 17.6.0 without a
@@ -155,6 +158,11 @@ night side is `_NightColor (0, 0, 1, 0.4)`, unchanged since the day/night system
 
 **Terrain and the web page.** Earth mode streams real terrain and Sentinel-2 imagery without a
 key, and the Unity page is replaced by a SatTrak template. Both are written up under open items.
+
+**Speed, models and text.** Space mode went from 15 to 60 frames per second, every satellite
+model now streams on demand, the first load halved again to about 26 MB, satellite tracking
+uses real coordinates, and the text renders sharp after the TextMesh Pro shaders were brought
+up to date. The project moved to Unity 6000.6.7f1. Each is written up below.
 
 **Performance and caching.** The ISS model now loads on demand, distant satellite models are
 hidden in earth mode, the build files carry content hashes, and the free fly speed follows the
@@ -332,9 +340,23 @@ the file gzip compressed from a copy the Dockerfile writes, 14.0 MB on the wire 
 `SatTrak.data.br` fell from 59.7 MB to 42.3 MB, and the first load from about 68 MB to about
 51 MB. The 20 MB this section used to promise was wrong: the 49 MB the ISS took was the
 *uncompressed* size from the build report, and after Brotli it had only ever been 17 MB of the
-download. What remains is mostly the textures of the 24 other satellite models, about 100 MB
-uncompressed in the build report. They are the next lever, and the same on demand path would
-work for them.
+download.
+
+**Every satellite model loads on demand now — done.** The other 24 models went the same way:
+all 25 glb files live in `StreamingAssets/models/`, and `ModelLibrary` loads each one once
+through glTFast, keeps it as a hidden template and hands out clones. A satellite asks for its
+model the first time it should be visible, which means earth mode within 2000 km of the
+camera; the main menu asks for its six decorative satellites on start, so they appear a second
+or two after the menu. `SatTrak.data.br` fell from 42.3 MB to 16.9 MB and the first load from
+about 51 MB to about 26 MB.
+
+Moving the last imported glb out of `Assets` would have taken the glTF shader graph out of the
+build, and every streamed model would have rendered magenta. Seven texture-free materials in
+`Resources/ShaderVariants/`, one per keyword combination the models use, keep the shader and
+exactly those variants in. **A new model with a different material setup — alpha blending,
+another texture transform — needs its variant added there**, or it renders magenta. Import it
+into `Assets` once, copy one of its materials into that folder, clear the textures, delete the
+import.
 
 Three things had to be right for this to work, and each is worth knowing before touching it:
 
@@ -365,6 +387,15 @@ font assets now use the mobile shader, which is what Unity's own `LiberationSans
 shipped with. **The tell was that Unity's IMGUI development console rendered text fine while
 no TMP text did** — that is the check to repeat if this ever comes back.
 
+The real cause surfaced later, when the text was called blurry: the shaders under
+`Assets/TextMesh Pro/Shaders` were the TextMesh Pro 3 essentials from 2022, and TextMesh Pro in
+ugui 2 moved the SDF scale from `texcoord1.y` into `texcoord0.w`. The old shaders read a scale
+that was no longer there. The full shader drew nothing; the mobile one drew text that was too
+heavy and smeared grey along the bottom of every glyph. The shaders now come from the
+`TMP Essential Resources` in the ugui package, with the same GUIDs, so every material kept its
+reference. **After a Unity or ugui upgrade, re-import the TMP essentials** — the package does not
+update copies in `Assets`.
+
 *Fault two: two Addressables operations never finish on the web.* Both
 `LocalizationSettings.InitializationOperation` and `LocalizationSettings.SelectedLocaleAsync`
 sit at `IsDone == false` forever — measured, not guessed: a 30 second poll of the first and a
@@ -391,8 +422,22 @@ now only shown within `SatelliteModelController.earthModeModelDistance`, 2000 km
 which is about the range `FreeFlyCamera.maxDistance` already used for picking. A 40 km model
 at that distance is around twenty pixels. Earth mode now runs at 33 frames per second.
 
-**Space mode runs at 13 to 17 frames per second** on the same machine and was not looked into.
-Sixteen thousand `SatelliteModelController.Update` calls a frame are the first suspect.
+**Space mode ran at 13 to 17 frames per second — fixed, it runs at the 60 fps cap.** Measured
+with a stopwatch around each part on an M3: a frame took 52 ms, of which about 31 ms went to
+drawing 16045 separate sphere objects, 13 ms to the SGP4 job and 8 ms to 32000 per-satellite
+`Update` calls. Three changes:
+
+- The spheres are drawn by `SatelliteManager` with `Graphics.RenderMeshInstanced` from a matrix
+  array the move job fills. Only the ISS keeps its own yellow sphere object.
+- The job recomputes half the satellites per frame, alternating (`propagationPhases`). At 60 fps
+  every satellite still moves 30 times a second.
+- `SatelliteModelController` and `SatelliteOrbit` have no `Update` any more. The manager
+  refreshes 2000 controllers a frame in turn, and an orbit script only runs while its line is
+  shown.
+
+A frame now takes 17 ms. One trap for anyone measuring: `Time.realtimeSinceStartupAsDouble` only
+advances once per frame on the web, so use `Stopwatch`. And on the web a job runs when it is
+scheduled, not when it is completed, so time the `Schedule` call.
 
 **The build files were cached for a year under fixed names — fixed.** nginx sent every
 `.br` file with `max-age=31536000, immutable`, but Unity names them `SatTrak.data.br`,
@@ -448,17 +493,11 @@ flown.** Nobody has steered the camera with a keyboard since.
 synchronous `GetLocalizedString` in `Start`, before the German table had loaded. It now uses
 `GetLocalizedStringAsync`, like the menu dropdowns.
 
-**Satellite tracking works, but not for the reasons it looks like.**
-`SearchPanelController.TheLoop` writes the satellite's Unity position in metres into
-`georeference.latitude`, `longitude` and `height`, and
-`ViewModeController.ZoomToPositionSatellite` writes the same metres into the camera's
-`GlobeAnchor` as longitude, latitude and height. Both get the same nonsense coordinate, which
-puts the camera at the new origin, and the orbit controller then places it near the satellite.
-The fly-in animation divides by zero (`Time.deltaTime / 0`), so it jumps in one frame. All of
-this predates the work here and was left alone because it produces the right picture; anyone
-changing tracking should replace it with a geodetic position from SGP4 rather than patch it.
-In one of five test runs the camera ended up next to the satellites around the ISS rather than
-on it. That run could not be repeated.
+**Satellite tracking uses real coordinates now — fixed.** `SearchPanelController.TheLoop` and
+`ViewModeController.ZoomToPositionSatellite` used to write the satellite's Unity position in
+metres as longitude, latitude and height, and the fly-in divided by zero. Both now convert the
+position through ECEF into geodetic coordinates, so the local origin really sits at the
+satellite. Tracking the ISS was checked in the browser: centred, model loaded, 60 fps.
 
 **Terrain is in, without Cesium and without a key.** The requirement was that every visitor
 sees terrain, that nobody needs a token, and that it costs the operator nothing. Cesium ion
@@ -520,15 +559,14 @@ only shows beyond the terrain, which hides it below 1500 km. Adjustable on `Eart
 that changed. `Shader.Find("Sprites/Default")` in `SatelliteOrbit` is fine — that shader is in
 the Always Included list.
 
-**`SphereCollider` is stripped from the web build.** The console repeats *Can't add component
-because class 'SphereCollider' doesn't exist!* — engine code stripping drops it because no
-scene object uses one and the primitives are created at runtime. Harmless where it was found
-(`SatelliteModelController` destroys the collider immediately anyway) but it points at a whole
-class of runtime-created components that stripping cannot see. Left alone deliberately.
+**The `SphereCollider` flood is gone.** `GameObject.CreatePrimitive` always adds a collider, and
+engine stripping had removed the class, so the console printed *Can't add component because
+class 'SphereCollider' doesn't exist!* 16000 times per start. `Primitives` builds sphere and quad
+meshes itself and adds only a filter and a renderer.
 
-**The music is cached for a year under unhashed names.** `/StreamingAssets/music/` is served
-`immutable`, but the files are plain track names. Re-encode a track under the same name and
-returning visitors keep the old one for a year. Rename the file when the content changes.
+**Music and models carry the release version in their URL.** `MusicManager` and `ModelLibrary`
+append `?v=<version>`, so the year long `immutable` cache nginx sends for both starts over with
+every release.
 
 **CelesTrak throttling** is easy to trip. It answers with HTTP 200 and a plain text notice
 rather than an error, and polling in a loop earns an HTTP 403 for a while. Both the runtime
