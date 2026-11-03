@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class MainMenuSatelliteSpawner : MonoBehaviour
 {
-    public GameObject[] satellitePrefabs;
+    [Tooltip("Models below StreamingAssets, loaded on start")]
+    public string[] satelliteModelFiles;
     public int satelliteCount = 6;
     public float radius = 20f;
     public float heightRange = 5f;
@@ -46,13 +47,13 @@ public class MainMenuSatelliteSpawner : MonoBehaviour
             Vector3 offset = new Vector3(x, y, z);
             Vector3 position = center + offset;
 
-            var prefab = satellitePrefabs[Random.Range(0, satellitePrefabs.Length)];
-            GameObject satellite = Instantiate(prefab, position, Quaternion.identity);
+            var anchor = new GameObject("MenuSatellite").transform;
+            anchor.SetPositionAndRotation(position, Quaternion.identity);
+            anchor.LookAt(cam.position);
 
-            satellite.transform.LookAt(cam.position);
-
-            satellites.Add(satellite);
+            satellites.Add(anchor.gameObject);
             rotationAxes.Add(Random.onUnitSphere);
+            _ = ModelLibrary.Instantiate(satelliteModelFiles[Random.Range(0, satelliteModelFiles.Length)], anchor);
         }
     }
 }

@@ -19,23 +19,30 @@ namespace Satellites
         public TimeSlider.TimeSlider time;
         public List<Vector3> nextPositions;
 
+        private void Awake()
+        {
+            enabled = false;
+        }
+
         public void Initialize(Sgp4 propagator)
         {
             _orbitPropagator = propagator;
-
+            enabled = false;
         }
 
         public void Update()
         {
-            if (ShouldCalculateOrbit) CalculateOrbit();
-            else if (_orbitRenderer) Destroy(_orbitRenderer);
+            CalculateOrbit();
         }
 
         public void ToggleCalculateOrbit(bool calculateOrbit, Color? orbitColor = null)
         {
             ShouldCalculateOrbit = calculateOrbit;
+            enabled = calculateOrbit;
             if (calculateOrbit)
                 _orbitColor = orbitColor.Value;
+            else if (_orbitRenderer)
+                Destroy(_orbitRenderer);
         }
 
         private void CalculateOrbit()

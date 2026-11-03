@@ -15411,35 +15411,31 @@ MonoBehaviour:
   satelliteParent: {fileID: 1901460567}
   heatmapController: {fileID: 2058484569}
   time: {fileID: 568983495}
-  satelliteModelPrefabs:
-  - {fileID: 8771091787928289351, guid: 08e567c099d494975a467eefea83f881, type: 3}
-  - {fileID: -8148156210950934553, guid: 5f04e502fa2fa418484832ffb96932e9, type: 3}
-  - {fileID: -1401270577561610751, guid: 84dece156fbf7454d9a6b47726ef22c5, type: 3}
-  - {fileID: -8148156210950934553, guid: 830549a9a594d4aa89a1657c1c9c1021, type: 3}
-  - {fileID: -1401270577561610751, guid: 2afde290528af44dd96a5912ea0ede3d, type: 3}
-  - {fileID: -8148156210950934553, guid: 01ae1faba2fdb45fc81a6d8a378c8800, type: 3}
-  - {fileID: -8148156210950934553, guid: e46e84da7906545bd9332fe73ff0982c, type: 3}
-  - {fileID: -8148156210950934553, guid: aac544ef610df4ab5a307b86db19cb2f, type: 3}
-  - {fileID: -8148156210950934553, guid: 2cdf65eec699143b58970b3d618d49a6, type: 3}
-  - {fileID: -8148156210950934553, guid: 4dba06ae0c6554ef996bfc159795ba5a, type: 3}
-  - {fileID: -8148156210950934553, guid: a3d1f2d030dcf420e84272a245d4047c, type: 3}
-  - {fileID: -8148156210950934553, guid: 93322d92829c8442c9398c4568713f8d, type: 3}
-  - {fileID: -593059674419412863, guid: a0ca0d55de50b8b479c3785dab651211, type: 3}
-  - {fileID: -8148156210950934553, guid: c653f88fa8978394ab37bedba7178856, type: 3}
-  - {fileID: 4019728852924704936, guid: 0599ba89ead9f434389ee22b532f45e1, type: 3}
-  - {fileID: -8148156210950934553, guid: 94011371fc7dffa4a8ab15a90d887ba1, type: 3}
-  - {fileID: -8148156210950934553, guid: ec36ff2c43aeea34f89921e2abee9781, type: 3}
-  - {fileID: -8148156210950934553, guid: 06b219be039543a4fae4f2d49713bb57, type: 3}
-  - {fileID: -6689036041284674117, guid: 9708021a127d9454da2ed597f0674874, type: 3}
+  satelliteModelFiles:
+  - 'models/AcrimSAT.glb'
+  - 'models/Aura.glb'
+  - 'models/CloudSat.glb'
+  - 'models/Ice, Clouds and Land Elevation Satellite (ICESat).glb'
+  - 'models/ICESat-2.glb'
+  - 'models/Juno.glb'
+  - 'models/Mars Global Surveyor.glb'
+  - 'models/Mars Odyssey.glb'
+  - 'models/Maven.glb'
+  - 'models/Aqua.glb'
+  - 'models/Dawn.glb'
+  - 'models/Deep Space 1.glb'
+  - 'models/random_satellite_1.glb'
+  - 'models/random_satellite_3.glb'
+  - 'models/random_satellite_4.glb'
+  - 'models/random_satellite_5.glb'
+  - 'models/random_satellite_6.glb'
+  - 'models/random_satellite_7.glb'
+  - 'models/random_satellite_9.glb'
   issModelFile: models/ISS_stationary.glb
-  hubbleModelPrefab: {fileID: -8148156210950934553, guid: ed729486238d94550b316e9ee0a3ef79,
-    type: 3}
-  keplerModelPrefab: {fileID: -8148156210950934553, guid: 4a3cbe0297984e8458231450c31dd530,
-    type: 3}
-  sentinelModelPrefab: {fileID: -8148156210950934553, guid: 521c5857188ebe24da371724baecbd7b,
-    type: 3}
-  starlinkModelPrefab: {fileID: -6689036041284674117, guid: e013428743ed3a54f9498bcd7a7472c6,
-    type: 3}
+  hubbleModelFile: 'models/Hubble Space Telescope.glb'
+  keplerModelFile: 'models/Kepler.glb'
+  sentinelModelFile: 'models/Sentinel-6.glb'
+  starlinkModelFile: 'models/starlink_spacex_satellite.glb'
   globalSpaceMaterial: {fileID: 2100000, guid: fc6275ffcc4da496996bd1b21edc3458, type: 2}
   altitudeSlider: {fileID: 114000014283629704}
   satellitesActive: 1

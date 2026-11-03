@@ -37,24 +37,24 @@ namespace Satellites
         public TimeSlider.TimeSlider time;
 
         [Header("Satellite Models")]
-        [Tooltip("Available satellite models")]
-        public GameObject[] satelliteModelPrefabs;
+        [Tooltip("Models below StreamingAssets, one picked at random per satellite, loaded when first seen up close")]
+        public string[] satelliteModelFiles;
 
-        [Tooltip("Dedicated ISS model below StreamingAssets, loaded when the camera first gets close")]
+        [Tooltip("Dedicated ISS model below StreamingAssets")]
         public string issModelFile = "models/ISS_stationary.glb";
 
         [Header("Famous Satellite Models")]
-        [Tooltip("Hubble Space Telescope Model")]
-        public GameObject hubbleModelPrefab;
+        [Tooltip("Hubble Space Telescope model below StreamingAssets")]
+        public string hubbleModelFile;
 
-        [Tooltip("Kepler Space Telescope Model")]
-        public GameObject keplerModelPrefab;
+        [Tooltip("Kepler Space Telescope model below StreamingAssets")]
+        public string keplerModelFile;
 
-        [Tooltip("Sentinel 6 Model")]
-        public GameObject sentinelModelPrefab;
+        [Tooltip("Sentinel 6 model below StreamingAssets")]
+        public string sentinelModelFile;
 
-		[Tooltip("Starlink Model")]
-        public GameObject starlinkModelPrefab;
+        [Tooltip("Starlink model below StreamingAssets")]
+        public string starlinkModelFile;
 
         private readonly List<int> _tooNearIss = new() { 63520, 49044, 62030, 63129, 63204 };
 
@@ -74,13 +74,28 @@ namespace Satellites
 
         public bool satellitesActive = true;
 
-        private string IssModelUrl => string.IsNullOrEmpty(issModelFile)
-            ? null
-            : Path.Combine(Application.streamingAssetsPath, issModelFile);
+        [Tooltip("Satellites whose model visibility is checked per frame, in turn")]
+        public int modelRefreshPerFrame = 2000;
+
+        [Tooltip("Positions are recomputed for one in this many satellites per frame, in turn")]
+        public int propagationPhases = 2;
+
+        [Tooltip("Diameter of the space mode sphere relative to the satellite's own scale")]
+        public float sphereSize = 5f;
+
+        private const int InstancesPerDraw = 1023;
+        private NativeArray<Matrix4x4> _sphereMatrices;
+        private NativeArray<bool> _drawSphere;
+        private Mesh _sphereMesh;
+        private float _sphereScale;
+        private int _phase;
+        private SatelliteModelController _modeReference;
+
+        private int _refreshCursor;
 
         private bool _ready;
 
-        private Dictionary<int, GameObject> famousModelPrefabs;
+        private Dictionary<int, string> famousModelFiles;
 
         void Awake()
         {
@@ -94,15 +109,15 @@ namespace Satellites
         {
             Debug.Log("SatelliteManager: Start");
 
-            famousModelPrefabs = new Dictionary<int, GameObject>
+            famousModelFiles = new Dictionary<int, string>
             {
-                { 20580, hubbleModelPrefab },
-                { 56217, keplerModelPrefab },
-                { 46984, sentinelModelPrefab },
-				{ 63147, starlinkModelPrefab }
+                { 20580, hubbleModelFile },
+                { 56217, keplerModelFile },
+                { 46984, sentinelModelFile },
+                { 63147, starlinkModelFile }
             };
 
-            EnableGpuInstancing();
+            EnableInstancingForMaterial(globalSpaceMaterial);
             StartCoroutine(LoadSatellites());
         }
 
@@ -113,6 +128,8 @@ namespace Satellites
                 return;
             }
 
+            RefreshModels();
+
             if (!satellitesActive)
             {
                 return;
@@ -122,15 +139,23 @@ namespace Satellites
             _handle.Complete();
             heatmapController.UpdateHeatmap(_currentPositions);
 
+            _phase = (_phase + 1) % Mathf.Max(1, propagationPhases);
             var job = new MoveSatelliteJobParallelForTransform
             {
                 CurrentTime = time.CurrentSimulatedTimeUtc,
                 EcefToLocalMatrix = georeference.ecefToLocalMatrix,
                 OrbitPropagator = _propagators,
-                Positions = _currentPositions
+                Positions = _currentPositions,
+                DrawSphere = _drawSphere,
+                SphereScale = _sphereScale,
+                SphereMatrices = _sphereMatrices,
+                Phase = _phase,
+                Phases = Mathf.Max(1, propagationPhases)
             };
 
             _handle = job.ScheduleByRef(_transformAccessArray);
+            _handle.Complete();
+            DrawSpheres();
         }
 
         private void OnDestroy()
@@ -146,18 +171,56 @@ namespace Satellites
 
             if (_currentPositions.IsCreated)
                 _currentPositions.Dispose();
+
+            if (_sphereMatrices.IsCreated)
+                _sphereMatrices.Dispose();
+
+            if (_drawSphere.IsCreated)
+                _drawSphere.Dispose();
         }
 
         public void OnAltitudeSliderChanged(float min, float max)
         {
-            foreach (var satellite in _satellites)
+            for (int i = 0; i < _satellites.Count; i++)
             {
+                var satellite = _satellites[i];
                 var timeInMinutes = (time.CurrentSimulatedTimeUtc - satellite.OrbitPropagator.Orbit.Epoch).TotalMinutes;
                 var geoCoord = satellite.OrbitPropagator.FindPosition(timeInMinutes).ToGeodetic();
-                if (geoCoord.Altitude < min || (!Mathf.Approximately(altitudeSlider._maxValue, max) && geoCoord.Altitude > max))
+                bool hidden = geoCoord.Altitude < min || (!Mathf.Approximately(altitudeSlider._maxValue, max) && geoCoord.Altitude > max);
+                if (hidden)
                     satellite.gameObject.SetActive(false);
                 else if (!satellite.gameObject.activeSelf)
                     satellite.gameObject.SetActive(true);
+                if (_drawSphere.IsCreated)
+                    _drawSphere[i] = !hidden && !satellite.IsISS;
+            }
+        }
+
+        private void DrawSpheres()
+        {
+            if (_modeReference == null || _modeReference.IsEarthMode) return;
+
+            var renderParams = new RenderParams(globalSpaceMaterial)
+            {
+                shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
+                receiveShadows = false
+            };
+
+            for (int start = 0; start < _sphereMatrices.Length; start += InstancesPerDraw)
+            {
+                int count = Mathf.Min(InstancesPerDraw, _sphereMatrices.Length - start);
+                Graphics.RenderMeshInstanced(renderParams, _sphereMesh, 0, _sphereMatrices, count, start);
+            }
+        }
+
+        private void RefreshModels()
+        {
+            int count = _satellites.Count;
+            int batch = Mathf.Min(modelRefreshPerFrame, count);
+            for (int i = 0; i < batch; i++)
+            {
+                _refreshCursor = (_refreshCursor + 1) % count;
+                _satellites[_refreshCursor].modelController.Refresh();
             }
         }
 
@@ -221,8 +284,7 @@ namespace Satellites
             bool modelApplied;
             try
             {
-                modelApplied = satellite.Init(tle, satelliteModelPrefabs, globalSpaceMaterial,
-                                              IssModelUrl, famousModelPrefabs);
+                modelApplied = satellite.Init(tle, satelliteModelFiles, issModelFile, famousModelFiles);
             }
             catch (Exception e)
             {
@@ -233,39 +295,6 @@ namespace Satellites
 
             _satellites.Add(satellite);
             return modelApplied;
-        }
-
-        private void EnableGpuInstancing()
-        {
-            EnableInstancingForPrefabs(satelliteModelPrefabs);
-            EnableInstancingForMaterial(globalSpaceMaterial);
-        }
-
-        private void EnableInstancingForPrefabs(GameObject[] prefabs)
-        {
-            if (prefabs == null) return;
-            Debug.LogWarning($"GPU instancing check: {prefabs.Length} model prefabs found");
-
-            foreach (var prefab in prefabs)
-            {
-                if (prefab == null)
-                {
-                    Debug.LogWarning("Prefab is null");
-                    continue;
-                }
-
-                var renderer = prefab.GetComponent<MeshRenderer>();
-                if (renderer == null)
-                {
-                    Debug.LogWarning($"Prefab {prefab.name} has no MeshRenderer");
-                    continue;
-                }
-
-                foreach (var mat in renderer.sharedMaterials)
-                {
-                    EnableInstancingForMaterial(mat);
-                }
-            }
         }
 
         private void EnableInstancingForMaterial(Material mat)
@@ -299,12 +328,18 @@ namespace Satellites
 
             _propagators = new NativeArray<Sgp4>(_satellites.Count, Allocator.Persistent);
             _currentPositions = new NativeArray<Vector3>(_satellites.Count, Allocator.Persistent);
+            _sphereMatrices = new NativeArray<Matrix4x4>(_satellites.Count, Allocator.Persistent);
+            _drawSphere = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
+            _sphereMesh = Primitives.SphereMesh(8);
+            _sphereScale = sphereSize * _satellites[0].transform.lossyScale.x;
+            _modeReference = _satellites[0].modelController;
 
             var transforms = new Transform[_satellites.Count];
             for (int i = 0; i < _satellites.Count; i++)
             {
                 transforms[i] = _satellites[i].transform;
                 _propagators[i] = _satellites[i].OrbitPropagator;
+                _drawSphere[i] = !_satellites[i].IsISS;
             }
 
             _transformAccessArray = new TransformAccessArray(transforms);

@@ -22,8 +22,8 @@ namespace Satellites
 
         private static readonly int[] FAMOUS_NORAD_IDS = { 20580, 56217, 46984, 63147 };
 
-        public bool Init(Tle tle, GameObject[] satelliteModelPrefabs, Material globalSpaceMaterial,
-                         string issModelUrl = null, Dictionary<int, GameObject> famousModelPrefabs = null)
+        public bool Init(Tle tle, string[] satelliteModelFiles, string issModelFile = null,
+                         Dictionary<int, string> famousModelFiles = null)
         {
             name = tle.NoradNumber + " " + tle.Name;
             Tle = tle;
@@ -36,14 +36,11 @@ namespace Satellites
             OrbitPropagator = new Sgp4(tle);
             orbit.Initialize(OrbitPropagator);
 
-            GameObject specialModel = null;
-            if (IsFamous && famousModelPrefabs != null && famousModelPrefabs.ContainsKey(NoradId))
-            {
-                specialModel = famousModelPrefabs[NoradId];
-            }
+            string specialModel = IsISS ? issModelFile : null;
+            if (IsFamous && famousModelFiles != null && famousModelFiles.TryGetValue(NoradId, out var famous))
+                specialModel = famous;
 
-            return modelController.SetModel(satelliteModelPrefabs, globalSpaceMaterial, IsISS || IsFamous, specialModel,
-                                            IsISS ? issModelUrl : null);
+            return modelController.SetModel(satelliteModelFiles, IsISS || IsFamous, specialModel);
         }
     }
 }

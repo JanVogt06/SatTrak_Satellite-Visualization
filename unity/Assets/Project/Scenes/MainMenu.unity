@@ -6110,20 +6110,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edb3b40368b046d438c9560e65788853, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  satellitePrefabs:
-  - {fileID: 8771091787928289351, guid: 08e567c099d494975a467eefea83f881, type: 3}
-  - {fileID: -8148156210950934553, guid: 4dba06ae0c6554ef996bfc159795ba5a, type: 3}
-  - {fileID: -8148156210950934553, guid: 5f04e502fa2fa418484832ffb96932e9, type: 3}
-  - {fileID: -1401270577561610751, guid: 84dece156fbf7454d9a6b47726ef22c5, type: 3}
-  - {fileID: -8148156210950934553, guid: a3d1f2d030dcf420e84272a245d4047c, type: 3}
-  - {fileID: -8148156210950934553, guid: 93322d92829c8442c9398c4568713f8d, type: 3}
-  - {fileID: -8148156210950934553, guid: 7a49e392697064d1b912596702befad4, type: 3}
-  - {fileID: -8148156210950934553, guid: 830549a9a594d4aa89a1657c1c9c1021, type: 3}
-  - {fileID: -1401270577561610751, guid: 2afde290528af44dd96a5912ea0ede3d, type: 3}
-  - {fileID: -8148156210950934553, guid: 01ae1faba2fdb45fc81a6d8a378c8800, type: 3}
-  - {fileID: -8148156210950934553, guid: e46e84da7906545bd9332fe73ff0982c, type: 3}
-  - {fileID: -8148156210950934553, guid: aac544ef610df4ab5a307b86db19cb2f, type: 3}
-  - {fileID: -8148156210950934553, guid: 2cdf65eec699143b58970b3d618d49a6, type: 3}
+  satelliteModelFiles:
+  - 'models/AcrimSAT.glb'
+  - 'models/Aqua.glb'
+  - 'models/Aura.glb'
+  - 'models/CloudSat.glb'
+  - 'models/Dawn.glb'
+  - 'models/Deep Space 1.glb'
+  - 'models/EPOXI.glb'
+  - 'models/Ice, Clouds and Land Elevation Satellite (ICESat).glb'
+  - 'models/ICESat-2.glb'
+  - 'models/Juno.glb'
+  - 'models/Mars Global Surveyor.glb'
+  - 'models/Mars Odyssey.glb'
+  - 'models/Maven.glb'
   satelliteCount: 10
   radius: 20
   heightRange: 8
