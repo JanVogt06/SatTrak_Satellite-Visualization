@@ -142,6 +142,8 @@ public class MusicManager : MonoBehaviour
         string url = Path.Combine(Application.streamingAssetsPath, musicFolder, fileName);
         if (!url.Contains("://"))
             url = "file://" + url;
+        else
+            url += "?v=" + UnityWebRequest.EscapeURL(Application.version);
 
         using UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG);
         yield return request.SendWebRequest();
