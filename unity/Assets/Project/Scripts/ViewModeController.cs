@@ -170,28 +170,9 @@ public class ViewModeController : MonoBehaviour
 
         if (sat == null) yield break;
 
-        double3 startLLH = globeAnchor.longitudeLatitudeHeight;
-        Quaternion startRotation = transform.rotation;
-
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / 0;
-            float smoothedT = Mathf.SmoothStep(0f, 1f, t);
-
-            Vector3 satWorldPos = sat.transform.position;
-            double3 targetLLH = new double3(satWorldPos.x, satWorldPos.y, satWorldPos.z);
-
-            double3 currentLLH = math.lerp(startLLH, targetLLH, smoothedT);
-            globeAnchor.longitudeLatitudeHeight = currentLLH;
-
-            transform.rotation = Quaternion.Slerp(startRotation, targetRotation, smoothedT);
-
-            yield return null;
-        }
-
-        Vector3 finalPos = sat.transform.position;
-        globeAnchor.longitudeLatitudeHeight = new double3(finalPos.x, finalPos.y, finalPos.z);
+        var satPos = sat.transform.position;
+        globeAnchor.longitudeLatitudeHeight = Wgs84.EcefToLongitudeLatitudeHeight(
+            georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(satPos.x, satPos.y, satPos.z)));
         transform.rotation = targetRotation;
 
         freeFlyCameraScript.SyncInitTransform();

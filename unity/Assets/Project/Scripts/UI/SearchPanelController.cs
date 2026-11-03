@@ -492,11 +492,9 @@ public class SearchPanelController : MonoBehaviour
             yield break;
         }
 
-        Vector3 sphVec = trackedSatellite.transform.position;
-
-        georeference.latitude = sphVec.y;
-        georeference.longitude = sphVec.x;
-        georeference.height = sphVec.z;
+        var satPos = trackedSatellite.transform.position;
+        georeference.longitudeLatitudeHeight = Wgs84.EcefToLongitudeLatitudeHeight(
+            georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(satPos.x, satPos.y, satPos.z)));
 
         zoomController.SnapToSatellit(trackedSatellite);
 
