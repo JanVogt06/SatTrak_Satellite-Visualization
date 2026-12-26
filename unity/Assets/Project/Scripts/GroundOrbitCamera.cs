@@ -84,6 +84,8 @@ public class GroundOrbitCamera : MonoBehaviour
         _pitch = _targetPitch = Mathf.DeltaAngle(0f, angles.x);
         _distance = _targetDistance = Mathf.Clamp(DistanceToGround(), minDistance, maxDistance);
         _pivot = _targetPivot = transform.position + transform.forward * _distance;
+        _lastPosition = transform.position;
+        _lastRotation = transform.rotation;
         _moving = true;
     }
 
