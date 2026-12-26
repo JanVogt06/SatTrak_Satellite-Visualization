@@ -56,8 +56,9 @@ namespace Geo
             var c = _georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
             var center = new Vector3((float)c.x, (float)c.y, (float)c.z);
             var up = (p - center).normalized;
-            var towardsSun = _dayNight.isActiveAndEnabled ? _dayNight.SunDirection : up;
-            float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.14f, 0.12f, Vector3.Dot(up, towardsSun)));
+            bool sunlit = _dayNight.isActiveAndEnabled;
+            var towardsSun = sunlit ? _dayNight.SunDirection : (up - _camera.transform.forward).normalized;
+            float day = sunlit ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.14f, 0.12f, Vector3.Dot(up, towardsSun))) : 1f;
 
             Shader.SetGlobalVector(CenterId, new Vector4(center.x, center.y, center.z, (float)(math.length(ecef) - height)));
             Shader.SetGlobalVector(SunId, new Vector4(towardsSun.x, towardsSun.y, towardsSun.z, day));
@@ -65,7 +66,7 @@ namespace Geo
             Shader.SetGlobalVector(ZenithId, Color.Lerp(_nightZenith.linear, _dayZenith.linear, day));
             Shader.SetGlobalFloat(HeightId, (float)height);
             Shader.SetGlobalFloat(DensityId, 1f / _visibility);
-            Shader.SetGlobalFloat(DayNightId, _dayNight.isActiveAndEnabled ? 1f : 0f);
+            Shader.SetGlobalFloat(DayNightId, sunlit ? 1f : 0f);
 
             _sky.gameObject.SetActive(height <= _maxHeight);
             _sky.SetPositionAndRotation(p, Quaternion.identity);
