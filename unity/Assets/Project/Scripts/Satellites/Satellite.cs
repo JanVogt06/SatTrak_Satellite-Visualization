@@ -1,8 +1,7 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using Satellites.SGP.Propagation;
 using Satellites.SGP.TLE;
-using Satellites.SGP.Util;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -10,31 +9,41 @@ namespace Satellites
 {
     public class Satellite : MonoBehaviour
     {
+        public const int IssId = 25544;
+
         [FormerlySerializedAs("controller")] public SatelliteOrbit orbit;
         [FormerlySerializedAs("materialController")] public SatelliteModelController modelController;
         public Sgp4 OrbitPropagator;
         public Tle Tle;
 
-        public bool IsISS { get; private set; }
-        public bool IsFamous { get; private set; }
-        public int NoradId { get; private set; }
+        private static readonly HashSet<int> FamousIds = new() { 20580, 56217, 46984, 63147 };
 
-        private static readonly int[] FAMOUS_NORAD_IDS = { 20580, 56217, 46984, 63147 };
+        private static readonly Dictionary<int, string> FullNames = new()
+        {
+            { IssId, "International Space Station" },
+            { 20580, "Hubble Space Telescope" },
+            { 46984, "Sentinel-6 Michael Freilich" },
+            { 56217, "Kepler-20" }
+        };
+
+        public int NoradId { get; private set; }
+        public string Label { get; private set; }
+        public bool IsISS => NoradId == IssId;
 
         public bool Init(Tle tle, SatelliteModelCatalog models)
         {
-            name = tle.NoradNumber + " " + tle.Name;
             Tle = tle;
             NoradId = (int)tle.NoradNumber;
-
-            IsISS = tle.NoradNumber == 25544;
-
-            IsFamous = FAMOUS_NORAD_IDS.Contains((int)tle.NoradNumber);
+            Label = name = $"{tle.NoradNumber} {tle.Name}";
 
             OrbitPropagator = new Sgp4(tle);
             orbit.Initialize(OrbitPropagator);
 
-            return modelController.SetModel(models.ModelFor(NoradId, tle.Name), IsISS || IsFamous);
+            return modelController.SetModel(models.ModelFor(NoradId, tle.Name), IsISS, IsISS || FamousIds.Contains(NoradId));
         }
+
+        public bool Matches(string text) =>
+            Label.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0
+            || FullNames.TryGetValue(NoradId, out string full) && full.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 }

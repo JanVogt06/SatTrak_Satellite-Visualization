@@ -83,18 +83,20 @@ namespace DoubleSlider.Scripts
             }
             else
             {
-                _label.Text = Value.ToString("F1") + " km";
+                _label.Text = GameText.Number(Value, "F0") + " km";
             }
         }
 
+        private void OnLocaleChanged(UnityEngine.Localization.Locale locale) => UpdateLabel();
+
         private void OnEnable()
         {
-            LocalizationSettings.SelectedLocaleChanged += _ => UpdateLabel();
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         }
 
         private void OnDisable()
         {
-            LocalizationSettings.SelectedLocaleChanged -= _ => UpdateLabel();
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         }
     }
 }

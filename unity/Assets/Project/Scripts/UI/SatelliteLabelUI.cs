@@ -1,49 +1,36 @@
+using Satellites;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(Button))]
 public class SatelliteLabelUI : MonoBehaviour
 {
     public TextMeshProUGUI labelText;
-    public Transform target;
-    public Camera mainCamera;
-
     public SearchPanelController controller;
 
-    private void Awake()
-    {
-        if (TryGetComponent(out Button btn))
-            btn.onClick.AddListener(OnLabelClicked);
-    }
+    private Satellite _satellite;
 
-    public void SetTarget(Transform satellite, string name)
+    private void Awake() => GetComponent<Button>().onClick.AddListener(OnLabelClicked);
+
+    public void SetTarget(Satellite satellite)
     {
-        target = satellite;
-        labelText.text = name;
+        if (_satellite == satellite) return;
+        _satellite = satellite;
+        labelText.text = satellite.Label;
         gameObject.SetActive(true);
     }
 
     public void Hide()
     {
+        _satellite = null;
         gameObject.SetActive(false);
-        target = null;
-    }
-
-    private void Update()
-    {
-        if (target == null || mainCamera == null)
-        {
-            Hide();
-            return;
-        }
     }
 
     private void OnLabelClicked()
     {
-        if (controller != null && labelText != null)
-        {
-            controller.OnItemSelected(labelText.text);
-            this.gameObject.SetActive(false);
-        }
+        var satellite = _satellite;
+        Hide();
+        controller.OnItemSelected(satellite);
     }
 }

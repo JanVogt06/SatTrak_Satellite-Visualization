@@ -10,11 +10,11 @@ namespace Satellites
 {
     public struct MoveSatelliteJobParallelForTransform : IJobParallelForTransform
     {
-        [ReadOnly]public NativeArray<Sgp4> OrbitPropagator;
-        [ReadOnly]public DateTime CurrentTime;
-        [ReadOnly]public double4x4 EcefToLocalMatrix;
-        [ReadOnly]public int Phase;
-        [ReadOnly]public int Phases;
+        [ReadOnly] public NativeArray<Sgp4> OrbitPropagator;
+        [ReadOnly] public DateTime CurrentTime;
+        [ReadOnly] public double4x4 EcefToLocalMatrix;
+        [ReadOnly] public int Phase;
+        [ReadOnly] public int Phases;
         public NativeArray<Vector3> Positions;
         public NativeArray<Vector3> Velocities;
 

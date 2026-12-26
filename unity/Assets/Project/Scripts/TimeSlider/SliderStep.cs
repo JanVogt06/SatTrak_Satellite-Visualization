@@ -17,8 +17,6 @@ namespace TimeSlider
             Type = type;
         }
 
-        public string Name => Type.ToString();
-
         public string ToMinDateString(DateTime currentTime) => FormatDate(ToMinDate(currentTime));
         public string ToMaxDateString(DateTime currentTime) => FormatDate(ToMaxDate(currentTime));
 

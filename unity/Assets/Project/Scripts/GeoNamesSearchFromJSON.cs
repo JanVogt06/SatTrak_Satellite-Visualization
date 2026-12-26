@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -8,7 +7,6 @@ using System.Linq;
 using UnityEngine.EventSystems;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.Serialization;
 
 public class GeoNamesSearchFromJSON : MonoBehaviour
@@ -35,16 +33,11 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     public ViewModeController zoomController;
 
     [Header("Settings")]
-    public int itemsPerPage = 20;
-
     [Tooltip("Camera distance in metres from the centre of a small town after the flight")]
     public float smallTownDistance = 2500f;
 
     [Tooltip("Camera distance in metres from the centre of a city of several millions after the flight")]
     public float largeCityDistance = 5000f;
-
-    private int _currentPage = 0;
-    private int _totalPages = 1;
 
     public TextMeshProUGUI foundPlacesText;
 
@@ -60,7 +53,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     }
 
     private List<LocationEntry> _allLocations = new();
-    private List<LocationEntry> _filtered = new();
+    private PagedList<LocationEntry> _list;
     private List<LocationEntry> _famousList;
 
     private FilterMode _mode = FilterMode.All;
@@ -76,10 +69,10 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     private void Awake()
     {
         _allLocations = CityDatabase.Read(cityDatabase.bytes);
-        _german = PlayerPrefs.GetInt("LocaleIndex", 0) == 1;
-
-        _filtered = _allLocations;
-        _totalPages = PageCount();
+        _german = LanguageSetting.IsGerman;
+        _list = new PagedList<LocationEntry>(contentParent, rowPrefab, firstPageButton, prevPageButton, nextPageButton,
+            lastPageButton, pageLabel, foundPlacesText,
+            place => (place.DisplayName(_german), place.Region(_german)), OnItemSelected);
 
         _famousList = _famous
             .Select(name => _allLocations.FirstOrDefault(l => l.name == name))
@@ -95,11 +88,9 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     {
         _german = locale != null && locale.Identifier.Code.StartsWith("de");
         _nameAsc = null;
-        StartCoroutine(PopulateFilterDropdown());
+        FillFilterDropdown();
         ApplyModeFilter();
     }
-
-    private int PageCount() => Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
 
     private List<LocationEntry> SortedByName() => _nameAsc ??= _allLocations
         .Select(l => (entry: l, key: CitySearch.Fold(l.DisplayName(_german)).TrimStart('\'', '-', ' ')))
@@ -112,42 +103,16 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         panel.SetActive(false);
         openButton.onClick.AddListener(TogglePanel);
 
-        nextPageButton.onClick.AddListener(() => ShowPage(_currentPage + 1));
-        prevPageButton.onClick.AddListener(() => ShowPage(_currentPage - 1));
-        firstPageButton.onClick.AddListener(() => ShowPage(0));
-        lastPageButton.onClick.AddListener(() => ShowPage(_totalPages - 1));
-
         searchInputField.onValueChanged.AddListener(OnSearchChanged);
 
-        StartCoroutine(PopulateFilterDropdown());
         filterDropdown.onValueChanged.AddListener(OnFilterChanged);
 
-        ShowPage(0);
+        FillFilterDropdown();
+        ApplyModeFilter();
     }
 
-    private static string L(string table, string key, params object[] args)
-    {
-        return args.Length == 0
-            ? LocalizationSettings.StringDatabase.GetLocalizedString(table, key)
-            : LocalizationSettings.StringDatabase.GetLocalizedString(table, key, args);
-    }
-
-    private IEnumerator PopulateFilterDropdown()
-    {
-        var opts = new List<TMP_Dropdown.OptionData>();
-
-        foreach (string key in new[] { "gs.AllCitys", "gs.FamousCity", "gs.NameAsc", "gs.NameDesc" })
-        {
-            var op = LocalizationSettings.StringDatabase.GetLocalizedStringAsync("GameScene", key);
-            yield return op;
-
-            string label = op.Status == AsyncOperationStatus.Succeeded ? op.Result : null;
-            opts.Add(new TMP_Dropdown.OptionData(string.IsNullOrEmpty(label) ? key : label));
-        }
-
-        filterDropdown.options = opts;
-        filterDropdown.RefreshShownValue();
-    }
+    private void FillFilterDropdown() =>
+        StartCoroutine(GameText.Fill(filterDropdown, "gs.AllCitys", "gs.FamousCity", "gs.NameAsc", "gs.NameDesc"));
 
     private void TogglePanel()
     {
@@ -162,18 +127,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             searchInputField.SetTextWithoutNotify(string.Empty);
             _mode = FilterMode.All;
             filterDropdown.SetValueWithoutNotify(0);
-
-            _filtered = _allLocations;
-            _totalPages = PageCount();
-            UpdateFoundLabel();
-            ShowPage(0);
+            ApplyModeFilter();
         }
-    }
-
-    private void UpdateFoundLabel()
-    {
-        if (foundPlacesText != null)
-            foundPlacesText.text = _filtered.Count.ToString();
     }
 
     private void OnFilterChanged(int index)
@@ -181,59 +136,6 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         _mode = (FilterMode)index;
         searchInputField.SetTextWithoutNotify(string.Empty);
         ApplyModeFilter();
-    }
-
-    private void ShowPage(int index)
-    {
-        if (_filtered.Count == 0)
-        {
-            ClearRows();
-            pageLabel.text = L("GameScene", "NoResults");
-            prevPageButton.interactable =
-            nextPageButton.interactable =
-            firstPageButton.interactable =
-            lastPageButton.interactable = false;
-            return;
-        }
-
-        _currentPage = Mathf.Clamp(index, 0, _totalPages - 1);
-
-        bool first = _currentPage == 0;
-        bool last = _currentPage == _totalPages - 1;
-
-        prevPageButton.interactable = !first;
-        firstPageButton.interactable = !first;
-        nextPageButton.interactable = !last;
-        lastPageButton.interactable = !last;
-
-        pageLabel.text = L("GameScene", "PageLabel", _currentPage + 1, _totalPages);
-
-        ClearRows();
-
-        int start = _currentPage * itemsPerPage;
-        int end = Mathf.Min(start + itemsPerPage, _filtered.Count);
-
-        for (int i = start; i < end; i++)
-        {
-            LocationEntry entry = _filtered[i];
-
-            GameObject row = Instantiate(rowPrefab, contentParent);
-            TextMeshProUGUI[] tmps = row.GetComponentsInChildren<TextMeshProUGUI>(true);
-
-            tmps[0].text = entry.DisplayName(_german);
-            tmps[1].text = entry.Region(_german);
-
-            row.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(entry));
-        }
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
-        contentParent.GetComponentInParent<ScrollRect>(true).verticalNormalizedPosition = 1f;
-    }
-
-    private void ClearRows()
-    {
-        foreach (Transform child in contentParent)
-            Destroy(child.gameObject);
     }
 
     private void OnItemSelected(LocationEntry entry)
@@ -260,36 +162,18 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             filterDropdown.SetValueWithoutNotify(0);
         }
 
-        _filtered = CitySearch.Find(_allLocations, query);
-        _totalPages = PageCount();
-        UpdateFoundLabel();
-        ShowPage(0);
+        _list.Show(CitySearch.Find(_allLocations, query));
     }
 
     private void ApplyModeFilter()
     {
-        switch (_mode)
+        _list.Show(_mode switch
         {
-            case FilterMode.All:
-                _filtered = _allLocations;
-                break;
-
-            case FilterMode.Famous:
-                _filtered = _famousList;
-                break;
-
-            case FilterMode.NameAscending:
-                _filtered = SortedByName();
-                break;
-
-            case FilterMode.NameDescending:
-                _filtered = Enumerable.Reverse(SortedByName()).ToList();
-                break;
-        }
-
-        _totalPages = PageCount();
-        UpdateFoundLabel();
-        ShowPage(0);
+            FilterMode.Famous => _famousList,
+            FilterMode.NameAscending => SortedByName(),
+            FilterMode.NameDescending => Enumerable.Reverse(SortedByName()).ToList(),
+            _ => _allLocations
+        });
     }
 
     public void ClosePanel()

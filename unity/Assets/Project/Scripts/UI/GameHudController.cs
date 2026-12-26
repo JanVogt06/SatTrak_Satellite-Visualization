@@ -27,7 +27,8 @@ public class GameHudController : MonoBehaviour
     public TextMeshProUGUI fpsText;
 
     private const string PrefKey = "ShowFPS";
-    private float _timer;
+    private float _measured;
+    private int _frames;
     private bool _searching;
 
     private void Awake()
@@ -37,7 +38,8 @@ public class GameHudController : MonoBehaviour
 
     private void Start()
     {
-        Application.targetFrameRate = 240;
+        if (Application.platform != RuntimePlatform.WebGLPlayer)
+            Application.targetFrameRate = 240;
     }
 
     private void Update()
@@ -47,11 +49,15 @@ public class GameHudController : MonoBehaviour
         _searching = searching;
         orbitsCard.Open = !searching;
 
-        _timer += Time.deltaTime;
-        if (_timer < 0.2f) return;
+        if (!showFpsObject.activeSelf) return;
 
-        fpsText.text = $"{Mathf.RoundToInt(1f / Time.unscaledDeltaTime)} FPS";
-        _timer = 0f;
+        _frames++;
+        _measured += Time.unscaledDeltaTime;
+        if (_measured < 0.5f) return;
+
+        fpsText.text = $"{Mathf.RoundToInt(_frames / _measured)} FPS";
+        _frames = 0;
+        _measured = 0f;
     }
 
     public void ToggleDock()

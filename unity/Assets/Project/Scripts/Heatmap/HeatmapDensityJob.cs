@@ -7,37 +7,35 @@ using UnityEngine;
 namespace Heatmap
 {
     [BurstCompile]
-    public struct HeatmapDensityJob : IJobParallelFor
+    public struct HeatmapDensityJob : IJob
     {
         [ReadOnly] public NativeArray<float3> Vertices;
-        [ReadOnly] public NativeArray<float3> Satellites;
-        [ReadOnly] public float InfluenceRadiusSqr;
-        [ReadOnly] public float MaxDensityCount;
-        [ReadOnly] public float3 SphereCenter;
-        [ReadOnly] public float SphereRadius;
+        [ReadOnly] public NativeArray<Vector3> Satellites;
+        [ReadOnly] public NativeArray<bool> Visible;
 
-        [WriteOnly] public NativeArray<Color> Colors;
+        public float3 Center;
+        public float InfluenceCosine;
+        public float FullDensity;
+        public int First;
+        public int Step;
 
-        public void Execute(int index)
+        public NativeArray<float3> Directions;
+        public NativeArray<Color> Colors;
+
+        public void Execute()
         {
-            float3 vertex = Vertices[index];
             int count = 0;
-
             for (int i = 0; i < Satellites.Length; i++)
+                if (Visible[i]) Directions[count++] = math.normalizesafe((float3)Satellites[i] - Center);
+
+            for (int vertex = First; vertex < Vertices.Length; vertex += Step)
             {
+                int near = 0;
+                for (int i = 0; i < count; i++)
+                    near += math.select(0, 1, math.dot(Vertices[vertex], Directions[i]) > InfluenceCosine);
 
-                float3 direction = math.normalize(Satellites[i] - SphereCenter);
-                float3 projected = SphereCenter + direction * SphereRadius;
-
-                float distSqr = math.distancesq(projected, vertex);
-                if (distSqr < InfluenceRadiusSqr)
-                {
-                    count++;
-                }
+                Colors[vertex] = Color.Lerp(Color.green, Color.red, near / FullDensity);
             }
-
-            float density = math.clamp((float)count / MaxDensityCount, 0f, 1f);
-            Colors[index] = Color.Lerp(Color.green, Color.red, density);
         }
     }
 }

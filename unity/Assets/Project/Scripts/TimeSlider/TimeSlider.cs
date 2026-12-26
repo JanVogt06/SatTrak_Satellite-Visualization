@@ -4,6 +4,7 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
@@ -11,6 +12,9 @@ namespace TimeSlider
 {
     public class TimeSlider : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        private const float MaxSpeed = 100000f;
+        private const float SpeedCurve = 4f;
+
         [Header("UI References")] public Slider dateSlider;
         public TMP_Text minDateText;
         public TMP_Text maxDateText;
@@ -24,7 +28,7 @@ namespace TimeSlider
         public DateTime CurrentSimulatedTime { get; private set; }
         public DateTime CurrentSimulatedTimeUtc => CurrentSimulatedTime.ToUniversalTime();
         private DateTime _simulationStartTime;
-        private float _simulationTimeSeconds = 0f;
+        private double _simulationTimeSeconds;
 
         private List<SliderStep> _sliderSteps = new List<SliderStep>
         {
@@ -38,15 +42,20 @@ namespace TimeSlider
         private SliderStep _currentZoom;
         private bool _isHovered;
         private bool _isDragging;
+        private string _stepName = string.Empty;
 
         private void Awake()
         {
-            LocalizationSettings.SelectedLocaleChanged += _ => UpdateVisuals();
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         }
+
+        private void OnDestroy() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        private void OnLocaleChanged(Locale locale) => ShowStepName();
 
         private void Start()
         {
-            _currentZoom = _sliderSteps[0];
+            ChangeZoom(0);
             var eventTrigger = dateSlider.gameObject.AddComponent<EventTrigger>();
 
             var pressEntry = new EventTrigger.Entry();
@@ -61,7 +70,7 @@ namespace TimeSlider
             _simulationStartTime = DateTime.Now;
             CurrentSimulatedTime = _simulationStartTime;
 
-            UpdateVisuals();
+            SetSpeed(timeMultiplier);
         }
 
         private void OnPress()
@@ -86,7 +95,7 @@ namespace TimeSlider
         {
             CurrentSimulatedTime = date;
             _simulationStartTime = CurrentSimulatedTime;
-            _simulationTimeSeconds = 0.0f;
+            _simulationTimeSeconds = 0.0;
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -99,29 +108,32 @@ namespace TimeSlider
             _isHovered = false;
         }
 
-        public void OnTimeMultiplierValueChanged(float value)
+        public void OnTimeMultiplierValueChanged(float position)
         {
-            timeMultiplier = value;
-        }
-
-        public void OnTimeMultiplierSliderChanged(float value)
-        {
-            timeMultiplier = value;
-            UpdateTimeMultiplierUI();
+            float speed = Mathf.Pow(position, SpeedCurve) * MaxSpeed;
+            timeMultiplier = speed < 1f ? Mathf.Round(speed * 10f) / 10f : Mathf.Round(speed);
+            ShowSpeed();
         }
 
         public void OnTimeMultiplierInputValueChanged(string value)
         {
-            if (!float.TryParse(value, out var parsed))
-            {
-                parsed = 0;
-            }
-
-            parsed = Mathf.Clamp(parsed, 0f, timeMultiplierSlider.maxValue);
-
-            timeMultiplier = parsed;
-            UpdateTimeMultiplierUI();
+            float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var speed);
+            timeMultiplier = Mathf.Clamp(speed, 0f, MaxSpeed);
+            PlaceSpeedHandle();
         }
+
+        private void SetSpeed(float speed)
+        {
+            timeMultiplier = speed;
+            ShowSpeed();
+            PlaceSpeedHandle();
+        }
+
+        private void ShowSpeed() =>
+            TimeMultiplicatorInput.SetTextWithoutNotify(timeMultiplier.ToString(CultureInfo.InvariantCulture));
+
+        private void PlaceSpeedHandle() =>
+            timeMultiplierSlider.SetValueWithoutNotify(Mathf.Pow(timeMultiplier / MaxSpeed, 1f / SpeedCurve));
 
         private void Update()
         {
@@ -132,14 +144,13 @@ namespace TimeSlider
                 OnScroll(scroll);
             }
 
-            _simulationTimeSeconds += Time.deltaTime * timeMultiplier;
+            _simulationTimeSeconds += (double)Time.deltaTime * timeMultiplier;
             CurrentSimulatedTime = _simulationStartTime.AddSeconds(_simulationTimeSeconds);
 
             if (!_isDragging)
                 dateSlider.value = _currentZoom.ToSliderValue(CurrentSimulatedTime);
 
-            UpdateCurrentDateText();
-            UpdateVisuals();
+            UpdateTexts();
         }
 
         private void OnScroll(float scrollDelta)
@@ -162,64 +173,34 @@ namespace TimeSlider
         private void ChangeZoom(int index)
         {
             _currentZoom = _sliderSteps[index];
+            dateSlider.minValue = _currentZoom.Min;
+            dateSlider.maxValue = _currentZoom.Max;
             dateSlider.value = _currentZoom.ToSliderValue(CurrentSimulatedTime);
-            UpdateVisuals();
+            ShowStepName();
             EventSystem.current.SetSelectedGameObject(null);
         }
 
-        private void UpdateVisuals()
-        {
-            TimeMultiplicatorInput.text = timeMultiplier.ToString(CultureInfo.CurrentCulture);
-            dateSlider.minValue = _currentZoom.Min;
-            dateSlider.maxValue = _currentZoom.Max;
-            UpdateDateTexts();
-            zoomLevelText.text = $"{GetLocalizedStepName(_currentZoom.Type)} {dateSlider.value}";
-        }
-
-        private void UpdateDateTexts()
+        private void UpdateTexts()
         {
             minDateText.text = _currentZoom.ToMinDateString(CurrentSimulatedTime);
             maxDateText.text = _currentZoom.ToMaxDateString(CurrentSimulatedTime);
-        }
-
-        private void UpdateCurrentDateText()
-        {
             currentDateText.text = CurrentSimulatedTime.ToString("dd.MM.yyyy   HH:mm:ss");
+            zoomLevelText.text = $"{_stepName} {dateSlider.value}";
         }
 
         public void SetPause()
         {
-            timeMultiplier = 0;
-            UpdateTimeMultiplierUI();
+            SetSpeed(0f);
             EventSystem.current.SetSelectedGameObject(null);
         }
 
         public void SetPlay()
         {
-            timeMultiplier = 1;
-            UpdateTimeMultiplierUI();
+            SetSpeed(1f);
             EventSystem.current.SetSelectedGameObject(null);
         }
 
-        private void UpdateTimeMultiplierUI()
-        {
-            TimeMultiplicatorInput.text = timeMultiplier.ToString(CultureInfo.CurrentCulture);
-            timeMultiplierSlider.value = timeMultiplier;
-        }
-
-        private string GetLocalizedStepName(SliderStep.Types type)
-        {
-            string key = type switch
-            {
-                SliderStep.Types.Month => "Step_Month",
-                SliderStep.Types.Day => "Step_Day",
-                SliderStep.Types.Hour => "Step_Hour",
-                SliderStep.Types.Minute => "Step_Minute",
-                _ => "Step_Second"
-            };
-
-            return LocalizationSettings.StringDatabase.GetLocalizedString(
-                     "GameScene", key);
-        }
+        private void ShowStepName() =>
+            StartCoroutine(GameText.Load($"Step_{_currentZoom.Type}", text => _stepName = text));
     }
 }

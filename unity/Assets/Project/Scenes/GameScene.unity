@@ -3777,7 +3777,6 @@ MonoBehaviour:
   searchInputField: {fileID: 561899578}
   filterDropdown: {fileID: 753068221}
   zoomController: {fileID: 1952269538}
-  itemsPerPage: 20
   smallTownDistance: 2500
   largeCityDistance: 5000
   foundPlacesText: {fileID: 1310393167}
@@ -6021,27 +6020,29 @@ MonoBehaviour:
   openButton: {fileID: 1406457680}
   contentParent: {fileID: 1421763076}
   rowPrefab: {fileID: 4299324611197597555, guid: 8a7bdb31a4826472d9d2b0234d1cf434, type: 3}
-  nextPageButton: {fileID: 1074522514}
+  firstPageButton: {fileID: 501409734}
   prevPageButton: {fileID: 568960600}
+  nextPageButton: {fileID: 1074522514}
+  lastPageButton: {fileID: 1476368499}
   pageLabel: {fileID: 2054067270}
+  foundSatText: {fileID: 1656478528}
+  searchInputField: {fileID: 2043070713}
+  filterDropdown: {fileID: 1401991665}
   satelliteManager: {fileID: 964490650}
   zoomController: {fileID: 1952269538}
   georeference: {fileID: 1786786860}
+  hud: {fileID: 308697199}
   trackedLayoutGroup: {fileID: 1813428908}
   SatelliteTrackPrefab: {fileID: 1568651234255268910, guid: c2c6910c3beedd84a859cc2718aa4c4f, type: 3}
   SatelliteTrackList: {fileID: 1840489046}
-  cameraDistanceOffset: 100000
-  searchInputField: {fileID: 2043070713}
-  infoPanel: {fileID: 70884900}
+  disableAllOrbitsButton: {fileID: 429891711}
   OrbitToggle: {fileID: 1996242179}
   zoomSlider: {fileID: 1429009996}
   minDistance: 50000
   maxDistance: 5000000
-  firstPageButton: {fileID: 501409734}
-  lastPageButton: {fileID: 1476368499}
-  foundSatText: {fileID: 1656478528}
-  filterDropdown: {fileID: 1401991665}
-  disableAllOrbitsButton: {fileID: 429891711}
+  infoPanel: {fileID: 70884900}
+  famousInfoPanel: {fileID: 580080458}
+  famousInfoText: {fileID: 1809153799}
   nameValue: {fileID: 1362924644}
   epochValue: {fileID: 872087845}
   inclinationValue: {fileID: 1054590685}
@@ -6055,9 +6056,6 @@ MonoBehaviour:
   perigeeValue: {fileID: 365317153}
   periodValue: {fileID: 289013259}
   bStarValue: {fileID: 431817338}
-  hud: {fileID: 308697199}
-  famousInfoPanel: {fileID: 580080458}
-  famousInfoText: {fileID: 1809153799}
 --- !u!1 &451239006
 GameObject:
   m_ObjectHideFlags: 0
@@ -8254,7 +8252,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 3
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -9744,8 +9742,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   labelText: {fileID: 1561891912}
-  target: {fileID: 0}
-  mainCamera: {fileID: 1952269534}
   controller: {fileID: 449546354}
 --- !u!114 &580128759
 MonoBehaviour:
@@ -11814,7 +11810,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 3
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -13915,6 +13911,7 @@ MonoBehaviour:
   _maxTiles: 36
   _millisecondsPerFrame: 5
   _selectionInterval: 0.25
+  _retryDelay: 15
 --- !u!1 &821741050
 GameObject:
   m_ObjectHideFlags: 0
@@ -15706,7 +15703,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1988732556}
   m_Direction: 0
   m_MinValue: 0
-  m_MaxValue: 100000
+  m_MaxValue: 1
   m_WholeNumbers: 1
   m_Value: 0
   m_OnValueChanged:
@@ -17967,14 +17964,10 @@ MonoBehaviour:
   sunLight: {fileID: 410087040}
   timeSlider: {fileID: 568983495}
   georeference: {fileID: 1786786860}
-  earthMaterial: {fileID: 0}
   sunIntensity: 1.3
   sunColor: {r: 1, g: 0.95, b: 0.8, a: 1}
   dayAmbientColor: {r: 0.5, g: 0.6, b: 0.7, a: 1}
   nightAmbientColor: {r: 0.05, g: 0.05, b: 0.1, a: 1}
-  showTerminator: 0
-  terminatorPlane: {fileID: 0}
-  showDebugInfo: 0
 --- !u!4 &1052321865
 Transform:
   m_ObjectHideFlags: 0
@@ -22191,7 +22184,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 3
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -31825,7 +31818,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   time: {fileID: 568983495}
-  nextPositions: []
 --- !u!114 &1888826454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32305,12 +32297,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 436275a13d4459746955fc6db5953473, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _active: 1
-  _enableRotation: 1
   _mouseSense: 1.8
-  _enableTranslation: 0
-  _translationSpeed: 55
-  _enableMovement: 1
   _minimumSpeed: 20
   _speedPerAltitude: 0.3
   _boostFactor: 10
@@ -32319,9 +32306,6 @@ MonoBehaviour:
   _boostSpeed: 304
   _moveUp: 32
   _moveDown: 99
-  _enableSpeedAcceleration: 0
-  _speedAccelerationFactor: 1.5
-  _initPositonButton: 114
   crosshairImage: {fileID: 120635983}
   satelliteLabelUI: {fileID: 580128758}
   maxSelectionAngle: 4.5
@@ -32329,7 +32313,6 @@ MonoBehaviour:
   cameraButton: {fileID: 1492758147}
   inspectorButton: {fileID: 1851484198}
   cameraModeAllowed: 1
-  inspectorModeAllowed: 1
 --- !u!114 &1952269537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32360,7 +32343,6 @@ MonoBehaviour:
     x: 11.666985
     y: 51.217959
     z: 9000000
-  spaceRotation: {x: 90, y: 0, z: 0}
   earthRotation: {x: 25, y: 0, z: 0}
   flightDuration: {x: 4, y: 6.5}
   maxSpaceLatitude: 75
@@ -32377,8 +32359,11 @@ MonoBehaviour:
   searchPanelController: {fileID: 449546354}
   directionalLight: {fileID: 410087040}
   fadePanel: {fileID: 1834950563}
+  fadeDuration: {x: 1, y: 2}
+  revealDelay: 1.5
   zoomSlider: {fileID: 1429009996}
-  useDayNightSystem: 1
+  dayNightSystem: {fileID: 1052321864}
+  evenLight: {x: 50, y: -30, z: 0}
   satelliteLight: {x: 25, y: -30, z: 0}
   nearEarth: 1000
   nearPerHeight: 0.1
@@ -34563,10 +34548,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c01c7a033ff5b46a913d6cd0e4e184, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DayNightSystem: {fileID: 1052321864}
   DayNightSystemToggle: {fileID: 1977053504}
-  isVisible: 0
   heatMapHelper: {fileID: 1775884069}
+  _influenceRadius: 1000000
+  _fullDensity: 100
+  _framesPerUpdate: 4
 --- !u!1 &2059022686
 GameObject:
   m_ObjectHideFlags: 0

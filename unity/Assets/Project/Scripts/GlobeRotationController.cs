@@ -41,39 +41,28 @@ public class GlobeRotationController : MonoBehaviour
     private float currentYaw, currentPitch;
     private float distance, targetDistance;
 
-    private Transform currentTarget;
-
     void Start()
     {
-        SetPivotToEarth();
+        InitializeOrbit();
     }
 
     void Update()
     {
-        Camera cam = GetComponent<Camera>();
-        bool spaceMode = cam.fieldOfView >= fovThreshold;
+        bool spaceMode = viewModeController.IsSpaceMode;
         freeFlyCamera.enabled = !spaceMode;
         if (!spaceMode || viewModeController.IsFlying)
             return;
 
-        if (EventSystem.current.IsPointerOverGameObject())
-        {
-            dragging = false;
-            inertia = Vector2.zero;
-            return;
-        }
+        bool overUi = EventSystem.current.IsPointerOverGameObject();
 
-        if (currentTarget != null)
-            pivot = currentTarget.position;
-
-        if (Input.GetMouseButtonDown(0))
+        if (!overUi && Input.GetMouseButtonDown(0))
         {
             dragging = true;
             lastMouse = Input.mousePosition;
             inertia = Vector2.zero;
         }
 
-        float wheel = Mathf.Clamp(Input.mouseScrollDelta.y, -3f, 3f);
+        float wheel = overUi ? 0f : Mathf.Clamp(Input.mouseScrollDelta.y, -3f, 3f);
         if (wheel != 0f)
         {
             float height = (targetDistance - EarthRadius) * Mathf.Pow(1f - zoomStep, wheel);
@@ -91,7 +80,7 @@ public class GlobeRotationController : MonoBehaviour
             targetPitch -= delta.y * turnSpeed;
             targetPitch = Mathf.Clamp(targetPitch, maxPitchDown, maxPitchUp);
 
-            inertia = delta / Time.deltaTime;
+            inertia = delta / Mathf.Max(Time.deltaTime, 0.001f);
         }
 
         if (Input.GetMouseButtonUp(0))
@@ -106,8 +95,9 @@ public class GlobeRotationController : MonoBehaviour
             inertia = Vector2.Lerp(inertia, Vector2.zero, inertiaDamping * Time.deltaTime);
         }
 
-        currentYaw = Mathf.Lerp(currentYaw, targetYaw, smoothFactor * Time.deltaTime);
-        currentPitch = Mathf.Lerp(currentPitch, targetPitch, smoothFactor * Time.deltaTime);
+        float blend = 1f - Mathf.Exp(-smoothFactor * Time.deltaTime);
+        currentYaw = Mathf.Lerp(currentYaw, targetYaw, blend);
+        currentPitch = Mathf.Lerp(currentPitch, targetPitch, blend);
 
         Quaternion rot = Quaternion.Euler(currentPitch, currentYaw, 0f);
         Vector3 dir = rot * Vector3.forward;
@@ -117,10 +107,8 @@ public class GlobeRotationController : MonoBehaviour
 
     public void InitializeOrbit()
     {
-        if (currentTarget != null)
-            pivot = currentTarget.position;
-        else
-            UpdatePivotToEarth();
+        var center = georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
+        pivot = new Vector3((float)center.x, (float)center.y, (float)center.z);
 
         Vector3 dir = transform.position - pivot;
         distance = targetDistance = dir.magnitude;
@@ -134,24 +122,5 @@ public class GlobeRotationController : MonoBehaviour
         targetPitch = currentPitch = Mathf.Atan2(-forward.y, ahead) * Mathf.Rad2Deg;
         inertia = Vector2.zero;
         dragging = false;
-    }
-
-    private void UpdatePivotToEarth()
-    {
-        var u = georeference.TransformEarthCenteredEarthFixedPositionToUnity(new double3(0, 0, 0));
-        pivot = new Vector3((float)u.x, (float)u.y, (float)u.z);
-    }
-
-    public void SetPivotToEarth()
-    {
-        currentTarget = null;
-        UpdatePivotToEarth();
-        InitializeOrbit();
-    }
-
-    public void SetPivotTo(Transform newPivot)
-    {
-        currentTarget = newPivot;
-        InitializeOrbit();
     }
 }

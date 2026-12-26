@@ -54,7 +54,6 @@ namespace Satellites
         }
 
         public string ModelFile => _modelFile;
-        public bool IsSpecial => _isSpecial;
         public float EarthModeSize => _isSpecial ? specialEarthModeSize : earthModeSize;
         public bool ShowsModel => _modelInstance != null && _lastShown;
 
@@ -76,8 +75,12 @@ namespace Satellites
 
         public void SetHighlight(bool state)
         {
+            if (_highlightShell == null)
+            {
+                if (!state) return;
+                CreateHighlightShell();
+            }
 
-            if (_highlightShell == null) CreateHighlightShell();
             _highlightShell.SetActive(state);
         }
 
@@ -97,13 +100,10 @@ namespace Satellites
             _highlightShell.SetActive(false);
         }
 
-        public bool SetModel(string modelFile, bool isSpecial)
+        public bool SetModel(string modelFile, bool isISS, bool isSpecial)
         {
+            _isISS = isISS;
             _isSpecial = isSpecial;
-
-            var satellite = GetComponentInParent<Satellite>();
-            _isISS = satellite != null && satellite.IsISS;
-
             _modelFile = modelFile;
             return !string.IsNullOrEmpty(_modelFile);
         }

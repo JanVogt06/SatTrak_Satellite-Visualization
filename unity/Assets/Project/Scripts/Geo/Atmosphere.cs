@@ -56,7 +56,7 @@ namespace Geo
             var c = _georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
             var center = new Vector3((float)c.x, (float)c.y, (float)c.z);
             var up = (p - center).normalized;
-            var towardsSun = _dayNight.SunDirection;
+            var towardsSun = _dayNight.isActiveAndEnabled ? _dayNight.SunDirection : up;
             float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.14f, 0.12f, Vector3.Dot(up, towardsSun)));
 
             Shader.SetGlobalVector(CenterId, new Vector4(center.x, center.y, center.z, (float)(math.length(ecef) - height)));

@@ -134,6 +134,6 @@ public class GroundOrbitCamera : MonoBehaviour
         transform.SetPositionAndRotation(position, rotation);
         _lastPosition = transform.position;
         _lastRotation = transform.rotation;
-        viewModeController.freeFlyCameraScript.SyncInitTransform();
+        viewModeController.freeFlyCameraScript.SyncRotation();
     }
 }

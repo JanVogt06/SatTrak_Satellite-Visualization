@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using Geo;
 using Heatmap;
 using Satellites.SGP.Propagation;
@@ -87,7 +85,6 @@ namespace Satellites
         private TransformAccessArray _transformAccessArray;
         private NativeArray<Sgp4> _propagators;
         private NativeArray<Vector3> _currentPositions;
-        private JobHandle _handle;
 
         public bool satellitesActive = true;
 
@@ -118,6 +115,7 @@ namespace Satellites
         private SatelliteModelController _modeReference;
 
         private int _refreshCursor;
+        private Vector2 _altitudes = new(float.NegativeInfinity, float.PositiveInfinity);
 
         private bool _ready;
 
@@ -131,12 +129,10 @@ namespace Satellites
 
         void Start()
         {
-            Debug.Log("SatelliteManager: Start");
-
             _shapes = new SatelliteShapes(shapeData.bytes);
             _models = new SatelliteModelCatalog(modelRules, satelliteModelFiles, new Dictionary<int, string>
             {
-                { 25544, issModelFile },
+                { Satellite.IssId, issModelFile },
                 { 20580, hubbleModelFile },
                 { 56217, keplerModelFile },
                 { 46984, sentinelModelFile },
@@ -153,16 +149,10 @@ namespace Satellites
                 return;
             }
 
-            RefreshModels();
-
             if (!satellitesActive)
             {
                 return;
             }
-
-            if (!_handle.IsCompleted) return;
-            _handle.Complete();
-            heatmapController.UpdateHeatmap(_currentPositions);
 
             bool moved = !_placedWith.Equals(georeference.ecefToLocalMatrix);
             _placedWith = georeference.ecefToLocalMatrix;
@@ -179,16 +169,14 @@ namespace Satellites
                 Phases = phases
             };
 
-            _handle = job.ScheduleByRef(_transformAccessArray);
-            _handle.Complete();
+            job.ScheduleByRef(_transformAccessArray).Complete();
+            RefreshSatellites();
+            heatmapController.UpdateHeatmap(_currentPositions, _visible, EarthCenter);
             DrawShapes();
         }
 
         private void OnDestroy()
         {
-            Debug.Log("[SatelliteManager] OnDestroy: Completing JobHandle before disposing NativeArrays.");
-            _handle.Complete();
-
             if (_transformAccessArray.isCreated)
                 _transformAccessArray.Dispose();
 
@@ -216,19 +204,15 @@ namespace Satellites
 
         public void OnAltitudeSliderChanged(float min, float max)
         {
-            for (int i = 0; i < _satellites.Count; i++)
-            {
-                var satellite = _satellites[i];
-                var timeInMinutes = (time.CurrentSimulatedTimeUtc - satellite.OrbitPropagator.Orbit.Epoch).TotalMinutes;
-                var geoCoord = satellite.OrbitPropagator.FindPosition(timeInMinutes).ToGeodetic();
-                bool hidden = geoCoord.Altitude < min || (!Mathf.Approximately(altitudeSlider._maxValue, max) && geoCoord.Altitude > max);
-                if (hidden)
-                    satellite.gameObject.SetActive(false);
-                else if (!satellite.gameObject.activeSelf)
-                    satellite.gameObject.SetActive(true);
-                if (_visible.IsCreated)
-                    _visible[i] = !hidden;
-            }
+            bool unlimited = Mathf.Approximately(altitudeSlider._maxValue, max);
+            _altitudes = new Vector2(min, unlimited ? float.PositiveInfinity : max) * 1000f;
+        }
+
+        private bool IsWithinAltitudes(Vector3 position)
+        {
+            var ecef = georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(position.x, position.y, position.z));
+            double altitude = Wgs84.EcefToLongitudeLatitudeHeight(ecef).z;
+            return altitude >= _altitudes.x && altitude <= _altitudes.y;
         }
 
         private float3 EarthCenter => (float3)_placedWith.c3.xyz;
@@ -286,14 +270,22 @@ namespace Satellites
             }
         }
 
-        private void RefreshModels()
+        private void RefreshSatellites()
         {
             int count = _satellites.Count;
             int batch = Mathf.Min(modelRefreshPerFrame, count);
             for (int i = 0; i < batch; i++)
             {
                 _refreshCursor = (_refreshCursor + 1) % count;
-                var controller = _satellites[_refreshCursor].modelController;
+                var satellite = _satellites[_refreshCursor];
+                bool visible = IsWithinAltitudes(_currentPositions[_refreshCursor]);
+                if (visible != _visible[_refreshCursor])
+                {
+                    _visible[_refreshCursor] = visible;
+                    satellite.gameObject.SetActive(visible);
+                }
+
+                var controller = satellite.modelController;
                 controller.Refresh();
                 bool detailed = controller.ShowsModel;
                 _detailed[_refreshCursor] = detailed;
@@ -303,19 +295,26 @@ namespace Satellites
             }
         }
 
-        public List<string> GetSatelliteNames()
+        public Satellite Nearest(Vector3 origin, Vector3 direction, float maxAngle, float maxDistance)
         {
-            return _satellites.Select(s => s.gameObject.name).ToList();
-        }
+            if (!_ready || !satellitesActive) return null;
 
-        public Satellite GetSatelliteByName(string name)
-        {
-            return _satellites.FirstOrDefault(s => s.gameObject.name == name);
-        }
+            int nearest = -1;
+            float best = Mathf.Cos(maxAngle * Mathf.Deg2Rad);
+            for (int i = 0; i < _currentPositions.Length; i++)
+            {
+                if (!_visible[i]) continue;
+                var offset = _currentPositions[i] - origin;
+                float distance = offset.magnitude;
+                if (distance > maxDistance) continue;
 
-        public List<Satellite> GetAllSatellites()
-        {
-            return _satellites;
+                float alignment = Vector3.Dot(offset, direction) / distance;
+                if (alignment <= best) continue;
+                best = alignment;
+                nearest = i;
+            }
+
+            return nearest < 0 ? null : _satellites[nearest];
         }
 
         private IEnumerator LoadSatellites()
@@ -378,13 +377,7 @@ namespace Satellites
 
         private void AllocateTransformAccessArray()
         {
-            if (_satellites.Count == 0)
-            {
-                Debug.LogError("No satellites available to initialize the TransformAccessArray");
-                return;
-            }
-
-            Debug.Log($"Initializing TransformAccessArray with {_satellites.Count} satellites");
+            if (_satellites.Count == 0) return;
 
             _propagators = new NativeArray<Sgp4>(_satellites.Count, Allocator.Persistent);
             _currentPositions = new NativeArray<Vector3>(_satellites.Count, Allocator.Persistent);
@@ -412,7 +405,6 @@ namespace Satellites
             }
 
             _transformAccessArray = new TransformAccessArray(transforms);
-            Debug.Log("TransformAccessArray initialized");
         }
     }
 }

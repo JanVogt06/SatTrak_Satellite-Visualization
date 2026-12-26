@@ -9,7 +9,7 @@ namespace Satellites
 {
     public class TleSource
     {
-        private const string UserAgent = "SatTrak (https://github.com/JanVogt06/SatTrak-SatelliteVisualization)";
+        private const string UserAgent = "SatTrak (https://github.com/JanVogt06/SatTrak_Satellite-Visualization)";
 
         private readonly string _liveUrl;
         private readonly string _snapshotUrl;
@@ -53,7 +53,8 @@ namespace Satellites
 
             using (var request = UnityWebRequest.Get(url))
             {
-                request.SetRequestHeader("User-Agent", UserAgent);
+                if (Application.platform != RuntimePlatform.WebGLPlayer)
+                    request.SetRequestHeader("User-Agent", UserAgent);
                 yield return request.SendWebRequest();
 
                 if (request.result == UnityWebRequest.Result.Success)

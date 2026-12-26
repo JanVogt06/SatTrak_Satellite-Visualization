@@ -1,75 +1,58 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using Satellites;
 using Geo;
-using Satellites.SGP.Propagation;
+using Satellites;
+using TMPro;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEngine.EventSystems;
-using System;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
-using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.UI;
 
 public class SearchPanelController : MonoBehaviour
 {
-    [Header("UI References")] public GameObject panel;
+    private const float StartSliderPosition = 0.03f;
+    private const float HighlightSliderPosition = 0.4f;
+
+    [Header("UI References")]
+    public GameObject panel;
     public Button openButton;
     public RectTransform contentParent;
     public GameObject rowPrefab;
-    public Button nextPageButton;
+    public Button firstPageButton;
     public Button prevPageButton;
+    public Button nextPageButton;
+    public Button lastPageButton;
     public TextMeshProUGUI pageLabel;
+    public TextMeshProUGUI foundSatText;
+    public TMP_InputField searchInputField;
+    public TMP_Dropdown filterDropdown;
 
-    [Header("External References")] public SatelliteManager satelliteManager;
+    [Header("External References")]
+    public SatelliteManager satelliteManager;
     public ViewModeController zoomController;
     public Georeference georeference;
+    public GameHudController hud;
+
+    [Header("Orbits")]
     public GridLayoutGroup trackedLayoutGroup;
     public GameObject SatelliteTrackPrefab;
     public GameObject SatelliteTrackList;
-
-    [Header("Settings")] private int itemsPerPage = 20;
-
-    [Header("Camera Tracking Settings")] public float cameraDistanceOffset = 100000f;
-
-    private Satellite trackedSatellite;
-    private Dictionary<Satellite, GameObject> _allTrackedSatellites = new();
-    private bool isTracking = false;
-
-    private List<string> allSatelliteNames = new List<string>();
-    private int currentPage = 0;
-    private int totalPages = 0;
-
-    [Header("Search")] public TMP_InputField searchInputField;
-    private List<string> filteredSatelliteNames = new List<string>();
-
-    [Header("Info Panel")] public GameObject infoPanel;
+    public Button disableAllOrbitsButton;
     public Toggle OrbitToggle;
 
-    [Header("Zoom Slider Settings")] public Slider zoomSlider;
+    [Header("Camera Distance")]
+    public Slider zoomSlider;
     public float minDistance;
     public float maxDistance;
 
-    private float defaultSliderPos = 0.03f;
-
-    private float _targetDistance;
-    private float _currentVelocity;
-
-    private Satellite _highlightedSatellite;
-
-    public Button firstPageButton;
-    public Button lastPageButton;
-
-    public TextMeshProUGUI foundSatText;
-
-    public TMP_Dropdown filterDropdown;
-
-    private Dictionary<string, double> perigeeByName = new Dictionary<string, double>();
-
-    public Button disableAllOrbitsButton;
+    [Header("Info Panel")]
+    public GameObject infoPanel;
+    public GameObject famousInfoPanel;
+    public TextMeshProUGUI famousInfoText;
 
     [SerializeField] private TextMeshProUGUI nameValue;
     [SerializeField] private TextMeshProUGUI epochValue;
@@ -85,11 +68,6 @@ public class SearchPanelController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI periodValue;
     [SerializeField] private TextMeshProUGUI bStarValue;
 
-    public GameHudController hud;
-
-    public GameObject famousInfoPanel;
-    public TextMeshProUGUI famousInfoText;
-
     private enum FilterMode
     {
         All,
@@ -100,27 +78,23 @@ public class SearchPanelController : MonoBehaviour
         PerigeeDescending
     }
 
-    private FilterMode currentMode = FilterMode.All;
-
-    private static readonly string[] FAMOUS_SATELLITES =
+    private class Track
     {
-        "25544",
-        "20580",
-        "56217",
-        "46984",
-		"63147"
+        public Satellite Satellite;
+        public GameObject Entry;
+        public Color Color;
+    }
+
+    private static readonly Dictionary<int, string> InfoKeys = new()
+    {
+        { 25544, "ISS_Info" },
+        { 20580, "HST_Info" },
+        { 46984, "SENT6_Info" },
+        { 56217, "KEPLER20_Info" },
+        { 63147, "STARLINK_Info" }
     };
 
-    private readonly Dictionary<string, string> famousInfoKeys = new()
-    {
-        { "25544", "ISS_Info"        },
-        { "20580", "HST_Info"        },
-        { "46984", "SENT6_Info"      },
-        { "56217", "KEPLER20_Info"   },
-        { "63147", "STARLINK_Info"   }
-    };
-
-    private List<Color> PossibleTrackColors = new List<Color>
+    private static readonly Color[] TrackColors =
     {
         Color.blue,
         Color.green,
@@ -128,518 +102,89 @@ public class SearchPanelController : MonoBehaviour
         Color.red,
         Color.cyan,
         Color.yellow,
-        new(1.0f, 0.6470588235f, 0.0f),
+        new(1.0f, 0.647f, 0.0f),
         new(0.616f, 0.0f, 1.0f),
         new(0.6f, 0.3f, 0.0f)
     };
 
-    private string L(string table, string key, params object[] args)
+    private readonly List<Track> _tracks = new();
+    private IReadOnlyList<Satellite> _satellites = Array.Empty<Satellite>();
+    private PagedList<Satellite> _list;
+    private FilterMode _filter = FilterMode.All;
+    private Satellite _followed;
+    private Coroutine _selection;
+    private float _distance;
+    private float _targetDistance;
+    private float _distanceVelocity;
+
+    private void Awake()
     {
-        if (args.Length == 0)
-            return LocalizationSettings.StringDatabase.GetLocalizedString(table, key);
+        _list = new PagedList<Satellite>(contentParent, rowPrefab, firstPageButton, prevPageButton, nextPageButton,
+            lastPageButton, pageLabel, foundSatText,
+            satellite => (satellite.Label, GameText.Number(satellite.OrbitPropagator.Orbit.Perigee, "F0") + " km"),
+            OnItemSelected);
 
-        return LocalizationSettings.StringDatabase
-               .GetLocalizedString(table, key, args);
-    }
+        satelliteManager.OnSatellitesLoaded += OnSatellitesLoaded;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
-    IEnumerator PopulateFilterDropdown()
-    {
-        var opts = new List<TMP_Dropdown.OptionData>();
+        panel.SetActive(false);
+        infoPanel.SetActive(false);
+        famousInfoPanel.SetActive(false);
+        SatelliteTrackList.SetActive(false);
 
-        foreach (string key in new[] { "gs.All", "gs.Famous", "gs.NameAsc", "gs.NameDesc", "gs.DistAsc", "gs.DistDesc" })
-        {
-            var op = LocalizationSettings.StringDatabase.GetLocalizedStringAsync("GameScene", key);
-            yield return op;
-
-            string label = op.Status == AsyncOperationStatus.Succeeded ? op.Result : null;
-            opts.Add(new TMP_Dropdown.OptionData(string.IsNullOrEmpty(label) ? key : label));
-        }
-
-        filterDropdown.options = opts;
-        filterDropdown.RefreshShownValue();
+        zoomSlider.minValue = 0f;
+        zoomSlider.maxValue = 1f;
+        zoomSlider.wholeNumbers = false;
+        ResetZoomSlider();
+        zoomSlider.onValueChanged.AddListener(UpdateCameraDistance);
     }
 
     private void Start()
     {
         openButton.onClick.AddListener(OpenButtonPanel);
-
-        nextPageButton.onClick.AddListener(() => ShowPage(currentPage + 1));
-        prevPageButton.onClick.AddListener(() => ShowPage(currentPage - 1));
-        firstPageButton.onClick.AddListener(() => ShowPage(0));
-        lastPageButton.onClick.AddListener(() => ShowPage(totalPages - 1));
-
-        nextPageButton.onClick.AddListener(ResetHighlight);
-        prevPageButton.onClick.AddListener(ResetHighlight);
-        firstPageButton.onClick.AddListener(ResetHighlight);
-        lastPageButton.onClick.AddListener(ResetHighlight);
-
         disableAllOrbitsButton.onClick.AddListener(DisableAllOrbits);
-
-        searchInputField.onValueChanged.AddListener(ApplySearchFilter);
-
-        StartCoroutine(PopulateFilterDropdown());
+        searchInputField.onValueChanged.AddListener(ApplySearch);
         filterDropdown.onValueChanged.AddListener(OnFilterChanged);
 
-        LocalizationSettings.SelectedLocaleChanged += _ =>
-        {
-            StartCoroutine(PopulateFilterDropdown());
-
-            pageLabel.text = filteredSatelliteNames.Count == 0
-                ? L("GameScene", "NoResults")
-                : L("GameScene", "PageLabel", currentPage + 1, totalPages);
-
-            if (famousInfoPanel.activeSelf && trackedSatellite != null)
-                ShowSatelliteInfo(trackedSatellite);
-        };
-
-        ApplyCurrentFilter();
-        ShowPage(0);
+        StartCoroutine(FillFilterDropdown());
+        ApplyFilter();
     }
 
-    public void ResetHighlight()
+    private void OnDestroy()
     {
-        EventSystem.current.SetSelectedGameObject(null);
+        satelliteManager.OnSatellitesLoaded -= OnSatellitesLoaded;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
 
-    private void OnFilterChanged(int index)
+    private void OnSatellitesLoaded(List<Satellite> satellites)
     {
-        currentMode = (FilterMode)index;
-        searchInputField.SetTextWithoutNotify(string.Empty);
-        ApplyCurrentFilter();
+        _satellites = satellites;
+        ApplyFilter();
     }
 
-    private void ApplyCurrentFilter()
+    private void OnLocaleChanged(Locale locale)
     {
-        switch (currentMode)
-        {
-            case FilterMode.All:
-                filteredSatelliteNames = new List<string>(allSatelliteNames);
-                break;
-
-            case FilterMode.Famous:
-                filteredSatelliteNames = allSatelliteNames
-                    .Where(n => FAMOUS_SATELLITES.Any(f =>
-                        n.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0))
-                    .ToList();
-                break;
-
-            case FilterMode.NameAscending:
-                filteredSatelliteNames = allSatelliteNames
-                    .OrderBy(n => StripLeadingDigits(n).ToUpperInvariant())
-                    .ToList();
-                break;
-
-            case FilterMode.NameDescending:
-                filteredSatelliteNames = allSatelliteNames
-                    .OrderByDescending(n => StripLeadingDigits(n).ToUpperInvariant())
-                    .ToList();
-                break;
-
-            case FilterMode.PerigeeAscending:
-                filteredSatelliteNames = allSatelliteNames
-                    .OrderBy(n => perigeeByName[n])
-                    .ToList();
-                break;
-
-            case FilterMode.PerigeeDescending:
-                filteredSatelliteNames = allSatelliteNames
-                    .OrderByDescending(n => perigeeByName[n])
-                    .ToList();
-                break;
-        }
-
-        UpdateFoundLabel();
-
-        totalPages = Mathf.Max(1,
-            Mathf.CeilToInt((float)filteredSatelliteNames.Count / itemsPerPage));
-        ShowPage(0);
+        StartCoroutine(FillFilterDropdown());
+        _list.Refresh();
+        if (_followed != null) ShowSatelliteInfo(_followed);
     }
+
+    private IEnumerator FillFilterDropdown() => GameText.Fill(filterDropdown,
+        "gs.All", "gs.Famous", "gs.NameAsc", "gs.NameDesc", "gs.DistAsc", "gs.DistDesc");
 
     public void OpenButtonPanel()
     {
-        UpdateFoundLabel();
+        bool open = !panel.activeSelf;
+        panel.SetActive(open);
+        openButton.GetComponent<HudButton>().Selected = open;
 
-        bool nowOpen = !panel.activeInHierarchy;
-        panel.SetActive(nowOpen);
-
-        openButton.GetComponent<HudButton>().Selected = nowOpen;
-
-        if (nowOpen)
-            ResetSearchPanel();
-
-        EventSystem.current.SetSelectedGameObject(null);
-    }
-
-    private void Awake()
-    {
-        satelliteManager.OnSatellitesLoaded += list =>
+        if (open)
         {
-            allSatelliteNames = list.Select(s => s.gameObject.name).ToList();
-            perigeeByName = list.ToDictionary(
-                                    sat => sat.gameObject.name,
-                                    sat => sat.OrbitPropagator.Orbit.Perigee);
-
-            ApplyCurrentFilter();
-        };
-
-        panel.SetActive(false);
-        infoPanel.SetActive(false);
-        famousInfoPanel.SetActive(false);
-
-        zoomSlider.minValue = 0f;
-        zoomSlider.maxValue = 1f;
-        zoomSlider.wholeNumbers = false;
-        zoomSlider.value = defaultSliderPos;
-        zoomSlider.onValueChanged.AddListener(UpdateCameraDistance);
-
-        _targetDistance = Mathf.Lerp(minDistance, maxDistance, defaultSliderPos);
-        cameraDistanceOffset = _targetDistance;
-    }
-
-    private static string StripLeadingDigits(string input)
-    {
-        int index = 0;
-        while (index < input.Length && char.IsDigit(input[index]))
-            index++;
-        return input.Substring(index);
-    }
-
-    private void UpdateCameraDistance(float t)
-    {
-        _targetDistance = Mathf.Lerp(minDistance, maxDistance, t);
-
-        if (isTracking && trackedSatellite != null)
-            trackedSatellite.modelController.SetHighlight(t >= 0.4f);
-    }
-
-    public void ResetZoomSlider()
-    {
-        zoomSlider.SetValueWithoutNotify(defaultSliderPos);
-        _targetDistance = Mathf.Lerp(minDistance, maxDistance, defaultSliderPos);
-        cameraDistanceOffset = _targetDistance;
-        _currentVelocity = 0f;
-
-        if (trackedSatellite != null)
-            trackedSatellite.modelController.SetHighlight(false);
-    }
-
-    private void ShowSatelliteInfo(Satellite satellite)
-    {
-        OrbitToggle.isOn = satellite.orbit.ShouldCalculateOrbit;
-        if (satellite == null)
-        {
-            infoPanel.SetActive(false);
-            famousInfoPanel.SetActive(false);
-            return;
+            searchInputField.SetTextWithoutNotify(string.Empty);
+            filterDropdown.SetValueWithoutNotify(0);
+            _filter = FilterMode.All;
+            ApplyFilter();
         }
-
-        Orbit orbit = satellite.OrbitPropagator.Orbit;
-
-        nameValue.text = satellite.gameObject.name;
-        epochValue.text = orbit.Epoch.ToString("yyyy-MM-dd HH:mm:ss");
-        inclinationValue.text = $"{orbit.Inclination.Degrees:F4}°";
-        raanValue.text = $"{orbit.AscendingNode.Degrees:F4}°";
-        argPerigeeValue.text = $"{orbit.ArgumentPerigee.Degrees:F4}°";
-        meanAnomalyValue.text = $"{orbit.MeanAnomoly.Degrees:F4}°";
-        eccentricityValue.text = $"{orbit.Eccentricity:F6}";
-        meanMotionValue.text = $"{orbit.MeanMotion:F6} rad/min";
-        semiMajorAxisValue.text = $"{orbit.SemiMajorAxis:F2} km";
-        apogeeValue.text = $"{orbit.Apogee:F2} km";
-        perigeeValue.text = $"{orbit.Perigee:F2} km";
-        periodValue.text = $"{orbit.Period:F2} min";
-        bStarValue.text = $"{orbit.BStar:E2}";
-
-        string satName = satellite.gameObject.name;
-
-        string id = famousInfoKeys.Keys
-                 .FirstOrDefault(k => satellite.name.Contains(k,
-                         StringComparison.OrdinalIgnoreCase));
-
-        if (id != null)
-        {
-            var loc = new LocalizedString("GameScene", famousInfoKeys[id]);
-
-            famousInfoText.text = loc.GetLocalizedString();
-
-            famousInfoPanel.SetActive(true);
-        }
-        else
-        {
-            famousInfoPanel.SetActive(false);
-        }
-
-        infoPanel.SetActive(true);
-        hud.SetInfoCard(true);
-    }
-
-    private void ApplySearchFilter(string query)
-    {
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            if (currentMode != FilterMode.All)
-            {
-                currentMode = FilterMode.All;
-                filterDropdown.SetValueWithoutNotify(0);
-                filterDropdown.RefreshShownValue();
-            }
-
-            filteredSatelliteNames = allSatelliteNames
-                .Where(n => n.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-                .ToList();
-
-            totalPages = Mathf.Max(1,
-                Mathf.CeilToInt((float)filteredSatelliteNames.Count / itemsPerPage));
-
-            UpdateFoundLabel();
-
-            ShowPage(0);
-            return;
-        }
-
-        ApplyCurrentFilter();
-    }
-
-    private void ShowPage(int pageIndex)
-    {
-        if (filteredSatelliteNames.Count == 0)
-        {
-            foreach (Transform child in contentParent)
-                Destroy(child.gameObject);
-
-            pageLabel.text = L("GameScene", "NoResults");
-            prevPageButton.interactable =
-                nextPageButton.interactable =
-                    firstPageButton.interactable =
-                        lastPageButton.interactable = false;
-            return;
-        }
-
-        currentPage = Mathf.Clamp(pageIndex, 0, totalPages - 1);
-
-        bool onFirst = currentPage == 0;
-        bool onLast = currentPage == totalPages - 1;
-
-        prevPageButton.interactable = !onFirst;
-        firstPageButton.interactable = !onFirst;
-        nextPageButton.interactable = !onLast;
-        lastPageButton.interactable = !onLast;
-
-        pageLabel.text = L("GameScene", "PageLabel", currentPage + 1, totalPages);
-
-        foreach (Transform child in contentParent)
-            Destroy(child.gameObject);
-
-        int start = currentPage * itemsPerPage;
-        int end = Mathf.Min(start + itemsPerPage, filteredSatelliteNames.Count);
-
-        for (int i = start; i < end; i++)
-        {
-            string satName = filteredSatelliteNames[i];
-            Satellite sat = satelliteManager.GetSatelliteByName(satName);
-
-            var row = Instantiate(rowPrefab, contentParent);
-            var tmps = row.GetComponentsInChildren<TextMeshProUGUI>();
-
-            TextMeshProUGUI nameTxt = tmps[0];
-            TextMeshProUGUI distTxt = tmps[1];
-
-            nameTxt.text = satName;
-            double perigeeKm = sat.OrbitPropagator.Orbit.Perigee;
-            distTxt.text = $"{perigeeKm:F0} km";
-
-            row.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(satName));
-        }
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
-        contentParent.GetComponentInParent<ScrollRect>(true).verticalNormalizedPosition = 1f;
-    }
-
-    public void OnItemSelected(string itemName)
-    {
-        StartCoroutine(zoomController.FadeToBlack());
-        ClosePanel();
-        StartCoroutine(TheLoop(itemName));
-    }
-
-    public IEnumerator TheLoop(string itemName)
-    {
-        yield return new WaitForSeconds(1.2f);
-
-        if (_highlightedSatellite != null)
-            _highlightedSatellite.modelController.SetHighlight(false);
-
-        trackedSatellite = satelliteManager.GetSatelliteByName(itemName);
-        if (trackedSatellite == null)
-        {
-            isTracking = false;
-            infoPanel.SetActive(false);
-            yield break;
-        }
-
-        var satPos = trackedSatellite.transform.position;
-        georeference.longitudeLatitudeHeight = Wgs84.EcefToLongitudeLatitudeHeight(
-            georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(satPos.x, satPos.y, satPos.z)));
-
-        zoomController.SnapToSatellit(trackedSatellite);
-
-        ShowSatelliteInfo(trackedSatellite);
-        isTracking = true;
-
-        ResetZoomSlider();
-
-        trackedSatellite.modelController.SetHighlight(true);
-        _highlightedSatellite = trackedSatellite;
-    }
-
-    public void ResetSearchPanel()
-    {
-        filterDropdown.SetValueWithoutNotify(0);
-        currentMode = FilterMode.All;
-
-        searchInputField.SetTextWithoutNotify(string.Empty);
-
-        filteredSatelliteNames = new List<string>(allSatelliteNames);
-        totalPages = Mathf.Max(1,
-            Mathf.CeilToInt((float)filteredSatelliteNames.Count
-                            / itemsPerPage));
-
-        currentPage = 0;
-        prevPageButton.interactable = false;
-        firstPageButton.interactable = false;
-
-        bool multiplePages = totalPages > 1;
-        nextPageButton.interactable = multiplePages;
-        lastPageButton.interactable = multiplePages;
-
-        pageLabel.text = L("GameScene", "PageLabel", 1, totalPages);
-
-        foreach (Transform child in contentParent)
-            Destroy(child.gameObject);
-
-        int end = Mathf.Min(itemsPerPage, filteredSatelliteNames.Count);
-        for (int i = 0; i < end; i++)
-        {
-            string name = filteredSatelliteNames[i];
-            Satellite sat = satelliteManager.GetSatelliteByName(name);
-
-            var row = Instantiate(rowPrefab, contentParent);
-            var tmps = row.GetComponentsInChildren<TextMeshProUGUI>();
-
-            tmps[0].text = name;
-
-            double perigeeKm = sat.OrbitPropagator.Orbit.Perigee;
-            tmps[1].text = $"{perigeeKm:F0} km";
-
-            var btn = row.GetComponent<Button>();
-            btn.onClick.AddListener(() => OnItemSelected(name));
-        }
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
-
-        var scroll = contentParent.GetComponentInParent<ScrollRect>();
-        if (scroll != null)
-            scroll.verticalNormalizedPosition = 1f;
-
-        UpdateFoundLabel();
-
-        pageLabel.text = L("GameScene", "PageLabel", 1, totalPages);
-        filterDropdown.RefreshShownValue();
-    }
-
-    public void StopTracking()
-    {
-        isTracking = false;
-        if (_highlightedSatellite != null)
-            _highlightedSatellite.modelController.SetHighlight(false);
-        _highlightedSatellite = null;
-
-        trackedSatellite = null;
-        infoPanel.SetActive(false);
-    }
-
-    public void ToggleOrbit(bool visible)
-    {
-        if (trackedSatellite == null) return;
-
-        bool hasEntry = _allTrackedSatellites.TryGetValue(trackedSatellite, out GameObject trackGo);
-
-        if (visible && !hasEntry)
-        {
-            if (_allTrackedSatellites.Count == PossibleTrackColors.Count)
-            {
-                var firstKey = _allTrackedSatellites.Keys.First();
-                Destroy(_allTrackedSatellites[firstKey]);
-                _allTrackedSatellites.Remove(firstKey);
-            }
-
-            Color color = PossibleTrackColors[_allTrackedSatellites.Count];
-
-            trackGo = Instantiate(SatelliteTrackPrefab, trackedLayoutGroup.transform);
-            trackGo.GetComponentsInChildren<Image>().Single(child => child.CompareTag("Color")).color = color;
-            trackGo.GetComponentInChildren<TMP_Text>().text = trackedSatellite.name;
-            trackGo.name = trackedSatellite.name;
-
-            _allTrackedSatellites.Add(trackedSatellite, trackGo);
-            trackedSatellite.orbit.ToggleCalculateOrbit(true, color);
-        }
-        else if (!visible && hasEntry)
-        {
-            Destroy(trackGo);
-            _allTrackedSatellites.Remove(trackedSatellite);
-            trackedSatellite.orbit.ToggleCalculateOrbit(false);
-        }
-
-        OrbitToggle.SetIsOnWithoutNotify(trackedSatellite.orbit.ShouldCalculateOrbit);
-    }
-
-    private void LateUpdate()
-    {
-        if (_allTrackedSatellites.Count != 0)
-        {
-            SatelliteTrackList.SetActive(true);
-        }
-        else
-        {
-            SatelliteTrackList.SetActive(false);
-        }
-        if (!isTracking || trackedSatellite == null) return;
-
-        Vector3 satPos = trackedSatellite.transform.position;
-
-        double4x4 ecefToLocal = georeference.ecefToLocalMatrix;
-        double3 earthD = math.transform(ecefToLocal, double3.zero);
-        Vector3 earth = new Vector3((float)earthD.x, (float)earthD.y, (float)earthD.z);
-
-        Vector3 radial = (satPos - earth).normalized;
-
-        cameraDistanceOffset = Mathf.SmoothDamp(
-            cameraDistanceOffset,
-            _targetDistance,
-            ref _currentVelocity,
-            0.25f);
-
-        Vector3 camPos = satPos + radial * cameraDistanceOffset;
-        Camera.main.transform.position = camPos;
-
-        Vector3 up = Vector3.Cross(radial, Vector3.right);
-        if (up.sqrMagnitude < 1e-6f)
-            up = Vector3.Cross(radial, Vector3.forward);
-        up.Normalize();
-
-        Camera.main.transform.rotation = Quaternion.LookRotation(satPos - camPos, up);
-    }
-
-    public void DisableAllOrbits()
-    {
-        foreach (var (satellite, go) in _allTrackedSatellites)
-        {
-            Destroy(go);
-            satellite.orbit.ToggleCalculateOrbit(false);
-        }
-        _allTrackedSatellites.Clear();
-
-        if (trackedSatellite != null)
-            OrbitToggle.SetIsOnWithoutNotify(trackedSatellite.orbit.ShouldCalculateOrbit);
 
         EventSystem.current.SetSelectedGameObject(null);
     }
@@ -656,9 +201,173 @@ public class SearchPanelController : MonoBehaviour
         EventSystem.current.SetSelectedGameObject(null);
     }
 
-    private void UpdateFoundLabel()
+    private void OnFilterChanged(int index)
     {
-        if (foundSatText != null)
-            foundSatText.text = filteredSatelliteNames.Count.ToString();
+        _filter = (FilterMode)index;
+        searchInputField.SetTextWithoutNotify(string.Empty);
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        _list.Show(_filter switch
+        {
+            FilterMode.Famous => _satellites.Where(s => InfoKeys.ContainsKey(s.NoradId)).ToList(),
+            FilterMode.NameAscending => _satellites.OrderBy(s => s.Tle.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            FilterMode.NameDescending => _satellites.OrderByDescending(s => s.Tle.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            FilterMode.PerigeeAscending => _satellites.OrderBy(s => s.OrbitPropagator.Orbit.Perigee).ToList(),
+            FilterMode.PerigeeDescending => _satellites.OrderByDescending(s => s.OrbitPropagator.Orbit.Perigee).ToList(),
+            _ => _satellites
+        });
+    }
+
+    private void ApplySearch(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            ApplyFilter();
+            return;
+        }
+
+        _filter = FilterMode.All;
+        filterDropdown.SetValueWithoutNotify(0);
+
+        string text = query.Trim();
+        _list.Show(_satellites.Where(s => s.Matches(text)).OrderByDescending(s => InfoKeys.ContainsKey(s.NoradId)).ToList());
+    }
+
+    public void OnItemSelected(Satellite satellite)
+    {
+        ClosePanel();
+        CancelSelection();
+        zoomController.StopLeaving();
+        _selection = StartCoroutine(Follow(satellite));
+    }
+
+    private void CancelSelection()
+    {
+        if (_selection != null) StopCoroutine(_selection);
+        _selection = null;
+    }
+
+    private IEnumerator Follow(Satellite satellite)
+    {
+        yield return zoomController.FadeToBlack();
+
+        if (_followed != null) _followed.modelController.SetHighlight(false);
+        _followed = satellite;
+
+        var position = satellite.transform.position;
+        georeference.longitudeLatitudeHeight = Wgs84.EcefToLongitudeLatitudeHeight(
+            georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(position.x, position.y, position.z)));
+
+        zoomController.FollowSatellite();
+        ShowSatelliteInfo(satellite);
+        ResetZoomSlider();
+        _selection = null;
+    }
+
+    public void StopTracking()
+    {
+        CancelSelection();
+        if (_followed != null) _followed.modelController.SetHighlight(false);
+        _followed = null;
+        infoPanel.SetActive(false);
+    }
+
+    private void UpdateCameraDistance(float position)
+    {
+        _targetDistance = Mathf.Lerp(minDistance, maxDistance, position);
+        if (_followed != null) _followed.modelController.SetHighlight(position >= HighlightSliderPosition);
+    }
+
+    private void ResetZoomSlider()
+    {
+        zoomSlider.SetValueWithoutNotify(StartSliderPosition);
+        _distance = _targetDistance = Mathf.Lerp(minDistance, maxDistance, StartSliderPosition);
+        _distanceVelocity = 0f;
+    }
+
+    private void ShowSatelliteInfo(Satellite satellite)
+    {
+        var orbit = satellite.OrbitPropagator.Orbit;
+
+        OrbitToggle.SetIsOnWithoutNotify(satellite.orbit.ShouldCalculateOrbit);
+        nameValue.text = satellite.Label;
+        epochValue.text = orbit.Epoch.ToString("yyyy-MM-dd HH:mm:ss");
+        inclinationValue.text = GameText.Number(orbit.Inclination.Degrees, "F4") + "°";
+        raanValue.text = GameText.Number(orbit.AscendingNode.Degrees, "F4") + "°";
+        argPerigeeValue.text = GameText.Number(orbit.ArgumentPerigee.Degrees, "F4") + "°";
+        meanAnomalyValue.text = GameText.Number(orbit.MeanAnomoly.Degrees, "F4") + "°";
+        eccentricityValue.text = GameText.Number(orbit.Eccentricity, "F6");
+        meanMotionValue.text = GameText.Number(orbit.MeanMotion, "F6") + " rad/min";
+        semiMajorAxisValue.text = GameText.Number(orbit.SemiMajorAxis, "F2") + " km";
+        apogeeValue.text = GameText.Number(orbit.Apogee, "F2") + " km";
+        perigeeValue.text = GameText.Number(orbit.Perigee, "F2") + " km";
+        periodValue.text = GameText.Number(orbit.Period, "F2") + " min";
+        bStarValue.text = GameText.Number(orbit.BStar, "E2");
+
+        bool famous = InfoKeys.TryGetValue(satellite.NoradId, out string key);
+        if (famous) famousInfoText.text = GameText.Get(key);
+        famousInfoPanel.SetActive(famous);
+
+        infoPanel.SetActive(true);
+        hud.SetInfoCard(true);
+    }
+
+    public void ToggleOrbit(bool visible)
+    {
+        if (_followed == null) return;
+
+        var track = _tracks.Find(t => t.Satellite == _followed);
+        if (visible && track == null) AddTrack(_followed);
+        else if (!visible && track != null) RemoveTrack(track);
+    }
+
+    private void AddTrack(Satellite satellite)
+    {
+        if (_tracks.Count == TrackColors.Length) RemoveTrack(_tracks[0]);
+
+        var color = TrackColors.First(c => _tracks.All(t => t.Color != c));
+        var entry = Instantiate(SatelliteTrackPrefab, trackedLayoutGroup.transform);
+        entry.name = satellite.Label;
+        entry.GetComponentsInChildren<Image>().Single(child => child.CompareTag("Color")).color = color;
+        entry.GetComponentInChildren<TMP_Text>().text = satellite.Label;
+
+        _tracks.Add(new Track { Satellite = satellite, Entry = entry, Color = color });
+        satellite.orbit.Show(color);
+        SatelliteTrackList.SetActive(true);
+    }
+
+    private void RemoveTrack(Track track)
+    {
+        _tracks.Remove(track);
+        Destroy(track.Entry);
+        track.Satellite.orbit.Hide();
+        SatelliteTrackList.SetActive(_tracks.Count > 0);
+    }
+
+    private void DisableAllOrbits()
+    {
+        while (_tracks.Count > 0) RemoveTrack(_tracks[^1]);
+        OrbitToggle.SetIsOnWithoutNotify(false);
+        EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    private void LateUpdate()
+    {
+        if (_followed == null) return;
+
+        var satellite = _followed.transform.position;
+        var center = georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
+        var outward = (satellite - new Vector3((float)center.x, (float)center.y, (float)center.z)).normalized;
+
+        _distance = Mathf.SmoothDamp(_distance, _targetDistance, ref _distanceVelocity, 0.25f);
+
+        var up = Vector3.Cross(outward, Vector3.right);
+        if (up.sqrMagnitude < 1e-6f) up = Vector3.Cross(outward, Vector3.forward);
+
+        zoomController.targetCamera.transform.SetPositionAndRotation(
+            satellite + outward * _distance, Quaternion.LookRotation(-outward, up));
     }
 }
