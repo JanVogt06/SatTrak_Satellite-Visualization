@@ -127,6 +127,14 @@ MonoBehaviour:
     m_Key: mainmenu.help
     m_Metadata:
       m_Items: []
+  - m_Id: 197129043876765696
+    m_Key: mainmenu.tagline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197129043876765697
+    m_Key: mainmenu.volume
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -135,7 +143,6 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 5232451192944853016
-      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables,
-        asm: Unity.Localization}
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
         m_CustomEpoch: 1751322626921

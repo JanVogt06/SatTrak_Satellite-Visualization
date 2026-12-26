@@ -77,8 +77,6 @@ public class ViewModeController : MonoBehaviour
 
     public float nearSpace = 100f;
 
-    public Sprite spaceButtonNormal;
-    public Sprite spaceButtonDisabled;
 
     private void Start()
     {
@@ -95,7 +93,6 @@ public class ViewModeController : MonoBehaviour
         }
 
         spaceButton.interactable = false;
-        spaceButton.GetComponent<Image>().sprite = spaceButtonDisabled;
         SetOrigin(spaceView.x, spaceView.y);
         StartFlight(SpacePose(spaceView.x, spaceView.y), true, false);
     }
@@ -167,7 +164,6 @@ public class ViewModeController : MonoBehaviour
         if (placeLabel != null) placeLabel.Hide();
 
         spaceButton.interactable = false;
-        spaceButton.GetComponent<Image>().sprite = spaceButtonDisabled;
         SetCameraModeAbility(false);
 
         if (insideSat)
@@ -262,7 +258,6 @@ public class ViewModeController : MonoBehaviour
         if (!space)
         {
             spaceButton.interactable = true;
-            spaceButton.GetComponent<Image>().sprite = spaceButtonNormal;
         }
     }
 
@@ -308,7 +303,6 @@ public class ViewModeController : MonoBehaviour
         yield return new WaitForSeconds(3f);
 
         spaceButton.interactable = true;
-        spaceButton.GetComponent<Image>().sprite = spaceButtonNormal;
     }
 
     void LateUpdate()

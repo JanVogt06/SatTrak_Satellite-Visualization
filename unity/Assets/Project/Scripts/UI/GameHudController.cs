@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,203 +5,101 @@ using UnityEngine.UI;
 
 public class GameHudController : MonoBehaviour
 {
+    [Header("Panels")]
+    public SlidePanel dock;
+    public SlidePanel openButton;
+    public SlidePanel timePanel;
+    public SlidePanel infoCard;
+    public SlidePanel orbitsCard;
+
+    [Header("Buttons")]
+    public HudButton timeButton;
+    public Image infoCardIcon;
+    public Sprite closeInfoIcon;
+    public Sprite openInfoIcon;
+
+    [Header("Search")]
+    public SearchPanelController satelliteSearch;
+    public GeoNamesSearchFromJSON citySearch;
+
+    [Header("Frame rate")]
+    public GameObject showFpsObject;
     public TextMeshProUGUI fpsText;
-    private float timer;
-
-    public GameObject ButtonOpenObject;
-
-    public Animator uiAnimator;
-
-    public Animator uiOneAnimator;
-
-    public Animator uiTwoAnimator;
-
-    public SearchPanelController spc;
-
-    public GeoNamesSearchFromJSON gns;
-
-    public Button infoScreenOpenCloseButton;
-
-    public Animator infoScreenAnimator;
-
-    public Sprite openIcon;
-
-    public Sprite closeIcon;
 
     private const string PrefKey = "ShowFPS";
-
-    public GameObject showFpsObject;
-
-    void Update()
-    {
-        timer += Time.deltaTime;
-        if (timer >= 0.2f)
-        {
-            float fps = 1f / Time.unscaledDeltaTime;
-            if (fpsText != null)
-                fpsText.text = $"{Mathf.RoundToInt(fps)} FPS";
-            timer = 0;
-        }
-    }
+    private float _timer;
+    private bool _searching;
 
     private void Awake()
     {
-        bool show = PlayerPrefs.GetInt(PrefKey, 0) == 1;
-        showFpsObject.SetActive(show);
+        showFpsObject.SetActive(PlayerPrefs.GetInt(PrefKey, 0) == 1);
     }
 
-    void Start()
+    private void Start()
     {
-        infoScreenOpenCloseButton.GetComponent<Image>().sprite = openIcon;
-
-        ButtonOpenObject.SetActive(true);
-
         Application.targetFrameRate = 240;
     }
 
-    public void EndGame()
+    private void Update()
     {
-        Application.Quit();
+        bool searching = satelliteSearch.panel.activeSelf || citySearch.panel.activeSelf;
+        if (searching && !_searching) SetTimePanel(false);
+        _searching = searching;
+        orbitsCard.Open = !searching;
+
+        _timer += Time.deltaTime;
+        if (_timer < 0.2f) return;
+
+        fpsText.text = $"{Mathf.RoundToInt(1f / Time.unscaledDeltaTime)} FPS";
+        _timer = 0f;
     }
 
-    public void PlayAnimation()
+    public void ToggleDock()
     {
-        ButtonOpenObject.SetActive(false);
-        if (uiAnimator != null)
+        dock.Toggle();
+        openButton.Open = !dock.Open;
+        if (!dock.Open)
         {
-            uiAnimator.SetTrigger("Play");
-        }
-    }
-
-    public void PlayBackAnimation()
-    {
-        if (uiAnimator != null)
-        {
-            spc.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-            spc.ResetSearchPanel();
-            spc.panel.SetActive(false);
-
-            gns.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-            gns.ResetPanel();
-            gns.panel.SetActive(false);
-
-            uiAnimator.SetTrigger("Back");
-            StartCoroutine(AnimationDelay());
-        }
-    }
-
-    public void PlayUIOneOUT()
-    {
-        spc.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-        spc.ResetSearchPanel();
-        spc.panel.SetActive(false);
-
-        gns.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-        gns.ResetPanel();
-        gns.panel.SetActive(false);
-
-        StartCoroutine(UIOneToTwo());
-    }
-
-    public void PlayUITwoOUT()
-    {
-        StartCoroutine(UITwoToOne());
-    }
-
-    public IEnumerator UIOneToTwo()
-    {
-        if (uiOneAnimator != null)
-        {
-            uiOneAnimator.SetTrigger("GoOut");
-        }
-
-        yield return new WaitForSeconds(0.2f);
-
-        if (uiTwoAnimator != null)
-        {
-            uiTwoAnimator.SetTrigger("GetIn");
-        }
-    }
-
-    public IEnumerator UITwoToOne()
-    {
-        spc.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-        spc.ResetSearchPanel();
-        spc.panel.SetActive(false);
-
-        gns.openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-        gns.ResetPanel();
-        gns.panel.SetActive(false);
-
-        if (uiTwoAnimator != null)
-        {
-            uiTwoAnimator.SetTrigger("GetOut");
-        }
-
-        yield return new WaitForSeconds(0.2f);
-
-        if (uiOneAnimator != null)
-        {
-            uiOneAnimator.SetTrigger("GoIn");
-        }
-    }
-
-    public IEnumerator AnimationDelay()
-    {
-        yield return new WaitForSeconds(0.3f);
-        ButtonOpenObject.SetActive(true);
-    }
-
-    public IEnumerator InfoScreenGoIn()
-    {
-        if (infoScreenAnimator != null)
-        {
-            infoScreenAnimator.SetTrigger("InfoOpen");
-        }
-
-        yield return new WaitForSeconds(0.2f);
-
-        infoScreenOpenCloseButton.GetComponent<Image>().sprite = closeIcon;
-    }
-
-    public IEnumerator InfoScreenGoOut()
-    {
-        if (infoScreenAnimator != null)
-        {
-            infoScreenAnimator.SetTrigger("InfoClose");
-        }
-
-        yield return new WaitForSeconds(0.2f);
-
-        infoScreenOpenCloseButton.GetComponent<Image>().sprite = openIcon;
-    }
-
-    public void ResetPanelAnimation()
-    {
-        if (infoScreenAnimator != null)
-        {
-            infoScreenAnimator.SetTrigger("InfoClose");
-        }
-
-        infoScreenOpenCloseButton.GetComponent<Image>().sprite = openIcon;
-    }
-
-    public void InfoPanelOpener()
-    {
-        if (infoScreenOpenCloseButton.GetComponent<Image>().sprite == openIcon)
-        {
-            StartCoroutine(InfoScreenGoIn());
-        }
-        else
-        {
-            StartCoroutine(InfoScreenGoOut());
+            SetTimePanel(false);
+            CloseSearch();
         }
 
         EventSystem.current.SetSelectedGameObject(null);
     }
 
+    public void ToggleTimePanel()
+    {
+        SetTimePanel(!timePanel.Open);
+        if (timePanel.Open) CloseSearch();
+        EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    public void ToggleInfoCard()
+    {
+        SetInfoCard(!infoCard.Open);
+        EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    public void SetInfoCard(bool open)
+    {
+        infoCard.Open = open;
+        infoCardIcon.sprite = open ? closeInfoIcon : openInfoIcon;
+    }
+
+    public void CloseSearch()
+    {
+        satelliteSearch.ClosePanel();
+        citySearch.ClosePanel();
+    }
+
     public void SwitchToMenu()
     {
         SceneSwitcher.Instance.SwitchScene("MainMenu");
+    }
+
+    private void SetTimePanel(bool open)
+    {
+        timePanel.Open = open;
+        timeButton.Selected = open;
     }
 }

@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 287321489408
-    m_Localized: Starte Simulation
+    m_Localized: Simulation starten
     m_Metadata:
       m_Items: []
   - m_Id: 765287596032
@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 763182055424
-    m_Localized: Entwickler
+    m_Localized: Team
     m_Metadata:
       m_Items: []
   - m_Id: 8911544516608
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9364525154304
-    m_Localized: Musik & Sonstiges
+    m_Localized: Ton und Allgemeines
     m_Metadata:
       m_Items: []
   - m_Id: 9503541166080
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9619622723584
-    m_Localized: Anpassung
+    m_Localized: Zeiger
     m_Metadata:
       m_Items: []
   - m_Id: 10081130381312
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10687026954240
-    m_Localized: Zeige Fps
+    m_Localized: Bildrate anzeigen
     m_Metadata:
       m_Items: []
   - m_Id: 11342554726400
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14753937358848
-    m_Localized: Entwickler
+    m_Localized: Team
     m_Metadata:
       m_Items: []
   - m_Id: 14996154220544
@@ -129,11 +129,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16720243851264
-    m_Localized: Laden...
+    m_Localized: Wird geladen
     m_Metadata:
       m_Items: []
   - m_Id: 206555474690048
     m_Localized: Hilfe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197129043876765696
+    m_Localized: Jeder aktive Satellit. Live.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197129043876765697
+    m_Localized: "Lautst\xE4rke"
     m_Metadata:
       m_Items: []
   references:

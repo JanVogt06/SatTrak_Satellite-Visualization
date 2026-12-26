@@ -60,14 +60,6 @@ public class SearchPanelController : MonoBehaviour
 
     private Satellite _highlightedSatellite;
 
-    public Sprite normalSatButton;
-    public Sprite disabledSatButton;
-    public Sprite normalCityButton;
-    public Sprite disabledCityButton;
-
-    public GameObject theUI1;
-    public GameObject theUI2;
-
     public Button firstPageButton;
     public Button lastPageButton;
 
@@ -93,7 +85,7 @@ public class SearchPanelController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI periodValue;
     [SerializeField] private TextMeshProUGUI bStarValue;
 
-    public GameHudController infoPanelAnimation;
+    public GameHudController hud;
 
     public GameObject famousInfoPanel;
     public TextMeshProUGUI famousInfoText;
@@ -270,13 +262,12 @@ public class SearchPanelController : MonoBehaviour
         bool nowOpen = !panel.activeInHierarchy;
         panel.SetActive(nowOpen);
 
-        openButton.GetComponent<Image>().color =
-            nowOpen
-                ? new Color(1f, 0.7058824f, 0f, 1f)
-                : new Color(1f, 1f, 1f, 1f);
+        openButton.GetComponent<HudButton>().Selected = nowOpen;
 
         if (nowOpen)
             ResetSearchPanel();
+
+        EventSystem.current.SetSelectedGameObject(null);
     }
 
     private void Awake()
@@ -290,9 +281,6 @@ public class SearchPanelController : MonoBehaviour
 
             ApplyCurrentFilter();
         };
-
-        theUI1.SetActive(true);
-        theUI2.SetActive(true);
 
         panel.SetActive(false);
         infoPanel.SetActive(false);
@@ -340,7 +328,6 @@ public class SearchPanelController : MonoBehaviour
         OrbitToggle.isOn = satellite.orbit.ShouldCalculateOrbit;
         if (satellite == null)
         {
-            infoPanelAnimation.ResetPanelAnimation();
             infoPanel.SetActive(false);
             famousInfoPanel.SetActive(false);
             return;
@@ -382,6 +369,7 @@ public class SearchPanelController : MonoBehaviour
         }
 
         infoPanel.SetActive(true);
+        hud.SetInfoCard(true);
     }
 
     private void ApplySearchFilter(string query)
@@ -463,16 +451,13 @@ public class SearchPanelController : MonoBehaviour
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
+        contentParent.GetComponentInParent<ScrollRect>(true).verticalNormalizedPosition = 1f;
     }
 
     public void OnItemSelected(string itemName)
     {
         StartCoroutine(zoomController.FadeToBlack());
-        ResetSearchPanel();
-        panel.SetActive(false);
-
-        openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-
+        ClosePanel();
         StartCoroutine(TheLoop(itemName));
     }
 
@@ -487,7 +472,6 @@ public class SearchPanelController : MonoBehaviour
         if (trackedSatellite == null)
         {
             isTracking = false;
-            infoPanelAnimation.ResetPanelAnimation();
             infoPanel.SetActive(false);
             yield break;
         }
@@ -570,7 +554,6 @@ public class SearchPanelController : MonoBehaviour
         _highlightedSatellite = null;
 
         trackedSatellite = null;
-        infoPanelAnimation.ResetPanelAnimation();
         infoPanel.SetActive(false);
     }
 
@@ -661,12 +644,15 @@ public class SearchPanelController : MonoBehaviour
         EventSystem.current.SetSelectedGameObject(null);
     }
 
-    public void CloseTheWindow()
+    public void ClosePanel()
     {
         panel.SetActive(false);
+        openButton.GetComponent<HudButton>().Selected = false;
+    }
 
-        openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-
+    public void CloseTheWindow()
+    {
+        ClosePanel();
         EventSystem.current.SetSelectedGameObject(null);
     }
 

@@ -19,15 +19,15 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 287321489408
-    m_Localized: Run Simulation
+    m_Localized: Start simulation
     m_Metadata:
       m_Items: []
   - m_Id: 765287596032
-    m_Localized: Close
+    m_Localized: Quit
     m_Metadata:
       m_Items: []
   - m_Id: 763182055424
-    m_Localized: Credits
+    m_Localized: Team
     m_Metadata:
       m_Items: []
   - m_Id: 659972816896
@@ -51,15 +51,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9364525154304
-    m_Localized: Sound & Misc
+    m_Localized: Sound and general
     m_Metadata:
       m_Items: []
   - m_Id: 9503541166080
-    m_Localized: Graphic
+    m_Localized: Graphics
     m_Metadata:
       m_Items: []
   - m_Id: 9619622723584
-    m_Localized: Customization
+    m_Localized: Pointer
     m_Metadata:
       m_Items: []
   - m_Id: 10081130381312
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10687026954240
-    m_Localized: Show Fps
+    m_Localized: Show frame rate
     m_Metadata:
       m_Items: []
   - m_Id: 11342554726400
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14753937358848
-    m_Localized: Developer
+    m_Localized: Team
     m_Metadata:
       m_Items: []
   - m_Id: 14996154220544
@@ -129,11 +129,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16720243851264
-    m_Localized: Loading...
+    m_Localized: Loading
     m_Metadata:
       m_Items: []
   - m_Id: 206555474690048
     m_Localized: Help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197129043876765696
+    m_Localized: Every active satellite. Live.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197129043876765697
+    m_Localized: Volume
     m_Metadata:
       m_Items: []
   references:

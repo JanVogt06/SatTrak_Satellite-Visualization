@@ -7,6 +7,7 @@ public class HelpPanelController : MonoBehaviour
     [SerializeField] private GameObject helpPanel;
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private GameObject backButton;
+    [SerializeField] private GameObject menuPage;
 
     private const float fadeDuration = 0.25f;
 
@@ -18,6 +19,7 @@ public class HelpPanelController : MonoBehaviour
     public void ShowHelp()
     {
         helpPanel.SetActive(true);
+        menuPage.SetActive(false);
         if (backButton) backButton.SetActive(true);
 
         if (canvasGroup)
@@ -29,6 +31,7 @@ public class HelpPanelController : MonoBehaviour
 
     public void HideHelp()
     {
+        menuPage.SetActive(true);
         if (canvasGroup)
         {
             Fade(1, 0, fadeDuration, HideImmediate);

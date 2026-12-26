@@ -108,15 +108,6 @@ public class FreeFlyCamera : MonoBehaviour
 
     public Button cameraButton;
     public Button inspectorButton;
-    public Image cameraIcon;
-    public Image inspectorIcon;
-    public Sprite cameraNormalSprite;
-    public Sprite cameraUnavailableSprite;
-    public Sprite inspectorNormalSprite;
-    public Sprite inspectorUnavailableSprite;
-
-    public Color activeColor = new Color(1f, 0.7058824f, 0f, 1f);
-    public Color inactiveColor = Color.white;
 
     public bool cameraModeAllowed = true;
     public bool inspectorModeAllowed = true;
@@ -176,14 +167,11 @@ public class FreeFlyCamera : MonoBehaviour
 
     public void UpdateModeUI()
     {
-        cameraIcon.sprite = cameraModeAllowed ? cameraNormalSprite : cameraUnavailableSprite;
-        inspectorIcon.sprite = inspectorModeAllowed ? inspectorNormalSprite : inspectorUnavailableSprite;
-
         cameraButton.interactable = cameraModeAllowed;
         inspectorButton.interactable = inspectorModeAllowed;
 
-        cameraIcon.color = _cursorLocked ? activeColor : inactiveColor;
-        inspectorIcon.color = !_cursorLocked ? activeColor : inactiveColor;
+        cameraButton.GetComponent<HudButton>().Selected = _cursorLocked;
+        inspectorButton.GetComponent<HudButton>().Selected = !_cursorLocked;
     }
 
     private Satellite FindNearestLookingAtSatellite()

@@ -24,7 +24,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1607378010112
-    m_Localized: Back to Space
+    m_Localized: Space
     m_Metadata:
       m_Items: []
   - m_Id: 1702534184960
@@ -36,7 +36,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1840837165056
-    m_Localized: Citys & Villages
+    m_Localized: Cities
     m_Metadata:
       m_Items: []
   - m_Id: 2686685675520
@@ -48,41 +48,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3099988197376
-    m_Localized: Show Satellites
+    m_Localized: Satellites
     m_Metadata:
       m_Items: []
   - m_Id: 3169789804544
-    m_Localized: Day-Night-Cycle
+    m_Localized: Day & night
     m_Metadata:
       m_Items: []
   - m_Id: 3300576591872
-    m_Localized: Show Heatmap
+    m_Localized: Heatmap
     m_Metadata:
       m_Items: []
   - m_Id: 3410454773760
-    m_Localized: 'Few Sat. '
+    m_Localized: Few satellites
     m_Metadata:
       m_Items: []
   - m_Id: 3540318814208
-    m_Localized: Many Sat.
+    m_Localized: Many satellites
     m_Metadata:
       m_Items: []
   - m_Id: 3617967964160
-    m_Localized: Visual Menu
+    m_Localized: Time & filter
     m_Metadata:
       m_Items: []
   - m_Id: 3768899993600
-    m_Localized: Main Menu
+    m_Localized: Main menu
     m_Metadata:
       m_Items: []
   - m_Id: 7093691219968
-    m_Localized: 'Reset
-
-      Orbit'
+    m_Localized: Clear
     m_Metadata:
       m_Items: []
   - m_Id: 7179615731712
-    m_Localized: Satellite Heigh
+    m_Localized: Satellite height
     m_Metadata:
       m_Items: []
   - m_Id: 7463700135936
@@ -94,7 +92,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7660761120768
-    m_Localized: Time & Motion Settings
+    m_Localized: Time
     m_Metadata:
       m_Items: []
   - m_Id: 10385854955520
@@ -122,7 +120,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12332255281152
-    m_Localized: All Tracked Satellites
+    m_Localized: Visible orbits
     m_Metadata:
       m_Items: []
   - m_Id: 12644227612672
@@ -130,63 +128,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14018491318272
-    m_Localized: "<u>International Space Station (ISS)</u>\n\nIn service since 1998,
-      the ISS circles Earth every 90 minutes at roughly 400 km altitude. It is a
-      joint project of NASA, Roscosmos, ESA, JAXA and CSA and has been permanently
-      inhabited since November 2000. More than 3 000 experiments in micro-gravity,
-      biology, technology and Earth observation have been conducted on board. The
-      station offers about 930 m\xB3 of pressurised volume - comparable to a six-bedroom
-      house - and can be seen with the naked eye. Current plans call for operation
-      until at least 2030, after which commercial outposts are expected to take over."
+    m_Localized: "<u>International Space Station (ISS)</u>\n\nIn service since 1998, the ISS circles Earth every 90 minutes at roughly 400 km altitude. It is a joint project of NASA, Roscosmos, ESA, JAXA and CSA and has been permanently inhabited since November 2000. More than 3 000 experiments in micro-gravity, biology, technology and Earth observation have been conducted on board. The station offers about 930 m\xB3 of pressurised volume - comparable to a six-bedroom house - and can be seen with the naked eye. Current plans call for operation until at least 2030, after which commercial outposts are expected to take over."
     m_Metadata:
       m_Items: []
   - m_Id: 14019875438592
-    m_Localized: "<u>Hubble Space Telescope (HST)</u>\n\nDeployed on 24 April 1990
-      by Space Shuttle Discovery, Hubble\u2019s 2.4 m mirror provides diffraction-limited
-      imaging above Earth\u2019s atmosphere. Five servicing missions between 1993
-      and 2009 corrected optics and upgraded instruments, enabling landmark deep-field
-      views and precise measurements of cosmic expansion. Hubble continues to operate
-      at ~540 km altitude, working alongside newer observatories such as JWST. Its
-      data have generated more than 20 000 peer-reviewed papers spanning ultraviolet
-      to near-infrared astronomy. Without a de-orbit mission, atmospheric re-entry
-      is projected for the late 2030s."
+    m_Localized: "<u>Hubble Space Telescope (HST)</u>\n\nDeployed on 24 April 1990 by Space Shuttle Discovery, Hubble\u2019s 2.4 m mirror provides diffraction-limited imaging above Earth\u2019s atmosphere. Five servicing missions between 1993 and 2009 corrected optics and upgraded instruments, enabling landmark deep-field views and precise measurements of cosmic expansion. Hubble continues to operate at ~540 km altitude, working alongside newer observatories such as JWST. Its data have generated more than 20 000 peer-reviewed papers spanning ultraviolet to near-infrared astronomy. Without a de-orbit mission, atmospheric re-entry is projected for the late 2030s."
     m_Metadata:
       m_Items: []
   - m_Id: 14021196644352
     m_Localized: '<u>Sentinel-6 Michael Freilich</u>
 
 
-      Launched on 21 November
-      2020, this altimetry satellite extends the precise sea-level record begun by
-      TOPEX/Poseidon in 1992. Operating in a 1 336 km sun-synchronous orbit, its
-      Poseidon-4 radar measures global mean sea level to millimetre accuracy. Sentinel-6
-      is a partnership of ESA, EUMETSAT, NASA and NOAA, with the twin Sentinel-6B
-      planned for 2025. A GNSS radio-occultation payload also derives atmospheric
-      temperature and humidity profiles. The mission will keep high-quality ocean-topography
-      data flowing through at least 2030.'
+      Launched on 21 November 2020, this altimetry satellite extends the precise sea-level record begun by TOPEX/Poseidon in 1992. Operating in a 1 336 km sun-synchronous orbit, its Poseidon-4 radar measures global mean sea level to millimetre accuracy. Sentinel-6 is a partnership of ESA, EUMETSAT, NASA and NOAA, with the twin Sentinel-6B planned for 2025. A GNSS radio-occultation payload also derives atmospheric temperature and humidity profiles. The mission will keep high-quality ocean-topography data flowing through at least 2030.'
     m_Metadata:
       m_Items: []
   - m_Id: 14022417186816
-    m_Localized: "<u>Kepler-20 (Kepler Communications)</u>\n\nThis 6U CubeSat was
-      released on 15 April 2023 during SpaceX\u2019s Transporter-7 rideshare and
-      augments Kepler\u2019s growing Gen-1 constellation. Each satellite, built in
-      Toronto, combines Ku-band broadband with narrow-band IoT links to form a global
-      store-and-forward network. Future units will add optical inter-satellite lasers
-      for real-time relay services. Weighing about 10 kg, Kepler-20 orbits in a 97\xB0
-      sun-synchronous path at 575 km altitude. The long-term aim is a space-based
-      \u201CInternet for things,\u201D enabling constant connectivity for remote
-      sensors, ships and spacecraft."
+    m_Localized: "<u>Kepler-20 (Kepler Communications)</u>\n\nThis 6U CubeSat was released on 15 April 2023 during SpaceX\u2019s Transporter-7 rideshare and augments Kepler\u2019s growing Gen-1 constellation. Each satellite, built in Toronto, combines Ku-band broadband with narrow-band IoT links to form a global store-and-forward network. Future units will add optical inter-satellite lasers for real-time relay services. Weighing about 10 kg, Kepler-20 orbits in a 97\xB0 sun-synchronous path at 575 km altitude. The long-term aim is a space-based \u201CInternet for things,\u201D enabling constant connectivity for remote sensors, ships and spacecraft."
     m_Metadata:
       m_Items: []
   - m_Id: 14023901970432
-    m_Localized: "<u>Starlink-32936</u>\n\nPart of SpaceX\u2019s Starlink mega-constellation,
-      this satellite was launched on 2 March 2024 and operates in a 550 km low-Earth
-      orbit. Phased-array antennas deliver broadband internet with latencies below
-      30 ms, while optical laser links route data directly between satellites. Electric
-      propulsion handles station-keeping and controlled de-orbit after roughly five
-      years. Starlink now exceeds 7 300 active satellites\u2014the largest fleet
-      in history. Mitigation measures such as darker coatings and coordinated manoeuvres
-      aim to reduce brightness and collision risk."
+    m_Localized: "<u>Starlink-32936</u>\n\nPart of SpaceX\u2019s Starlink mega-constellation, this satellite was launched on 2 March 2024 and operates in a 550 km low-Earth orbit. Phased-array antennas deliver broadband internet with latencies below 30 ms, while optical laser links route data directly between satellites. Electric propulsion handles station-keeping and controlled de-orbit after roughly five years. Starlink now exceeds 7 300 active satellites\u2014the largest fleet in history. Mitigation measures such as darker coatings and coordinated manoeuvres aim to reduce brightness and collision risk."
     m_Metadata:
       m_Items: []
   - m_Id: 17255776780288
@@ -194,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17361754259456
-    m_Localized: Show Orbit
+    m_Localized: Show orbit
     m_Metadata:
       m_Items: []
   - m_Id: 17434651262976
@@ -242,49 +203,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 170700026544128
-    m_Localized: The exact moment at which the listed orbital elements are valid,
-      expressed in Coordinated Universal Time.
+    m_Localized: The exact moment at which the listed orbital elements are valid, expressed in Coordinated Universal Time.
     m_Metadata:
       m_Items: []
   - m_Id: 170702828339200
-    m_Localized: "The angle between the orbital plane and Earth\u2019s equatorial
-      plane; high values indicate tilted or polar orbits."
+    m_Localized: "The angle between the orbital plane and Earth\u2019s equatorial plane; high values indicate tilted or polar orbits."
     m_Metadata:
       m_Items: []
   - m_Id: 170745987727360
-    m_Localized: The Right Ascension of the Ascending Node; this angle is measured
-      from the vernal equinox to the point where the satellite crosses the equator
-      from south to north.
+    m_Localized: The Right Ascension of the Ascending Node; this angle is measured from the vernal equinox to the point where the satellite crosses the equator from south to north.
     m_Metadata:
       m_Items: []
   - m_Id: 170746570735616
-    m_Localized: "The angle, measured within the orbital plane, from the ascending
-      node to the orbit\u2019s closest point to Earth (perigee)."
+    m_Localized: "The angle, measured within the orbital plane, from the ascending node to the orbit\u2019s closest point to Earth (perigee)."
     m_Metadata:
       m_Items: []
   - m_Id: 171792286220288
-    m_Localized: A calculated angle that indicates how far the satellite has progressed
-      around its orbit since perigee, assuming uniform motion.
+    m_Localized: A calculated angle that indicates how far the satellite has progressed around its orbit since perigee, assuming uniform motion.
     m_Metadata:
       m_Items: []
   - m_Id: 171794949603328
-    m_Localized: "A dimensionless number describing the orbit\u2019s shape; 0 denotes
-      a circle, while values approaching 1 indicate an increasingly elongated ellipse."
+    m_Localized: "A dimensionless number describing the orbit\u2019s shape; 0 denotes a circle, while values approaching 1 indicate an increasingly elongated ellipse."
     m_Metadata:
       m_Items: []
   - m_Id: 171797206138880
-    m_Localized: The average angular rate required to complete one revolution, often
-      given in revolutions per day or radians per minute.
+    m_Localized: The average angular rate required to complete one revolution, often given in revolutions per day or radians per minute.
     m_Metadata:
       m_Items: []
   - m_Id: 171799244570624
-    m_Localized: One half of the longest diameter of the orbital ellipse; it sets
-      the overall size of the orbit.
+    m_Localized: One half of the longest diameter of the orbital ellipse; it sets the overall size of the orbit.
     m_Metadata:
       m_Items: []
   - m_Id: 171801069092864
-    m_Localized: "The farthest point of the orbit from Earth\u2019s centre (or surface,
-      depending on convention)."
+    m_Localized: "The farthest point of the orbit from Earth\u2019s centre (or surface, depending on convention)."
     m_Metadata:
       m_Items: []
   - m_Id: 171802868449280
@@ -296,8 +247,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 172115977437184
-    m_Localized: An empirical coefficient that characterises atmospheric drag effects;
-      higher values signify stronger deceleration due to the upper atmosphere.
+    m_Localized: An empirical coefficient that characterises atmospheric drag effects; higher values signify stronger deceleration due to the upper atmosphere.
     m_Metadata:
       m_Items: []
   - m_Id: 178690519597056
@@ -305,11 +255,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 178691849191424
-    m_Localized: Satellites found
+    m_Localized: satellites found
     m_Metadata:
       m_Items: []
   - m_Id: 178692935516160
-    m_Localized: Search Satellite...
+    m_Localized: Search satellite
     m_Metadata:
       m_Items: []
   - m_Id: 180794172768256
@@ -346,15 +296,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185888515686400
-    m_Localized: Citys and Villages
+    m_Localized: Cities
     m_Metadata:
       m_Items: []
   - m_Id: 186245853609984
-    m_Localized: Search City / Village...
+    m_Localized: Search city
     m_Metadata:
       m_Items: []
   - m_Id: 186449877139456
-    m_Localized: Citys / Villages found
+    m_Localized: cities found
     m_Metadata:
       m_Items: []
   - m_Id: 188230824755200
@@ -362,7 +312,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302505446735872
-    m_Localized: All Citys / Villages
+    m_Localized: All cities
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008073535488
+    m_Localized: Find satellite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924096
+    m_Localized: Find city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924097
+    m_Localized: Fly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924098
+    m_Localized: Look around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924099
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924100
+    m_Localized: Now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008086118400
+    m_Localized: Distance
     m_Metadata:
       m_Items: []
   references:

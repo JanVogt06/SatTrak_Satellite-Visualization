@@ -36,7 +36,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1840837165056
-    m_Localized: "St\xE4dte & D\xF6rfer"
+    m_Localized: "St\xE4dte"
     m_Metadata:
       m_Items: []
   - m_Id: 2686685675520
@@ -48,27 +48,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3099988197376
-    m_Localized: Zeige Satelliten
+    m_Localized: Satelliten
     m_Metadata:
       m_Items: []
   - m_Id: 3169789804544
-    m_Localized: Tag-Nacht-Zyklus
+    m_Localized: Tag & Nacht
     m_Metadata:
       m_Items: []
   - m_Id: 3300576591872
-    m_Localized: Zeige Heatmap
+    m_Localized: Heatmap
     m_Metadata:
       m_Items: []
   - m_Id: 3410454773760
-    m_Localized: Wenig Sat.
+    m_Localized: Wenige Satelliten
     m_Metadata:
       m_Items: []
   - m_Id: 3540318814208
-    m_Localized: Viele Sat.
+    m_Localized: Viele Satelliten
     m_Metadata:
       m_Items: []
   - m_Id: 3617967964160
-    m_Localized: "Visuelles Men\xFC"
+    m_Localized: Zeit & Filter
     m_Metadata:
       m_Items: []
   - m_Id: 3768899993600
@@ -76,7 +76,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7093691219968
-    m_Localized: "L\xF6sche\nOrbit"
+    m_Localized: "L\xF6schen"
     m_Metadata:
       m_Items: []
   - m_Id: 7179615731712
@@ -92,7 +92,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7660761120768
-    m_Localized: Zeit- und Bewegungseinstellungen
+    m_Localized: Zeit
     m_Metadata:
       m_Items: []
   - m_Id: 10385854955520
@@ -120,7 +120,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12332255281152
-    m_Localized: Alle verfolgten Satelliten
+    m_Localized: Sichtbare Bahnen
     m_Metadata:
       m_Items: []
   - m_Id: 12644227612672
@@ -128,62 +128,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14018491318272
-    m_Localized: "<u>Internationale Raumstation (ISS)</u>\n\nSeit 1998 im Einsatz
-      umkreist die ISS die Erde alle 90 Minuten in rund 400 km H\xF6he. Sie ist ein
-      Gemeinschaftsprojekt von NASA, Roskosmos, ESA, JAXA und CSA und seit November
-      2000 dauerhaft bemannt. Mehr als 3 000 Experimente zu Mikrogravitation, Biologie,
-      Technologie und Erdbeobachtung wurden bisher durchgef\xFChrt. Der Innenraum
-      von etwa 930 m\xB3 entspricht einem Sechs-Zimmer-Haus und ist mit blo\xDFem
-      Auge sichtbar. Der Betrieb ist bis mindestens 2030 vorgesehen, bevor kommerzielle
-      Nachfolger \xFCbernehmen sollen."
+    m_Localized: "<u>Internationale Raumstation (ISS)</u>\n\nSeit 1998 im Einsatz umkreist die ISS die Erde alle 90 Minuten in rund 400 km H\xF6he. Sie ist ein Gemeinschaftsprojekt von NASA, Roskosmos, ESA, JAXA und CSA und seit November 2000 dauerhaft bemannt. Mehr als 3 000 Experimente zu Mikrogravitation, Biologie, Technologie und Erdbeobachtung wurden bisher durchgef\xFChrt. Der Innenraum von etwa 930 m\xB3 entspricht einem Sechs-Zimmer-Haus und ist mit blo\xDFem Auge sichtbar. Der Betrieb ist bis mindestens 2030 vorgesehen, bevor kommerzielle Nachfolger \xFCbernehmen sollen."
     m_Metadata:
       m_Items: []
   - m_Id: 14019875438592
-    m_Localized: "<u>Weltraumteleskop Hubble (HST)</u>\n\nAm 24. April 1990 vom Space
-      Shuttle Discovery ausgesetzt, liefert Hubbles 2,4-m-Spiegel beugungsbegrenzte
-      Aufnahmen oberhalb der Atmosph\xE4re. F\xFCnf Wartungsmissionen von 1993 bis
-      2009 korrigierten die Optik und r\xFCsteten Instrumente nach; so entstanden
-      ber\xFChmte Deep-Field-Bilder und pr\xE4zise Messungen der kosmischen Expansion.
-      Hubble arbeitet weiterhin in ~540 km H\xF6he und erg\xE4nzt neuere Observatorien
-      wie das JWST. Seine Daten f\xFChrten zu \xFCber 20 000 Fachpublikationen von
-      UV- bis NIR-Bereich. Ohne aktives De-Orbit-Man\xF6ver wird ein Wiedereintritt
-      Ende der 2030er erwartet."
+    m_Localized: "<u>Weltraumteleskop Hubble (HST)</u>\n\nAm 24. April 1990 vom Space Shuttle Discovery ausgesetzt, liefert Hubbles 2,4-m-Spiegel beugungsbegrenzte Aufnahmen oberhalb der Atmosph\xE4re. F\xFCnf Wartungsmissionen von 1993 bis 2009 korrigierten die Optik und r\xFCsteten Instrumente nach; so entstanden ber\xFChmte Deep-Field-Bilder und pr\xE4zise Messungen der kosmischen Expansion. Hubble arbeitet weiterhin in ~540 km H\xF6he und erg\xE4nzt neuere Observatorien wie das JWST. Seine Daten f\xFChrten zu \xFCber 20 000 Fachpublikationen von UV- bis NIR-Bereich. Ohne aktives De-Orbit-Man\xF6ver wird ein Wiedereintritt Ende der 2030er erwartet."
     m_Metadata:
       m_Items: []
   - m_Id: 14021196644352
-    m_Localized: "<u>Sentinel-6 Michael Freilich</u>\n\nGestartet am 21. November
-      2020, setzt dieser Altimetersatellit die millimetergenaue Meeresspiegel-Zeitreihe
-      fort, die 1992 mit TOPEX/Poseidon begann. In einer sonnensynchronen Bahn von
-      1 336 km misst das Radar Poseidon-4 den globalen mittleren Meeresspiegel und
-      unterst\xFCtzt Klima- und Wettermodelle. Sentinel-6 ist ein Gemeinschaftsprojekt
-      von ESA, EUMETSAT, NASA und NOAA; ein baugleiches Sentinel-6B soll 2025 folgen.
-      Ein GNSS-Radiookkultations-Experiment liefert au\xDFerdem Temperatur- und Feuchteprofile
-      der Atmosph\xE4re. So bleibt der hochwertige Ozeantopografie-Datensatz mindestens
-      bis 2030 erhalten."
+    m_Localized: "<u>Sentinel-6 Michael Freilich</u>\n\nGestartet am 21. November 2020, setzt dieser Altimetersatellit die millimetergenaue Meeresspiegel-Zeitreihe fort, die 1992 mit TOPEX/Poseidon begann. In einer sonnensynchronen Bahn von 1 336 km misst das Radar Poseidon-4 den globalen mittleren Meeresspiegel und unterst\xFCtzt Klima- und Wettermodelle. Sentinel-6 ist ein Gemeinschaftsprojekt von ESA, EUMETSAT, NASA und NOAA; ein baugleiches Sentinel-6B soll 2025 folgen. Ein GNSS-Radiookkultations-Experiment liefert au\xDFerdem Temperatur- und Feuchteprofile der Atmosph\xE4re. So bleibt der hochwertige Ozeantopografie-Datensatz mindestens bis 2030 erhalten."
     m_Metadata:
       m_Items: []
   - m_Id: 14022417186816
-    m_Localized: "<u>Kepler-20 (Kepler Communications)</u>\n\nDieser 6U-CubeSat wurde
-      am 15. April 2023 im Rahmen von SpaceX\u2019 Transporter-7-Mission ausgesetzt
-      und erweitert die Gen-1-Konstellation von Kepler. Jeder Satellit, gefertigt
-      in Toronto, kombiniert Ku-Band-Breitband mit Schmalband-IoT-Links zu einem
-      globalen Store-and-Forward-Netzwerk. K\xFCnftige Versionen erhalten optische
-      Laser-Verbindungen f\xFCr Echtzeit-Relaisdienste zwischen Satelliten. Mit rund
-      10 kg Masse umkreist Kepler-20 in 575 km H\xF6he auf einer 97\xB0-sonnensynchronen
-      Bahn. Ziel ist ein weltraumgest\xFCtztes \u201EInternet der Dinge\u201C mit
-      durchgehender Konnektivit\xE4t f\xFCr Sensoren, Schiffe und Raumfahrzeuge."
+    m_Localized: "<u>Kepler-20 (Kepler Communications)</u>\n\nDieser 6U-CubeSat wurde am 15. April 2023 im Rahmen von SpaceX\u2019 Transporter-7-Mission ausgesetzt und erweitert die Gen-1-Konstellation von Kepler. Jeder Satellit, gefertigt in Toronto, kombiniert Ku-Band-Breitband mit Schmalband-IoT-Links zu einem globalen Store-and-Forward-Netzwerk. K\xFCnftige Versionen erhalten optische Laser-Verbindungen f\xFCr Echtzeit-Relaisdienste zwischen Satelliten. Mit rund 10 kg Masse umkreist Kepler-20 in 575 km H\xF6he auf einer 97\xB0-sonnensynchronen Bahn. Ziel ist ein weltraumgest\xFCtztes \u201EInternet der Dinge\u201C mit durchgehender Konnektivit\xE4t f\xFCr Sensoren, Schiffe und Raumfahrzeuge."
     m_Metadata:
       m_Items: []
   - m_Id: 14023901970432
-    m_Localized: "<u>Starlink-32936</u>\n\nAls Teil der Starlink-Megakonstellation
-      von SpaceX wurde dieser Satellit am 2. M\xE4rz 2024 gestartet und operiert
-      in 550 km H\xF6he. Phased-Array-Antennen liefern Breitbandinternet mit Latenzen
-      unter 30 ms, w\xE4hrend optische Laser-Links Daten direkt zwischen Satelliten
-      leiten. Elektrische Triebwerke sorgen f\xFCr Bahnhaltung und einen kontrollierten
-      Wiedereintritt nach etwa f\xFCnf Jahren. Mit \xFCber 7 300 aktiven Einheiten
-      ist Starlink bereits die gr\xF6\xDFte Satellitenflotte der Geschichte. Dunkle
-      Beschichtungen und abgestimmte Man\xF6ver sollen Lichtverschmutzung und Kollisionsrisiken
-      verringern."
+    m_Localized: "<u>Starlink-32936</u>\n\nAls Teil der Starlink-Megakonstellation von SpaceX wurde dieser Satellit am 2. M\xE4rz 2024 gestartet und operiert in 550 km H\xF6he. Phased-Array-Antennen liefern Breitbandinternet mit Latenzen unter 30 ms, w\xE4hrend optische Laser-Links Daten direkt zwischen Satelliten leiten. Elektrische Triebwerke sorgen f\xFCr Bahnhaltung und einen kontrollierten Wiedereintritt nach etwa f\xFCnf Jahren. Mit \xFCber 7 300 aktiven Einheiten ist Starlink bereits die gr\xF6\xDFte Satellitenflotte der Geschichte. Dunkle Beschichtungen und abgestimmte Man\xF6ver sollen Lichtverschmutzung und Kollisionsrisiken verringern."
     m_Metadata:
       m_Items: []
   - m_Id: 17255776780288
@@ -191,7 +152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17361754259456
-    m_Localized: Zeige Orbit
+    m_Localized: Bahn zeigen
     m_Metadata:
       m_Items: []
   - m_Id: 17434651262976
@@ -241,50 +202,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 170700026544128
-    m_Localized: "Der genaue Zeitpunkt, zu dem die aufgef\xFChrten Bahnelemente g\xFCltig
-      sind, wird in koordinierter Weltzeit (UTC) angegeben."
+    m_Localized: "Der genaue Zeitpunkt, zu dem die aufgef\xFChrten Bahnelemente g\xFCltig sind, wird in koordinierter Weltzeit (UTC) angegeben."
     m_Metadata:
       m_Items: []
   - m_Id: 170702828339200
-    m_Localized: "Der Winkel zwischen der Bahnebene und der \xC4quatorebene der Erde;
-      bei hohen Werten wird auf geneigte bzw. polare Umlaufbahnen geschlossen."
+    m_Localized: "Der Winkel zwischen der Bahnebene und der \xC4quatorebene der Erde; bei hohen Werten wird auf geneigte bzw. polare Umlaufbahnen geschlossen."
     m_Metadata:
       m_Items: []
   - m_Id: 170745987727360
-    m_Localized: "Die Rektaszension des aufsteigenden Knotens; dieser Winkel wird
-      vom Fr\xFChlingspunkt bis zu dem Punkt gemessen, an dem der Satellit den \xC4quator
-      von S\xFCden nach Norden passiert."
+    m_Localized: "Die Rektaszension des aufsteigenden Knotens; dieser Winkel wird vom Fr\xFChlingspunkt bis zu dem Punkt gemessen, an dem der Satellit den \xC4quator von S\xFCden nach Norden passiert."
     m_Metadata:
       m_Items: []
   - m_Id: 170746570735616
-    m_Localized: "Der Winkel, der innerhalb der Bahnebene vom aufsteigenden Knoten
-      bis zum erdn\xE4chsten Punkt der Umlaufbahn (Perig\xE4um) gemessen wird."
+    m_Localized: "Der Winkel, der innerhalb der Bahnebene vom aufsteigenden Knoten bis zum erdn\xE4chsten Punkt der Umlaufbahn (Perig\xE4um) gemessen wird."
     m_Metadata:
       m_Items: []
   - m_Id: 171792286220288
-    m_Localized: "Ein Winkel der angibt, um welchen Betrag der Satellit seit dem
-      Perig\xE4um \u2013 unter der Annahme gleichf\xF6rmiger Bewegung - auf seiner
-      Umlaufbahn fortgeschritten ist."
+    m_Localized: "Ein Winkel der angibt, um welchen Betrag der Satellit seit dem Perig\xE4um \u2013 unter der Annahme gleichf\xF6rmiger Bewegung - auf seiner Umlaufbahn fortgeschritten ist."
     m_Metadata:
       m_Items: []
   - m_Id: 171794949603328
-    m_Localized: "Eine Dimensionslose Nummer. 0 kennzeichnet eine Kreisbahn, w\xE4hrend
-      Werte, die sich 1 ann\xE4hern, auf eine zunehmend gestreckte Ellipse hindeuten."
+    m_Localized: "Eine Dimensionslose Nummer. 0 kennzeichnet eine Kreisbahn, w\xE4hrend Werte, die sich 1 ann\xE4hern, auf eine zunehmend gestreckte Ellipse hindeuten."
     m_Metadata:
       m_Items: []
   - m_Id: 171797206138880
-    m_Localized: "Die durchschnittliche Winkelgeschwindigkeit, die zum Abschluss
-      einer vollst\xE4ndigen Umlaufbahn erforderlich ist."
+    m_Localized: "Die durchschnittliche Winkelgeschwindigkeit, die zum Abschluss einer vollst\xE4ndigen Umlaufbahn erforderlich ist."
     m_Metadata:
       m_Items: []
   - m_Id: 171799244570624
-    m_Localized: "Sie wird als H\xE4lfte des gr\xF6\xDFten Durchmessers der orbitalen
-      Ellipse definiert und legt die Gesamtgr\xF6\xDFe der Bahn fest."
+    m_Localized: "Sie wird als H\xE4lfte des gr\xF6\xDFten Durchmessers der orbitalen Ellipse definiert und legt die Gesamtgr\xF6\xDFe der Bahn fest."
     m_Metadata:
       m_Items: []
   - m_Id: 171801069092864
-    m_Localized: "Der vom Erdmittelpunkt (oder von der Erdoberfl\xE4che) am weitesten
-      entfernte Punkt der Umlaufbahn."
+    m_Localized: "Der vom Erdmittelpunkt (oder von der Erdoberfl\xE4che) am weitesten entfernte Punkt der Umlaufbahn."
     m_Metadata:
       m_Items: []
   - m_Id: 171802868449280
@@ -292,14 +242,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171805007544320
-    m_Localized: "Die Zeitspanne, die erforderlich ist, damit der Satellit eine vollst\xE4ndige
-      Bahn umkreist."
+    m_Localized: "Die Zeitspanne, die erforderlich ist, damit der Satellit eine vollst\xE4ndige Bahn umkreist."
     m_Metadata:
       m_Items: []
   - m_Id: 172115977437184
-    m_Localized: "Ein empirischer Faktor, mittels dessen die Auswirkungen des atmosph\xE4rischen
-      Widerstands charakterisiert werden, wobei h\xF6here Werte auf eine st\xE4rkere
-      Verz\xF6gerung durch die obere Atmosph\xE4re hinweisen."
+    m_Localized: "Ein empirischer Faktor, mittels dessen die Auswirkungen des atmosph\xE4rischen Widerstands charakterisiert werden, wobei h\xF6here Werte auf eine st\xE4rkere Verz\xF6gerung durch die obere Atmosph\xE4re hinweisen."
     m_Metadata:
       m_Items: []
   - m_Id: 178690519597056
@@ -311,7 +258,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 178692935516160
-    m_Localized: Suche Satellit...
+    m_Localized: Satellit suchen
     m_Metadata:
       m_Items: []
   - m_Id: 180794172768256
@@ -348,15 +295,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185888515686400
-    m_Localized: "St\xE4dte und D\xF6rfer"
+    m_Localized: "St\xE4dte"
     m_Metadata:
       m_Items: []
   - m_Id: 186245853609984
-    m_Localized: Suche Stadt / Dorf...
+    m_Localized: Stadt suchen
     m_Metadata:
       m_Items: []
   - m_Id: 186449877139456
-    m_Localized: "St\xE4dte / D\xF6rfer gefunden"
+    m_Localized: "St\xE4dte gefunden"
     m_Metadata:
       m_Items: []
   - m_Id: 188230824755200
@@ -364,7 +311,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302505446735872
-    m_Localized: "Alle St\xE4dte / D\xF6rfer"
+    m_Localized: "Alle St\xE4dte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008073535488
+    m_Localized: Satellit suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924096
+    m_Localized: Stadt suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924097
+    m_Localized: Fliegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924098
+    m_Localized: Umsehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924099
+    m_Localized: Tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008081924100
+    m_Localized: Jetzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197112008086118400
+    m_Localized: Abstand
     m_Metadata:
       m_Items: []
   references:

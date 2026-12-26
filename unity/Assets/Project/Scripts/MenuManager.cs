@@ -23,6 +23,9 @@ public class MenuManager : MonoBehaviour
     public TMP_Dropdown qualityDropdown;
     public TMP_Dropdown resolutionDropdown;
 
+    [Tooltip("Hidden in the browser, where the page decides about size and closing")]
+    public GameObject[] desktopOnly;
+
     private Resolution[] resolutions;
     private List<string> resolutionOptions = new();
     private int currentResolutionIndex = 0;
@@ -47,7 +50,10 @@ public class MenuManager : MonoBehaviour
     void Start()
     {
         if (versionText != null)
-            versionText.text = $"Version: {Application.version}";
+            versionText.text = $"Version {Application.version}";
+
+        foreach (var item in desktopOnly)
+            item.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
 
         showFpsToggle.isOn = PlayerPrefs.GetInt(PrefKey, 0) == 1;
 
@@ -201,7 +207,7 @@ public class MenuManager : MonoBehaviour
         bool muted = musicManager.isMuted;
 
         muteButtonImage.sprite = muted ? muteOffSprite : muteOnSprite;
-        muteButtonImage.color = muted ? Color.red : Color.white;
+        muteButtonImage.color = muted ? new Color(1f, 0.706f, 0f) : Color.white;
 
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }

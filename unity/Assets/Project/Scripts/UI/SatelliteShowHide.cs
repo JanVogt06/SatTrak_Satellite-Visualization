@@ -21,16 +21,8 @@ public class SatelliteShowHide : MonoBehaviour
     {
         bool state = showHide.isOn;
 
-        if (state == true)
-        {
-            searchPanelController.openButton.interactable = true;
-            searchPanelController.openButton.GetComponent<Image>().sprite = searchPanelController.normalSatButton;
-        }
-        else
-        {
-            searchPanelController.openButton.interactable = false;
-            searchPanelController.openButton.GetComponent<Image>().sprite = searchPanelController.disabledSatButton;
-        }
+        searchPanelController.openButton.interactable = state;
+        if (!state) searchPanelController.ClosePanel();
 
         satelliteParent.SetActive(state);
 

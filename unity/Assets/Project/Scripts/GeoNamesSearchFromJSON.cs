@@ -154,8 +154,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         bool open = !panel.activeSelf;
         panel.SetActive(open);
 
-        openButton.GetComponent<Image>().color =
-            open ? new Color(1f, 0.7059f, 0f, 1f) : new Color(1f, 1f, 1f, 1f);
+        openButton.GetComponent<HudButton>().Selected = open;
+        EventSystem.current.SetSelectedGameObject(null);
 
         if (open)
         {
@@ -227,25 +227,13 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
+        contentParent.GetComponentInParent<ScrollRect>(true).verticalNormalizedPosition = 1f;
     }
 
     private void ClearRows()
     {
         foreach (Transform child in contentParent)
             Destroy(child.gameObject);
-    }
-
-    public void ResetPanel()
-    {
-        searchInputField.SetTextWithoutNotify(string.Empty);
-        _mode = FilterMode.All;
-        filterDropdown.SetValueWithoutNotify(0);
-
-        _filtered = _allLocations;
-        _totalPages = PageCount();
-        ShowPage(0);
-
-        pageLabel.text = L("GameScene", "PageLabel", 1, _totalPages);
     }
 
     private void OnItemSelected(LocationEntry entry)
@@ -255,8 +243,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             Mathf.Lerp(smallTownDistance, largeCityDistance, size),
             entry.DisplayName(_german), entry.Region(_german));
 
-        panel.SetActive(false);
-        openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
+        ClosePanel();
     }
 
     private void OnSearchChanged(string query)
@@ -305,12 +292,15 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         ShowPage(0);
     }
 
-    public void CloseTheWindow()
+    public void ClosePanel()
     {
         panel.SetActive(false);
+        openButton.GetComponent<HudButton>().Selected = false;
+    }
 
-        openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-
+    public void CloseTheWindow()
+    {
+        ClosePanel();
         EventSystem.current.SetSelectedGameObject(null);
     }
 }
