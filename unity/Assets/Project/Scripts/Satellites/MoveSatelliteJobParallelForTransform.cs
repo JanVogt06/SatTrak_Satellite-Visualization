@@ -13,12 +13,10 @@ namespace Satellites
         [ReadOnly]public NativeArray<Sgp4> OrbitPropagator;
         [ReadOnly]public DateTime CurrentTime;
         [ReadOnly]public double4x4 EcefToLocalMatrix;
-        [ReadOnly]public NativeArray<bool> DrawSphere;
-        [ReadOnly]public float SphereScale;
         [ReadOnly]public int Phase;
         [ReadOnly]public int Phases;
         public NativeArray<Vector3> Positions;
-        public NativeArray<Matrix4x4> SphereMatrices;
+        public NativeArray<quaternion> Rotations;
 
         public void Execute(int index, TransformAccess transform)
         {
@@ -26,20 +24,25 @@ namespace Satellites
 
             double tsince = (CurrentTime - OrbitPropagator[index].Orbit.Epoch).TotalMinutes;
             Vector3 position;
+            quaternion rotation = quaternion.identity;
             try
             {
-                var ecef = OrbitPropagator[index].FindPosition(tsince).ToEcef();
+                var eci = OrbitPropagator[index].FindPosition(tsince);
+                var ecef = eci.ToEcef();
                 position = (math.mul(EcefToLocalMatrix, new double4(ecef, 1.0)).xyz).ToVector();
+
+                var up = (float3)math.normalize(math.mul(EcefToLocalMatrix, new double4(ecef, 0.0)).xyz);
+                var flight = (float3)math.mul(EcefToLocalMatrix, new double4(eci.VelocityToEcef(), 0.0)).xyz;
+                rotation = quaternion.LookRotationSafe(flight - up * math.dot(flight, up), up);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 position = new Vector3(0, 0, 0);
             }
 
             Positions[index] = position;
-            transform.position = position;
-            SphereMatrices[index] = Matrix4x4.TRS(position, Quaternion.identity,
-                Vector3.one * (DrawSphere[index] ? SphereScale : 0f));
+            Rotations[index] = rotation;
+            transform.SetPositionAndRotation(position, rotation);
         }
     }
 }

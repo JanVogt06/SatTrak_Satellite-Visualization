@@ -37,8 +37,11 @@ namespace Satellites
         public TimeSlider.TimeSlider time;
 
         [Header("Satellite Models")]
-        [Tooltip("Models below StreamingAssets, one picked at random per satellite, loaded when first seen up close")]
+        [Tooltip("Models below StreamingAssets for all other satellites, the same one for every satellite of a family")]
         public string[] satelliteModelFiles;
+
+        [Tooltip("Models for satellites whose name starts with the given text, the first match counts")]
+        public SatelliteModelRule[] modelRules;
 
         [Tooltip("Dedicated ISS model below StreamingAssets")]
         public string issModelFile = "models/ISS_stationary.glb";
@@ -58,9 +61,23 @@ namespace Satellites
 
         private readonly List<int> _tooNearIss = new() { 63520, 49044, 62030, 63129, 63204 };
 
-        [Header("Materials")]
-        [Tooltip("Material for satellites in space mode")]
-        public Material globalSpaceMaterial;
+        [Header("Shapes")]
+        [Tooltip("Simplified models written by tools/build-satellite-shapes.py")]
+        public TextAsset shapeData;
+
+        public Material shapeMaterial;
+
+        [Tooltip("Largest extent in metres in space mode")]
+        public float spaceModeSize = 105000f;
+
+        [Tooltip("Smallest and largest extent on screen in pixels in space mode")]
+        public Vector2 spaceModePixels = new(5f, 36f);
+
+        [Tooltip("Smallest and largest extent on screen in pixels in earth mode")]
+        public Vector2 earthModePixels = new(3f, 400f);
+
+        [Tooltip("Extent on screen in pixels above which the more detailed shape is drawn")]
+        public float detailPixels = 22f;
 
         public DoubleSlider.Scripts.DoubleSlider altitudeSlider;
 
@@ -80,22 +97,29 @@ namespace Satellites
         [Tooltip("Positions are recomputed for one in this many satellites per frame, in turn")]
         public int propagationPhases = 2;
 
-        [Tooltip("Diameter of the space mode sphere relative to the satellite's own scale")]
-        public float sphereSize = 5f;
-
         private const int InstancesPerDraw = 1023;
-        private NativeArray<Matrix4x4> _sphereMatrices;
-        private NativeArray<bool> _drawSphere;
-        private Mesh _sphereMesh;
-        private float _sphereScale;
+        private const float EarthRadius = 6300000f;
+        private readonly Plane[] _planes = new Plane[6];
+        private SatelliteShapes _shapes;
+        private SatelliteModelCatalog _models;
+        private NativeArray<quaternion> _rotations;
+        private NativeArray<bool> _visible;
+        private NativeArray<bool> _detailed;
+        private NativeArray<int> _shapeOf;
+        private NativeArray<float> _sizes;
+        private NativeArray<int> _selected;
+        private NativeArray<float> _selectedSizes;
+        private NativeArray<float4> _frustum;
+        private NativeArray<int> _starts;
+        private NativeArray<int> _counts;
+        private NativeArray<Matrix4x4> _matrices;
+        private double4x4 _placedWith;
         private int _phase;
         private SatelliteModelController _modeReference;
 
         private int _refreshCursor;
 
         private bool _ready;
-
-        private Dictionary<int, string> famousModelFiles;
 
         void Awake()
         {
@@ -109,15 +133,16 @@ namespace Satellites
         {
             Debug.Log("SatelliteManager: Start");
 
-            famousModelFiles = new Dictionary<int, string>
+            _shapes = new SatelliteShapes(shapeData.bytes);
+            _models = new SatelliteModelCatalog(modelRules, satelliteModelFiles, new Dictionary<int, string>
             {
+                { 25544, issModelFile },
                 { 20580, hubbleModelFile },
                 { 56217, keplerModelFile },
                 { 46984, sentinelModelFile },
                 { 63147, starlinkModelFile }
-            };
+            });
 
-            EnableInstancingForMaterial(globalSpaceMaterial);
             StartCoroutine(LoadSatellites());
         }
 
@@ -139,23 +164,24 @@ namespace Satellites
             _handle.Complete();
             heatmapController.UpdateHeatmap(_currentPositions);
 
-            _phase = (_phase + 1) % Mathf.Max(1, propagationPhases);
+            bool moved = !_placedWith.Equals(georeference.ecefToLocalMatrix);
+            _placedWith = georeference.ecefToLocalMatrix;
+            int phases = moved ? 1 : Mathf.Max(1, propagationPhases);
+            _phase = (_phase + 1) % phases;
             var job = new MoveSatelliteJobParallelForTransform
             {
                 CurrentTime = time.CurrentSimulatedTimeUtc,
-                EcefToLocalMatrix = georeference.ecefToLocalMatrix,
+                EcefToLocalMatrix = _placedWith,
                 OrbitPropagator = _propagators,
                 Positions = _currentPositions,
-                DrawSphere = _drawSphere,
-                SphereScale = _sphereScale,
-                SphereMatrices = _sphereMatrices,
+                Rotations = _rotations,
                 Phase = _phase,
-                Phases = Mathf.Max(1, propagationPhases)
+                Phases = phases
             };
 
             _handle = job.ScheduleByRef(_transformAccessArray);
             _handle.Complete();
-            DrawSpheres();
+            DrawShapes();
         }
 
         private void OnDestroy()
@@ -172,11 +198,20 @@ namespace Satellites
             if (_currentPositions.IsCreated)
                 _currentPositions.Dispose();
 
-            if (_sphereMatrices.IsCreated)
-                _sphereMatrices.Dispose();
+            _shapes?.Release();
+            if (!_visible.IsCreated) return;
 
-            if (_drawSphere.IsCreated)
-                _drawSphere.Dispose();
+            _rotations.Dispose();
+            _visible.Dispose();
+            _detailed.Dispose();
+            _shapeOf.Dispose();
+            _sizes.Dispose();
+            _selected.Dispose();
+            _selectedSizes.Dispose();
+            _frustum.Dispose();
+            _starts.Dispose();
+            _counts.Dispose();
+            _matrices.Dispose();
         }
 
         public void OnAltitudeSliderChanged(float min, float max)
@@ -191,25 +226,57 @@ namespace Satellites
                     satellite.gameObject.SetActive(false);
                 else if (!satellite.gameObject.activeSelf)
                     satellite.gameObject.SetActive(true);
-                if (_drawSphere.IsCreated)
-                    _drawSphere[i] = !hidden && !satellite.IsISS;
+                if (_visible.IsCreated)
+                    _visible[i] = !hidden;
             }
         }
 
-        private void DrawSpheres()
+        private void DrawShapes()
         {
-            if (_modeReference == null || _modeReference.IsEarthMode) return;
+            if (!_modeReference.zoomController) return;
 
-            var renderParams = new RenderParams(globalSpaceMaterial)
+            var viewCamera = _modeReference.zoomController.targetCamera;
+            bool earthMode = _modeReference.IsEarthMode;
+            GeometryUtility.CalculateFrustumPlanes(viewCamera, _planes);
+            for (int i = 0; i < _planes.Length; i++)
+                _frustum[i] = new float4(_planes[i].normal, _planes[i].distance);
+
+            new SelectSatelliteShapesJob
+            {
+                Positions = _currentPositions,
+                Rotations = _rotations,
+                Visible = _visible,
+                Detailed = _detailed,
+                Shapes = _shapeOf,
+                Sizes = _sizes,
+                FrustumPlanes = _frustum,
+                Camera = viewCamera.transform.position,
+                EarthCenter = _placedWith.c3.xyz.ToVector(),
+                EarthRadius = EarthRadius,
+                PixelsPerRadian = viewCamera.pixelHeight * 0.5f / Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad),
+                PixelRange = earthMode ? earthModePixels : spaceModePixels,
+                DetailPixels = detailPixels,
+                SizeFactor = earthMode ? 1f : spaceModeSize / _modeReference.earthModeSize,
+                Selected = _selected,
+                SelectedSizes = _selectedSizes,
+                Starts = _starts,
+                Counts = _counts,
+                Matrices = _matrices
+            }.Run();
+
+            var renderParams = new RenderParams(shapeMaterial)
             {
                 shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
                 receiveShadows = false
             };
 
-            for (int start = 0; start < _sphereMatrices.Length; start += InstancesPerDraw)
+            for (int shape = 0; shape < _counts.Length; shape++)
             {
-                int count = Mathf.Min(InstancesPerDraw, _sphereMatrices.Length - start);
-                Graphics.RenderMeshInstanced(renderParams, _sphereMesh, 0, _sphereMatrices, count, start);
+                for (int drawn = 0; drawn < _counts[shape]; drawn += InstancesPerDraw)
+                {
+                    int count = Mathf.Min(InstancesPerDraw, _counts[shape] - drawn);
+                    Graphics.RenderMeshInstanced(renderParams, _shapes.Mesh(shape), 0, _matrices, count, _starts[shape] + drawn);
+                }
             }
         }
 
@@ -220,7 +287,9 @@ namespace Satellites
             for (int i = 0; i < batch; i++)
             {
                 _refreshCursor = (_refreshCursor + 1) % count;
-                _satellites[_refreshCursor].modelController.Refresh();
+                var controller = _satellites[_refreshCursor].modelController;
+                controller.Refresh();
+                _detailed[_refreshCursor] = controller.ShowsModel;
             }
         }
 
@@ -284,7 +353,7 @@ namespace Satellites
             bool modelApplied;
             try
             {
-                modelApplied = satellite.Init(tle, satelliteModelFiles, issModelFile, famousModelFiles);
+                modelApplied = satellite.Init(tle, _models);
             }
             catch (Exception e)
             {
@@ -295,25 +364,6 @@ namespace Satellites
 
             _satellites.Add(satellite);
             return modelApplied;
-        }
-
-        private void EnableInstancingForMaterial(Material mat)
-        {
-            if (mat == null)
-            {
-                Debug.LogWarning("Material is null");
-                return;
-            }
-
-            if (!mat.enableInstancing)
-            {
-                mat.enableInstancing = true;
-                Debug.LogWarning($"GPU instancing enabled for material {mat.name}");
-            }
-            else
-            {
-                Debug.LogWarning($"GPU instancing already enabled for material {mat.name}");
-            }
         }
 
         private void AllocateTransformAccessArray()
@@ -328,10 +378,17 @@ namespace Satellites
 
             _propagators = new NativeArray<Sgp4>(_satellites.Count, Allocator.Persistent);
             _currentPositions = new NativeArray<Vector3>(_satellites.Count, Allocator.Persistent);
-            _sphereMatrices = new NativeArray<Matrix4x4>(_satellites.Count, Allocator.Persistent);
-            _drawSphere = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
-            _sphereMesh = Primitives.SphereMesh(8);
-            _sphereScale = sphereSize * _satellites[0].transform.lossyScale.x;
+            _rotations = new NativeArray<quaternion>(_satellites.Count, Allocator.Persistent);
+            _visible = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
+            _detailed = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
+            _shapeOf = new NativeArray<int>(_satellites.Count, Allocator.Persistent);
+            _sizes = new NativeArray<float>(_satellites.Count, Allocator.Persistent);
+            _selected = new NativeArray<int>(_satellites.Count, Allocator.Persistent);
+            _selectedSizes = new NativeArray<float>(_satellites.Count, Allocator.Persistent);
+            _matrices = new NativeArray<Matrix4x4>(_satellites.Count, Allocator.Persistent);
+            _frustum = new NativeArray<float4>(_planes.Length, Allocator.Persistent);
+            _starts = new NativeArray<int>(_shapes.Count, Allocator.Persistent);
+            _counts = new NativeArray<int>(_shapes.Count, Allocator.Persistent);
             _modeReference = _satellites[0].modelController;
 
             var transforms = new Transform[_satellites.Count];
@@ -339,7 +396,10 @@ namespace Satellites
             {
                 transforms[i] = _satellites[i].transform;
                 _propagators[i] = _satellites[i].OrbitPropagator;
-                _drawSphere[i] = !_satellites[i].IsISS;
+                _rotations[i] = quaternion.identity;
+                _visible[i] = _satellites[i].gameObject.activeSelf;
+                _shapeOf[i] = _shapes.IndexOf(_satellites[i].modelController.ModelFile);
+                _sizes[i] = _satellites[i].modelController.EarthModeSize;
             }
 
             _transformAccessArray = new TransformAccessArray(transforms);

@@ -1,0 +1,89 @@
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Satellites
+{
+    [BurstCompile]
+    public struct SelectSatelliteShapesJob : IJob
+    {
+        [ReadOnly] public NativeArray<Vector3> Positions;
+        [ReadOnly] public NativeArray<quaternion> Rotations;
+        [ReadOnly] public NativeArray<bool> Visible;
+        [ReadOnly] public NativeArray<bool> Detailed;
+        [ReadOnly] public NativeArray<int> Shapes;
+        [ReadOnly] public NativeArray<float> Sizes;
+        [ReadOnly] public NativeArray<float4> FrustumPlanes;
+
+        public float3 Camera;
+        public float3 EarthCenter;
+        public float EarthRadius;
+        public float PixelsPerRadian;
+        public float2 PixelRange;
+        public float DetailPixels;
+        public float SizeFactor;
+
+        public NativeArray<int> Selected;
+        public NativeArray<float> SelectedSizes;
+        public NativeArray<int> Starts;
+        public NativeArray<int> Counts;
+        public NativeArray<Matrix4x4> Matrices;
+
+        public void Execute()
+        {
+            for (int i = 0; i < Counts.Length; i++) Counts[i] = 0;
+
+            for (int i = 0; i < Positions.Length; i++)
+            {
+                Selected[i] = -1;
+                if (!Visible[i] || Detailed[i]) continue;
+
+                float3 position = Positions[i];
+                float distance = math.distance(position, Camera);
+                float size = Sizes[i] * SizeFactor;
+                float metresPerPixel = distance / PixelsPerRadian;
+                size = math.clamp(size, PixelRange.x * metresPerPixel, PixelRange.y * metresPerPixel);
+                if (!InView(position, size + distance * 0.03f) || BehindEarth(position)) continue;
+
+                int shape = Shapes[i] + (size > DetailPixels * metresPerPixel ? 0 : 1);
+                Selected[i] = shape;
+                SelectedSizes[i] = size;
+                Counts[shape]++;
+            }
+
+            int start = 0;
+            for (int i = 0; i < Counts.Length; i++)
+            {
+                Starts[i] = start;
+                start += Counts[i];
+                Counts[i] = 0;
+            }
+
+            for (int i = 0; i < Positions.Length; i++)
+            {
+                int shape = Selected[i];
+                if (shape < 0) continue;
+                Matrices[Starts[shape] + Counts[shape]++] =
+                    float4x4.TRS(Positions[i], Rotations[i], SelectedSizes[i]);
+            }
+        }
+
+        private bool InView(float3 position, float radius)
+        {
+            for (int i = 0; i < FrustumPlanes.Length; i++)
+                if (math.dot(FrustumPlanes[i], new float4(position, 1f)) < -radius) return false;
+            return true;
+        }
+
+        private bool BehindEarth(float3 position)
+        {
+            float3 path = position - Camera;
+            float3 toCenter = EarthCenter - Camera;
+            float along = math.dot(toCenter, path) / math.lengthsq(path);
+            if (along <= 0f || along >= 1f) return false;
+            return math.lengthsq(toCenter - path * along) < EarthRadius * EarthRadius;
+        }
+    }
+}

@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 namespace Satellites
 {
@@ -13,8 +12,14 @@ namespace Satellites
         public float fovThreshold = 70f;
 
         [Header("Earth Mode")]
-        [Tooltip("Camera distance in metres beyond which the model is hidden in earth mode")]
-        public float earthModeModelDistance = 2000000f;
+        [Tooltip("Camera distance in metres beyond which the simplified shape replaces the full model in earth mode")]
+        public float fullModelDistance = 400000f;
+
+        [Tooltip("Largest extent in metres in earth mode")]
+        public float earthModeSize = 40000f;
+
+        [Tooltip("Largest extent in metres in earth mode of the ISS and the famous satellites")]
+        public float specialEarthModeSize = 100000f;
 
         [Header("Space Mode")]
         [Tooltip("Size of the ISS model in space mode relative to the satellite's own scale")]
@@ -30,6 +35,7 @@ namespace Satellites
         private float _modelExtent;
         private bool _lastMode;
         private bool _lastModelVisible;
+        private bool _lastShown;
 
         private bool _isISS;
         private bool _isSpecial;
@@ -47,6 +53,13 @@ namespace Satellites
             UpdateVisibility();
         }
 
+        public string ModelFile => _modelFile;
+        public bool IsSpecial => _isSpecial;
+        public float EarthModeSize => _isSpecial ? specialEarthModeSize : earthModeSize;
+        public bool ShowsModel => _modelInstance != null && _lastShown;
+
+        private float ModelDistance => fullModelDistance * EarthModeSize / earthModeSize;
+
         public bool IsEarthMode => zoomController && zoomController.targetCamera &&
                                    zoomController.targetCamera.fieldOfView < fovThreshold;
 
@@ -56,7 +69,7 @@ namespace Satellites
             var camera = zoomController.targetCamera;
             bool isEarthMode = camera.fieldOfView < fovThreshold;
             float sqrDistance = (camera.transform.position - transform.position).sqrMagnitude;
-            bool modelVisible = isEarthMode && sqrDistance < earthModeModelDistance * earthModeModelDistance;
+            bool modelVisible = isEarthMode && sqrDistance < ModelDistance * ModelDistance;
             if (isEarthMode == _lastMode && modelVisible == _lastModelVisible) return;
             UpdateVisibility();
         }
@@ -84,18 +97,15 @@ namespace Satellites
             _highlightShell.SetActive(false);
         }
 
-        public bool SetModel(string[] modelFiles, bool isSpecial = false, string specialModelFile = null)
+        public bool SetModel(string modelFile, bool isSpecial)
         {
             _isSpecial = isSpecial;
 
             var satellite = GetComponentInParent<Satellite>();
             _isISS = satellite != null && satellite.IsISS;
 
-            _modelFile = isSpecial && !string.IsNullOrEmpty(specialModelFile)
-                ? specialModelFile
-                : modelFiles != null && modelFiles.Length > 0 ? modelFiles[Random.Range(0, modelFiles.Length)] : null;
-
-            return _modelFile != null;
+            _modelFile = modelFile;
+            return !string.IsNullOrEmpty(_modelFile);
         }
 
         private async void LoadModel()
@@ -145,7 +155,7 @@ namespace Satellites
         {
             if (_modelExtent <= 0) return;
             float targetSize = !isEarthMode ? issSpaceSize * transform.lossyScale.x
-                : (_isISS || _isSpecial) ? 100000f : 40000f;
+                : EarthModeSize;
             _modelInstance.transform.localScale = Vector3.one * (targetSize / _modelExtent);
 
             if (!_isISS) return;
@@ -164,16 +174,17 @@ namespace Satellites
             bool isEarthMode = camera && camera.fieldOfView < fovThreshold;
             bool modelVisible = isEarthMode &&
                                 (camera.transform.position - transform.position).sqrMagnitude <
-                                earthModeModelDistance * earthModeModelDistance;
+                                ModelDistance * ModelDistance;
 
             bool showModel = modelVisible || (_isISS && !isEarthMode);
+            _lastShown = showModel;
 
             if (_modelInstance != null)
             {
                 _modelInstance.SetActive(showModel);
                 ApplyModelLook(isEarthMode);
             }
-            else if (showModel && !_loading && _modelFile != null)
+            else if (showModel && !_loading && !string.IsNullOrEmpty(_modelFile))
                 LoadModel();
             _lastMode = isEarthMode;
             _lastModelVisible = modelVisible;

@@ -427,7 +427,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Geo.Atmosphere
   _georeference: {fileID: 1786786860}
   _camera: {fileID: 1952269534}
-  _sun: {fileID: 410087040}
+  _dayNight: {fileID: 1052321864}
   _skyShader: {fileID: 4800000, guid: 7de5609561ad24cbc97b6d284ea66176, type: 3}
   _visibility: 60000
   _maxHeight: 1500000
@@ -15867,17 +15867,66 @@ MonoBehaviour:
   - models/random_satellite_6.glb
   - models/random_satellite_7.glb
   - models/random_satellite_9.glb
+  modelRules:
+  - namePrefix: STARLINK
+    modelFile: models/starlink_spacex_satellite.glb
+  - namePrefix: QIANFAN
+    modelFile: models/starlink_spacex_satellite.glb
+  - namePrefix: ONEWEB
+    modelFile: models/random_satellite_6.glb
+  - namePrefix: KUIPER
+    modelFile: models/random_satellite_1.glb
+  - namePrefix: HULIANWANG
+    modelFile: models/random_satellite_7.glb
+  - namePrefix: IRIDIUM
+    modelFile: models/random_satellite_5.glb
+  - namePrefix: GLOBALSTAR
+    modelFile: models/random_satellite_4.glb
+  - namePrefix: NAVSTAR
+    modelFile: models/random_satellite_3.glb
+  - namePrefix: GSAT
+    modelFile: models/random_satellite_3.glb
+  - namePrefix: BEIDOU
+    modelFile: models/random_satellite_4.glb
+  - namePrefix: COSMOS
+    modelFile: models/random_satellite_4.glb
+  - namePrefix: YAOGAN
+    modelFile: models/random_satellite_5.glb
+  - namePrefix: GAOFEN
+    modelFile: models/random_satellite_9.glb
+  - namePrefix: HST
+    modelFile: models/Hubble Space Telescope.glb
+  - namePrefix: SENTINEL-6
+    modelFile: models/Sentinel-6.glb
+  - namePrefix: AQUA
+    modelFile: models/Aqua.glb
+  - namePrefix: AURA
+    modelFile: models/Aura.glb
+  - namePrefix: CLOUDSAT
+    modelFile: models/CloudSat.glb
+  - namePrefix: ICESAT-2
+    modelFile: models/ICESat-2.glb
+  - namePrefix: ACRIMSAT
+    modelFile: models/AcrimSAT.glb
+  - namePrefix: ISS (
+    modelFile: models/ISS_stationary.glb
+  - namePrefix: CSS
+    modelFile: models/random_satellite_7.glb
   issModelFile: models/ISS_stationary.glb
   hubbleModelFile: models/Hubble Space Telescope.glb
   keplerModelFile: models/Kepler.glb
   sentinelModelFile: models/Sentinel-6.glb
   starlinkModelFile: models/starlink_spacex_satellite.glb
-  globalSpaceMaterial: {fileID: 2100000, guid: fc6275ffcc4da496996bd1b21edc3458, type: 2}
+  shapeData: {fileID: 4900000, guid: 4b571d1b997364626909bd00436ed514, type: 3}
+  shapeMaterial: {fileID: 2100000, guid: 933d42c2a0a4e4f67be7a2c1530f9c63, type: 2}
+  spaceModeSize: 105000
+  spaceModePixels: {x: 5, y: 36}
+  earthModePixels: {x: 3, y: 400}
+  detailPixels: 22
   altitudeSlider: {fileID: 114000014283629704}
   satellitesActive: 1
   modelRefreshPerFrame: 2000
   propagationPhases: 2
-  sphereSize: 5
 --- !u!4 &964490651
 Transform:
   m_ObjectHideFlags: 0
@@ -29841,7 +29890,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   zoomController: {fileID: 1952269538}
   fovThreshold: 70
-  earthModeModelDistance: 2000000
+  fullModelDistance: 400000
+  earthModeSize: 40000
+  specialEarthModeSize: 100000
   issSpaceSize: 150
   issSpaceGlow: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   highlightMaterial: {fileID: 2100000, guid: d480b090f8d8fb84e8fbe44d91cbb991, type: 2}
@@ -30429,6 +30480,7 @@ MonoBehaviour:
   fadePanel: {fileID: 1834950563}
   zoomSlider: {fileID: 1429009996}
   useDayNightSystem: 1
+  satelliteLight: {x: 25, y: -30, z: 0}
   nearEarth: 1000
   nearPerHeight: 0.1
   nearSpace: 100
@@ -30454,6 +30506,9 @@ MonoBehaviour:
   inertiaDamping: 3
   maxPitchUp: 120
   maxPitchDown: -50
+  zoomStep: 0.1
+  heightRange: {x: 1500000, y: 45000000}
+  fullSpeedHeight: 9000000
   smoothFactor: 8
 --- !u!114 &1952269540
 MonoBehaviour:
