@@ -1,105 +1,40 @@
-# Game View
+# Views
 
-\
+## Space
 
-## Space View
+![space](space)
 
-![Space](spaceview)
+- **Drag with the left mouse button** to turn the globe
+- **Mouse wheel** to move closer or further away
+- The *International Space Station* is drawn much larger than the other satellites, so it is easy to spot
+- **Space** in the bottom bar brings you back here from anywhere
 
-### The ISS  
-The *International Space Station (ISS)* is drawn **much larger** than the other satellites so you can locate it instantly.
+## Satellite
 
-\
+![satellite](satellite)
 
-### Rotating the Globe  
-- **Left-click and drag** anywhere on the Earth to spin it freely.  
-- Drag direction = rotation direction.
-- **Mouse wheel** – move closer or further away. Every satellite is drawn as its model.
+Pick a satellite with **Find satellite** and the camera flies to it.
 
-\
+- The card on the right lists its orbit data, well-known satellites also have a short description
+- **Distance** moves the camera closer or further away
+- **Show orbit** draws its path. You can show several orbits at once, **Clear** in the list on the left removes them
+- The **i** explains every value, the arrow beside the card hides it
 
-### Jump Back to Space  
-Wherever you are, press **Back to Space** to return to the default orbit-wide view.
+## City
 
-![thumb](backtospacebutton)
+![city](city)
 
----
+Pick a place with **Find city** and the camera flies there. Terrain, streets and buildings load around it, and the satellites overhead are enlarged so you can see them.
 
-## Satellite View
+**Look around**
 
-After searching for a satellite (see *Game Menu* tab) the camera auto-zooms to that object.  
-*Free-Fly* mode is **disabled** here.
+- **Drag with the left mouse button** to circle around the city and tilt the view
+- **Drag with the right mouse button** to move over the ground
+- **Mouse wheel** to move closer or further away
 
-![view](SatellitenView)
+**Fly**
 
-\
-
-### Satellite Metadata & Zoom
-
-Click the **Info** button (top-left) to view  
-
-- General information  
-- Orbital parameters  
-- Mission facts (for famous satellites)
-
-*(All data is sourced from the same API that supplies real-time positions.)*
-
-Use the **Zoom slider** to adjust field of view.
-
-![thumb](SatellitenInfosButton)  
-![thumb](SatellitenInfos)
-
-\
-
-### Orbit Paths
-
-![thumb](showorbit)
-
-- Enable the **Orbit** checkbox to display the predicted track.  
-- **Multiple orbits** can be shown simultaneously (search multiple satellites and activate their orbit checkbox).  
-- Reset all active orbits via **Reset Orbit** in the *Visual Menu*.
-
-![thumb](multipleorbit)
-
----
-
-## Earth View
-
-Searching for a city switches to **Earth View** centred on that location.
-
-![earthview](earthview)
-
-- Satellites are **scaled up** for clarity.  
-- *Free-Fly Camera* is **enabled**.  
-- See the *Game Menu* tab for details on location search.
-
-![image](CityViewFreeFly)
-
-\
-
-### Inspecting the City
-
-- **Left-click and drag** – circle around the city and tilt the view  
-- **Mouse wheel** – move closer or further away  
-- **Right-click and drag** – move over the ground
-
-\
-
-### Free-Fly Controls
-
-- **W / A / S / D** – move forward / left / back / right  
-- **Mouse** – look around  
-- **Shift** – fast movement  
-- **ESC** – toggle between *Locked* and *Camera* mode
-
-\
-
-### Identify Nearby Satellites
-
-Centre a satellite in the **crosshair** to display its name.  
-Take note of the ID or name and use the search panel later for full details.
-
-![satellite](earthviewsatelliteinfo)
-
-\
-
+- **W A S D** to fly, **Shift** to fly faster
+- **Move the mouse** to look around
+- **Esc** to release the mouse again
+- Aim the crosshair at a satellite to see its name

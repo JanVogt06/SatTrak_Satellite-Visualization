@@ -1,52 +1,19 @@
-# Main Menu Overview
+# Getting started
 
-\   
+![space](space)
 
-![Menu](menu)
+SatTrak shows every active satellite around the Earth in real time, each drawn as a model at its true position.
 
-\
+## Start simulation
 
-## Run Simulation
-
-- **Initialises** all required satellite- and terrain-data  
-- Switches to **Earth-Space view** and begins the live simulation
-
-\
+Loads the current orbit data and opens the view from space.
 
 ## Settings
 
-\
-![Settings](settings)
-\
+- **Sound and general** – volume, language and an optional frame rate display
+- **Graphics** – choose *Performance*, *Balanced* or *High Quality* to match your device
+- **Pointer** – style and colour of the crosshair and the mouse pointer
 
-### Audio & General  
-- **Master volume** slider for music and effects  
-- Select the **interface language**  
-- Toggle the **FPS counter** (top-right overlay)
+## Back to this menu
 
-\
-
-### Graphics  
-- Presets **Performance / Balanced / High Quality**  
-- Presets adjust LOD distance, shadow resolution and post-processing effects
-
-\
-
-### Customisation  
-- Choose a **crosshair** for the Free-Fly camera mode  
-- Pick the **mouse cursor** shown in all other views
-
-\
-
-
-## Credits
-
-![Credits](credits)
-
-Displays the development team and contributors to this application.
-
-\
-
-## Close
-
-Exit the application and returns to the desktop.
+Press **Main menu** in the bar at the bottom of the simulation.

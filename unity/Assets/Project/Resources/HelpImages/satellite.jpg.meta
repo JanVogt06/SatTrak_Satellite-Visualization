@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f2184f75727cf4636a1f8d87e41d58a2
+guid: 712843c64a0a4aa1832ba1859d1131ed
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7094453548812980353
-    second: MMB_0
+      213: 773253340656034016
+    second: spaceview_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: MMB_0
+      name: spaceview_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 729
-        height: 478
+        width: 3840
+        height: 1969
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 180d1842aef847260800000000000000
-      internalID: 7094453548812980353
+      spriteID: 0e0ef2301d52bba00800000000000000
+      internalID: 773253340656034016
       vertices: []
       indices: 
       edges: []
