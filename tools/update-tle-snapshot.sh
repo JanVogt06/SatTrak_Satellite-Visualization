@@ -3,12 +3,12 @@ set -euo pipefail
 
 URL="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=TLE"
 TARGET="unity/Assets/StreamingAssets/tle/active.txt"
-AGENT="SatTrak (https://github.com/JanVogt06/SatTrak-SatelliteVisualization)"
+AGENT="SatTrak (https://github.com/JanVogt06/SatTrak_Satellite-Visualization)"
 
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
-curl -sSfL -A "$AGENT" "$URL" -o "$tmp"
+curl -sSfL --max-time 60 -A "$AGENT" "$URL" -o "$tmp"
 
 lines=$(grep -c . "$tmp" || true)
 if [ "$lines" -lt 3 ] || [ $((lines % 3)) -ne 0 ]; then

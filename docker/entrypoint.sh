@@ -4,7 +4,7 @@ set -eu
 LIVE=/usr/share/nginx/html/tle/active.txt
 SEED=/usr/share/nginx/html/StreamingAssets/tle/active.txt
 URL="${TLE_URL:-https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=TLE}"
-AGENT="SatTrak (+https://github.com/JanVogt06/SatTrak-SatelliteVisualization)"
+AGENT="SatTrak (+https://github.com/JanVogt06/SatTrak_Satellite-Visualization)"
 INTERVAL="${TLE_REFRESH_SECONDS:-7200}"
 
 mkdir -p "$(dirname "$LIVE")"
