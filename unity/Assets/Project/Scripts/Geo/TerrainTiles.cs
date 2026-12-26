@@ -18,7 +18,7 @@ namespace Geo
         [SerializeField] private MeshRenderer _globe;
 
         [Tooltip("Metres the globe sinks below the terrain")]
-        [SerializeField] private float _globeSink = 6000f;
+        [SerializeField] private float _globeSink = 15000f;
 
         [Header("Sources")]
         [Tooltip("Terrarium encoded elevation tiles, {z}/{x}/{y} in Web Mercator")]

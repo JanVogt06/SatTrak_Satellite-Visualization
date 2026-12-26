@@ -2,7 +2,7 @@ Shader "SatTrak/EarthGlobe"
 {
     Properties
     {
-        _BaseMap ("Imagery", 2D) = "white" {}
+        [MainTexture] _BaseMap ("Imagery", 2D) = "white" {}
         _Exposure ("Exposure", Range(0.5, 3)) = 1.5
         _Water ("Water tint", Color) = (0.03, 0.09, 0.2, 1)
         _NightLight ("Night light", Color) = (0.36, 0.42, 0.56, 1)
