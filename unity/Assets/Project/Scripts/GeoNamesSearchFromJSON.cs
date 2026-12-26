@@ -1,23 +1,15 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Unity.Mathematics;
-using System.Collections;
-using Geo;
 using System.Linq;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.Serialization;
-
-[Serializable]
-public class LocationEntry
-{
-    public string name;
-    public double lat;
-    public double lon;
-}
 
 public class GeoNamesSearchFromJSON : MonoBehaviour
 {
@@ -41,14 +33,15 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
 
     [Header("External References")]
     public ViewModeController zoomController;
-    public Georeference georeference;
 
     [Header("Settings")]
     public int itemsPerPage = 20;
 
-    [Tooltip("Camera altitude in meters when flying to a city")]
-    public double earthViewAltitude = 40000;
+    [Tooltip("Camera distance in metres from the centre of a small town after the flight")]
+    public float smallTownDistance = 2500f;
 
+    [Tooltip("Camera distance in metres from the centre of a city of several millions after the flight")]
+    public float largeCityDistance = 5000f;
 
     private int _currentPage = 0;
     private int _totalPages = 1;
@@ -56,7 +49,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     public TextMeshProUGUI foundPlacesText;
 
     private List<LocationEntry> _nameAsc;
-    private List<LocationEntry> _nameDesc;
+    private bool _german;
 
     private enum FilterMode
     {
@@ -83,24 +76,36 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
     private void Awake()
     {
         _allLocations = CityDatabase.Read(cityDatabase.bytes);
+        _german = PlayerPrefs.GetInt("LocaleIndex", 0) == 1;
 
-        _nameAsc = _allLocations;
-        _nameDesc = Enumerable.Reverse(_allLocations).ToList();
+        _filtered = _allLocations;
+        _totalPages = PageCount();
 
-        _filtered = new List<LocationEntry>(_allLocations);
-        _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+        _famousList = _famous
+            .Select(name => _allLocations.FirstOrDefault(l => l.name == name))
+            .Where(l => l != null)
+            .ToList();
 
-        var famousHash = new HashSet<string>(_famous, StringComparer.OrdinalIgnoreCase);
-        _famousList = _allLocations.Where(l => famousHash.Contains(l.name)).ToList();
-
-        LocalizationSettings.SelectedLocaleChanged += _ =>
-        {
-            PopulateFilterDropdown();
-            pageLabel.text = _filtered.Count == 0
-                ? L("GameScene", "NoResults")
-                : L("GameScene", "PageLabel", _currentPage + 1, _totalPages);
-        };
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
     }
+
+    private void OnDestroy() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+    private void OnLocaleChanged(Locale locale)
+    {
+        _german = locale != null && locale.Identifier.Code.StartsWith("de");
+        _nameAsc = null;
+        StartCoroutine(PopulateFilterDropdown());
+        ApplyModeFilter();
+    }
+
+    private int PageCount() => Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+
+    private List<LocationEntry> SortedByName() => _nameAsc ??= _allLocations
+        .Select(l => (entry: l, key: CitySearch.Fold(l.DisplayName(_german)).TrimStart('\'', '-', ' ')))
+        .OrderBy(l => l.key, StringComparer.Ordinal)
+        .Select(l => l.entry)
+        .ToList();
 
     private void Start()
     {
@@ -114,7 +119,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
 
         searchInputField.onValueChanged.AddListener(OnSearchChanged);
 
-        PopulateFilterDropdown();
+        StartCoroutine(PopulateFilterDropdown());
         filterDropdown.onValueChanged.AddListener(OnFilterChanged);
 
         ShowPage(0);
@@ -127,17 +132,20 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             : LocalizationSettings.StringDatabase.GetLocalizedString(table, key, args);
     }
 
-    private void PopulateFilterDropdown()
+    private IEnumerator PopulateFilterDropdown()
     {
-        filterDropdown.ClearOptions();
-        var opts = new List<TMP_Dropdown.OptionData>
+        var opts = new List<TMP_Dropdown.OptionData>();
+
+        foreach (string key in new[] { "gs.AllCitys", "gs.FamousCity", "gs.NameAsc", "gs.NameDesc" })
         {
-            new(L("GameScene", "gs.AllCitys")),
-            new(L("GameScene", "gs.FamousCity")),
-            new(L("GameScene", "gs.NameAsc")),
-            new(L("GameScene", "gs.NameDesc"))
-        };
-        filterDropdown.AddOptions(opts);
+            var op = LocalizationSettings.StringDatabase.GetLocalizedStringAsync("GameScene", key);
+            yield return op;
+
+            string label = op.Status == AsyncOperationStatus.Succeeded ? op.Result : null;
+            opts.Add(new TMP_Dropdown.OptionData(string.IsNullOrEmpty(label) ? key : label));
+        }
+
+        filterDropdown.options = opts;
         filterDropdown.RefreshShownValue();
     }
 
@@ -156,7 +164,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             filterDropdown.SetValueWithoutNotify(0);
 
             _filtered = _allLocations;
-            _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+            _totalPages = PageCount();
             UpdateFoundLabel();
             ShowPage(0);
         }
@@ -212,8 +220,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             GameObject row = Instantiate(rowPrefab, contentParent);
             TextMeshProUGUI[] tmps = row.GetComponentsInChildren<TextMeshProUGUI>(true);
 
-            tmps[0].text = entry.name;
-            tmps[1].text = $"Lat: {entry.lat:F4}  Lon: {entry.lon:F4}";
+            tmps[0].text = entry.DisplayName(_german);
+            tmps[1].text = entry.Region(_german);
 
             row.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(entry));
         }
@@ -233,8 +241,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         _mode = FilterMode.All;
         filterDropdown.SetValueWithoutNotify(0);
 
-        _filtered = new List<LocationEntry>(_allLocations);
-        _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+        _filtered = _allLocations;
+        _totalPages = PageCount();
         ShowPage(0);
 
         pageLabel.text = L("GameScene", "PageLabel", 1, _totalPages);
@@ -242,31 +250,13 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
 
     private void OnItemSelected(LocationEntry entry)
     {
-        StartCoroutine(SwitchSpaceThenZoom(entry));
+        float size = Mathf.InverseLerp(4f, 6.7f, Mathf.Log10(Mathf.Max(entry.population, 1)));
+        zoomController.FlyToPlace(entry.lon, entry.lat, entry.elevation,
+            Mathf.Lerp(smallTownDistance, largeCityDistance, size),
+            entry.DisplayName(_german), entry.Region(_german));
 
         panel.SetActive(false);
         openButton.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
-    }
-
-    private IEnumerator SwitchSpaceThenZoom(LocationEntry entry)
-    {
-
-        if (Mathf.Abs(zoomController.targetCamera.fieldOfView - zoomController.spaceFov) < 0.1f)
-        {
-            georeference.latitude = entry.lat;
-            georeference.longitude = entry.lon;
-            georeference.height = 400;
-            zoomController.ZoomToEarth(new double3(entry.lon, entry.lat, earthViewAltitude));
-            yield break;
-        }
-
-        zoomController.ZoomToSpace();
-        yield return new WaitForSeconds(2f);
-
-        georeference.latitude = entry.lat;
-        georeference.longitude = entry.lon;
-        georeference.height = 400;
-        zoomController.ZoomToEarth(new double3(entry.lon, entry.lat, earthViewAltitude));
     }
 
     private void OnSearchChanged(string query)
@@ -283,15 +273,8 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
             filterDropdown.SetValueWithoutNotify(0);
         }
 
-        var trimmed = query.Trim();
-        _filtered = _allLocations
-            .Select(l => (entry: l, at: l.name.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase)))
-            .Where(m => m.at >= 0)
-            .OrderBy(m => m.entry.name.Length == trimmed.Length ? 0 : m.at == 0 ? 1 : 2)
-            .Select(m => m.entry)
-            .ToList();
-
-        _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+        _filtered = CitySearch.Find(_allLocations, query);
+        _totalPages = PageCount();
         UpdateFoundLabel();
         ShowPage(0);
     }
@@ -309,15 +292,15 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
                 break;
 
             case FilterMode.NameAscending:
-                _filtered = _nameAsc;
+                _filtered = SortedByName();
                 break;
 
             case FilterMode.NameDescending:
-                _filtered = _nameDesc;
+                _filtered = Enumerable.Reverse(SortedByName()).ToList();
                 break;
         }
 
-        _totalPages = Mathf.Max(1, Mathf.CeilToInt((float)_filtered.Count / itemsPerPage));
+        _totalPages = PageCount();
         UpdateFoundLabel();
         ShowPage(0);
     }
