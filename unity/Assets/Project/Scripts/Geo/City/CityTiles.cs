@@ -45,6 +45,9 @@ namespace Geo.City
 
         [SerializeField] private float _selectionInterval = 0.25f;
 
+        [Tooltip("Seconds until a tile that failed to load is asked for again")]
+        [SerializeField] private float _retryDelay = 15f;
+
         private class Tile
         {
             public TerrainTileKey Key;
@@ -55,6 +58,7 @@ namespace Geo.City
             public double3 Center;
             public float LastWanted;
             public bool Ready;
+            public bool Finished;
         }
 
         private readonly Dictionary<TerrainTileKey, Tile> _tiles = new();
@@ -188,9 +192,18 @@ namespace Geo.City
             using var request = UnityWebRequest.Get(tile.Key.Format(_tileUrl));
             yield return request.SendWebRequest();
 
-            if (request.result != UnityWebRequest.Result.Success || request.downloadHandler.data == null)
+            if (request.result != UnityWebRequest.Result.Success)
             {
                 _loading--;
+                yield return new WaitForSecondsRealtime(_retryDelay);
+                _tiles.Remove(tile.Key);
+                yield break;
+            }
+
+            if (request.downloadHandler.data is not { Length: > 0 })
+            {
+                _loading--;
+                tile.Finished = true;
                 yield break;
             }
 
@@ -203,12 +216,14 @@ namespace Geo.City
             {
                 Debug.LogWarning($"[CityTiles] Could not read {tile.Key}: {e.Message}");
                 _loading--;
+                tile.Finished = true;
                 yield break;
             }
 
             yield return BuildGround(tile, vector);
             yield return BuildBuildings(tile, vector);
             _loading--;
+            tile.Finished = true;
         }
 
         private bool TimeIsUp()
@@ -330,7 +345,7 @@ namespace Geo.City
             if (_tiles.Count <= _maxTiles) return;
 
             foreach (var tile in _tiles.Values
-                         .Where(t => t.Ready && t.LastWanted < Time.unscaledTime - 5f)
+                         .Where(t => t.Finished && t.LastWanted < Time.unscaledTime - 5f)
                          .OrderBy(t => t.LastWanted).Take(_tiles.Count - _maxTiles).ToList())
             {
                 Show(tile, false);
