@@ -167,12 +167,31 @@ the ISS is its own model, about 1500 km across so it reads at globe distance, wi
 clears the block. The other satellites were instanced spheres then; see the entry on satellite
 shapes below.
 
+**New interface, December 2026.** Both scenes were laid out again on the existing objects.
+
+- *Look.* Everything is built from the white shapes and line icons in `Art/Interface`, drawn for
+  this project and tinted on the `Image`. `panel` and `panel_line` are nine-sliced, the corner
+  radius is 40 divided by `Pixels Per Unit Multiplier`. Colours: panel `0B101C`, text `EEF1F8`,
+  muted `9AA5BC`, accent `FFB400`.
+- *Behaviour.* `SlidePanel` moves and fades a panel, `HudButton` tints icon and label for the
+  normal, selected and disabled state. They replace the animator controllers and the sprite and
+  colour swaps that were spread over five scripts. The time panel stays active while closed,
+  because the clock runs on it.
+- *Menu.* The entries in `MenuManager.desktopOnly` (quit, resolution) are hidden in the browser.
+  The help texts are `UI/HelpContent/*.md`, their pictures `Resources/HelpImages`.
+- *Pointer lock.* Safari only lets a page lock the pointer inside the input event itself, and
+  Unity asks one frame later, which raised an error dialog on every switch to free flight.
+  `PointerLockButton` tells the page when the mouse is over the button, and the script in the
+  WebGL template then locks inside the click. Chrome is more lenient, so test this with Safari or
+  with a page that refuses `requestPointerLock` outside of an event.
+- *Globe under the terrain.* `TerrainTiles` copies the main texture of the globe material, so the
+  globe shader has to mark `_BaseMap` as `[MainTexture]`; without it the globe turns plain white.
+
 **Cities, earth view and satellite shapes, December 2026.** Built for
 WebGL with 6000.6.12f1 and the pinned packages, then driven with mouse and keyboard in Chrome on
 an M3 at 1440x810: city search, flight, ground camera, wheel zoom, satellite tracking and the way
 back to space work, at 55 to 60 frames per second in space and over Dresden and Denver. The first
-load is 27 MB. The free fly camera was not checked in this build and the
-container image was not rebuilt.
+load is 27 MB. The container image was not rebuilt.
 
 - *City search.* `tools/build-city-database.py` builds the database from the GeoNames dumps:
   64768 places with region, population and elevation in German and English. Districts and

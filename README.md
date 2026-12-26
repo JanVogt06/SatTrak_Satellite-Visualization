@@ -5,11 +5,11 @@ CelesTrak and propagated with an SGP4 implementation to place the full active ca
 around 16000 satellites, on a textured globe. It runs in the browser as a WebGL build served
 from a container.
 
-![SatTrak](screenshots/main-view.png)
+![SatTrak](screenshots/main-view.jpg)
 
-![Every satellite drawn as its model](screenshots/satellites-view.jpg)
+![Hubble with its orbit data](screenshots/satellites-view.jpg)
 
-![Dresden with buildings from OpenStreetMap](screenshots/city-view.jpg)
+![Denver with buildings from OpenStreetMap](screenshots/city-view.jpg)
 
 ![Terrain over the Colorado Front Range, 40 km up](screenshots/terrain-view.jpg)
 
@@ -107,7 +107,7 @@ unity/
     AddressableAssetsData/    Addressables configuration (fixed path)
     TextMesh Pro/             TextMesh Pro essentials (fixed path)
     Project/                  Everything written for this project
-      Art/                    Animations, fonts, images, materials, UI sprites
+      Art/                    Interface shapes and icons, fonts, images, materials, UI sprites
       Art/Earth/              Blue Marble texture and globe material (Git LFS)
       Data/Cities/            GeoNames city database, built by tools/build-city-database.py
       Data/Satellites/        Simplified satellite shapes, built by tools/build-satellite-shapes.py
@@ -168,7 +168,9 @@ unity/
 | `TimeSlider/TimeSlider` | Simulated time and time multiplier |
 | `TimeSlider/SliderStep` | Slider zoom steps |
 | `UI/SearchPanelController` | Satellite search, filter and tracking |
-| `UI/GameHudController` | HUD animations, FPS display, quit |
+| `UI/GameHudController` | Bottom bar, time panel, info card, FPS display |
+| `UI/SlidePanel`, `UI/HudButton` | Sliding panels, button states |
+| `UI/PointerLockButton` | Pointer lock inside the click, needed by Safari |
 | `UI/HelpContentBuilder` | Renders the markdown help pages |
 | `UI/HelpPanelController` | Help panel visibility |
 | `UI/TabBarController` | Tab switching |
