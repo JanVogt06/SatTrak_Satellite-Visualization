@@ -127,11 +127,11 @@ MonoBehaviour:
     m_Key: mainmenu.help
     m_Metadata:
       m_Items: []
-  - m_Id: 197129043876765696
+  - m_Id: 197131298701041664
     m_Key: mainmenu.tagline
     m_Metadata:
       m_Items: []
-  - m_Id: 197129043876765697
+  - m_Id: 197131298701041665
     m_Key: mainmenu.volume
     m_Metadata:
       m_Items: []
