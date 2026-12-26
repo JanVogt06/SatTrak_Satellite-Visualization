@@ -5,6 +5,8 @@ using UnityEngine.EventSystems;
 
 public class GlobeRotationController : MonoBehaviour
 {
+    private const float EarthRadius = 6371000f;
+
     [Header("Mode Switch")]
     public FreeFlyCamera freeFlyCamera;
     public Georeference georeference;
@@ -17,6 +19,16 @@ public class GlobeRotationController : MonoBehaviour
     public float maxPitchUp;
     public float maxPitchDown;
 
+    [Header("Zoom")]
+    [Tooltip("Share of the height one wheel step moves")]
+    public float zoomStep = 0.1f;
+
+    [Tooltip("Lowest and highest camera height above the globe in metres")]
+    public Vector2 heightRange = new Vector2(1500000f, 45000000f);
+
+    [Tooltip("Height in metres at which dragging turns the globe with the full rotation speed")]
+    public float fullSpeedHeight = 9000000f;
+
     [Header("Smoothing")]
     public float smoothFactor = 5f;
 
@@ -27,7 +39,7 @@ public class GlobeRotationController : MonoBehaviour
     private Vector3 pivot;
     private float targetYaw, targetPitch;
     private float currentYaw, currentPitch;
-    private float distance;
+    private float distance, targetDistance;
 
     private Transform currentTarget;
 
@@ -61,13 +73,22 @@ public class GlobeRotationController : MonoBehaviour
             inertia = Vector2.zero;
         }
 
+        float wheel = Mathf.Clamp(Input.mouseScrollDelta.y, -3f, 3f);
+        if (wheel != 0f)
+        {
+            float height = (targetDistance - EarthRadius) * Mathf.Pow(1f - zoomStep, wheel);
+            targetDistance = EarthRadius + Mathf.Clamp(height, heightRange.x, heightRange.y);
+        }
+        distance = Mathf.Lerp(distance, targetDistance, 1f - Mathf.Exp(-smoothFactor * Time.deltaTime));
+        float turnSpeed = rotationSpeed * Mathf.Clamp((distance - EarthRadius) / fullSpeedHeight, 0.15f, 1f);
+
         if (Input.GetMouseButton(0) && dragging)
         {
             Vector2 delta = (Vector2)Input.mousePosition - lastMouse;
             lastMouse = Input.mousePosition;
 
-            targetYaw += delta.x * rotationSpeed;
-            targetPitch -= delta.y * rotationSpeed;
+            targetYaw += delta.x * turnSpeed;
+            targetPitch -= delta.y * turnSpeed;
             targetPitch = Mathf.Clamp(targetPitch, maxPitchDown, maxPitchUp);
 
             inertia = delta / Time.deltaTime;
@@ -78,8 +99,8 @@ public class GlobeRotationController : MonoBehaviour
 
         if (!dragging && inertia.magnitude > 0.01f)
         {
-            targetYaw += inertia.x * rotationSpeed * Time.deltaTime;
-            targetPitch -= inertia.y * rotationSpeed * Time.deltaTime;
+            targetYaw += inertia.x * turnSpeed * Time.deltaTime;
+            targetPitch -= inertia.y * turnSpeed * Time.deltaTime;
             targetPitch = Mathf.Clamp(targetPitch, maxPitchDown, maxPitchUp);
 
             inertia = Vector2.Lerp(inertia, Vector2.zero, inertiaDamping * Time.deltaTime);
@@ -102,7 +123,7 @@ public class GlobeRotationController : MonoBehaviour
             UpdatePivotToEarth();
 
         Vector3 dir = transform.position - pivot;
-        distance = dir.magnitude;
+        distance = targetDistance = dir.magnitude;
 
         Vector3 right = transform.right;
         Vector3 forward = transform.forward;
