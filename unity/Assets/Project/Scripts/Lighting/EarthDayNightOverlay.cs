@@ -19,6 +19,11 @@ public class EarthDayNightOverlay : MonoBehaviour
     [Tooltip("Scale factor for the shadow sphere")]
     public float sphereScale = 1.05f;
 
+    [Tooltip("Camera heights in metres between which the overlay fades in, the terrain below has its own night")]
+    public Vector2 fadeHeights = new Vector2(1200000f, 3000000f);
+
+    public Camera viewCamera;
+
     private GameObject shadowSphere;
     private Renderer sphereRenderer;
 
@@ -72,6 +77,11 @@ public class EarthDayNightOverlay : MonoBehaviour
             var earthCenter = georeference.TransformEarthCenteredEarthFixedPositionToUnity(new double3(0, 0, 0));
             shadowSphere.transform.position = new Vector3((float)earthCenter.x, (float)earthCenter.y, (float)earthCenter.z);
         }
+
+        float height = Vector3.Distance(viewCamera.transform.position, shadowSphere.transform.position) - 6371000f;
+        float opacity = Mathf.InverseLerp(fadeHeights.x, fadeHeights.y, height);
+        sphereRenderer.enabled = opacity > 0f;
+        sphereRenderer.material.SetFloat("_Opacity", opacity);
 
         UpdateShaderProperties();
     }

@@ -30,13 +30,17 @@ namespace Geo
             return new double2(lon, lat);
         }
 
-        public static TerrainTileKey Containing(int zoom, double longitude, double latitude)
+        public static TerrainTileKey Containing(int zoom, double longitude, double latitude) =>
+            Containing(zoom, longitude, latitude, out _);
+
+        public static TerrainTileKey Containing(int zoom, double longitude, double latitude, out double2 within)
         {
             double count = 1 << zoom;
             double lat = math.radians(math.clamp(latitude, -85.0511, 85.0511));
-            int x = (int)math.floor((longitude + 180.0) / 360.0 * count);
-            int y = (int)math.floor((1.0 - math.log(math.tan(lat) + 1.0 / math.cos(lat)) / math.PI_DBL) / 2.0 * count);
-            return new TerrainTileKey(zoom, x, y);
+            double x = (longitude + 180.0) / 360.0 * count;
+            double y = (1.0 - math.log(math.tan(lat) + 1.0 / math.cos(lat)) / math.PI_DBL) / 2.0 * count;
+            within = new double2(x - math.floor(x), y - math.floor(y));
+            return new TerrainTileKey(zoom, (int)math.floor(x), (int)math.floor(y));
         }
 
         public string Format(string template) => template

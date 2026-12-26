@@ -6,6 +6,7 @@ Shader "Custom/EarthDayNightOverlayTransparent"
         _NightColor ("Night Color", Color) = (0, 0, 0, 0.4)
         _TerminatorSoftness ("Terminator Softness", Range(0.01, 0.5)) = 0.2
         _SunDirection ("Sun Direction", Vector) = (0, 1, 0, 0)
+        _Opacity ("Opacity", Range(0, 1)) = 1
     }
 
     SubShader
@@ -29,6 +30,7 @@ Shader "Custom/EarthDayNightOverlayTransparent"
             half4 _NightColor;
             float _TerminatorSoftness;
             float4 _SunDirection;
+            half _Opacity;
             CBUFFER_END
 
             struct appdata
@@ -64,7 +66,7 @@ Shader "Custom/EarthDayNightOverlayTransparent"
                 half alpha = lerp(night.a, day.a, dayAmount);
                 half3 color = lerp(night.rgb, day.rgb, dayAmount);
 
-                return half4(color, alpha);
+                return half4(color, alpha * _Opacity);
             }
             ENDHLSL
         }

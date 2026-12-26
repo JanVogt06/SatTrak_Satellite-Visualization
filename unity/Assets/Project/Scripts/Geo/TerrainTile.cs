@@ -26,6 +26,7 @@ namespace Geo
         private float _sink = -1f;
         private Mesh _mesh;
         private double4x4 _builtWith;
+        private Texture _detail;
 
         public TerrainTile(TerrainTileKey key, int grid)
         {
@@ -47,6 +48,39 @@ namespace Geo
                 _block.SetFloat("_Sink", value);
                 _renderer.SetPropertyBlock(_block);
             }
+        }
+
+        public void SetDetail(Texture ground, Texture light)
+        {
+            if (_renderer == null || _detail == ground) return;
+            _detail = ground;
+            _block.SetFloat("_DetailAmount", ground != null ? 1f : 0f);
+            if (ground != null)
+            {
+                _block.SetTexture("_DetailTex", ground);
+                _block.SetTexture("_LightTex", light);
+            }
+            _renderer.SetPropertyBlock(_block);
+        }
+
+        public float SampleHeight(double u, double v)
+        {
+            double x = math.clamp(u, 0.0, 1.0) * _grid;
+            double y = math.clamp(v, 0.0, 1.0) * _grid;
+            int i = math.min((int)x, _grid - 1);
+            int j = math.min((int)y, _grid - 1);
+            float fx = (float)(x - i);
+            float fy = (float)(y - j);
+
+            int size = _grid + 1;
+            float a = _heights[j * size + i];
+            float b = _heights[j * size + i + 1];
+            float c = _heights[(j + 1) * size + i];
+            float d = _heights[(j + 1) * size + i + 1];
+
+            return fx + fy <= 1f
+                ? a + fx * (b - a) + fy * (c - a)
+                : d + (1f - fx) * (c - d) + (1f - fy) * (b - d);
         }
 
         public void SetElevation(Texture2D terrarium)
@@ -75,7 +109,7 @@ namespace Geo
         {
             _imagery = imagery;
             _imagery.wrapMode = TextureWrapMode.Clamp;
-            _imagery.anisoLevel = 4;
+            _imagery.anisoLevel = 8;
         }
 
         public void Build(Transform parent, Material material, Georeference georeference, float skirtDepth)
