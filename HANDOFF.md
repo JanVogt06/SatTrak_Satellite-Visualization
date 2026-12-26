@@ -172,9 +172,12 @@ the ISS is its own model, about 1500 km across so it reads at globe distance, wi
 clears the block. The other satellites were instanced spheres then; see the entry on satellite
 shapes below.
 
-**Cities, earth view and satellite shapes, December 2026.** Not yet built for WebGL: checked in
-the editor (Metal), and every new shader compiles for GLES3. Test the build in a browser before
-releasing it.
+**Cities, earth view and satellite shapes, December 2026.** Built for
+WebGL with 6000.6.12f1 and the pinned packages, then driven with mouse and keyboard in Chrome on
+an M3 at 1440x810: city search, flight, ground camera, wheel zoom, satellite tracking and the way
+back to space work, at 55 to 60 frames per second in space and over Dresden and Denver. The first
+load is 27 MB. The free fly camera was not checked in this build and the
+container image was not rebuilt.
 
 - *City search.* `tools/build-city-database.py` builds the database from the GeoNames dumps:
   64768 places with region, population and elevation in German and English. Districts and
