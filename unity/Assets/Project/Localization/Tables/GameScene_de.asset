@@ -314,31 +314,31 @@ MonoBehaviour:
     m_Localized: "Alle St\xE4dte"
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262872645632
+  - m_Id: 197115407087165440
     m_Localized: Satellit suchen
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005760
+  - m_Id: 197115407095554048
     m_Localized: Stadt suchen
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005761
+  - m_Id: 197115407095554049
     m_Localized: Fliegen
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005762
+  - m_Id: 197115407095554050
     m_Localized: Umsehen
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005763
+  - m_Id: 197115407095554051
     m_Localized: Tempo
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005764
+  - m_Id: 197115407095554052
     m_Localized: Jetzt
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005765
+  - m_Id: 197115407095554053
     m_Localized: Abstand
     m_Metadata:
       m_Items: []

@@ -315,31 +315,31 @@ MonoBehaviour:
     m_Localized: All cities
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262872645632
+  - m_Id: 197115407087165440
     m_Localized: Find satellite
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005760
+  - m_Id: 197115407095554048
     m_Localized: Find city
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005761
+  - m_Id: 197115407095554049
     m_Localized: Fly
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005762
+  - m_Id: 197115407095554050
     m_Localized: Look around
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005763
+  - m_Id: 197115407095554051
     m_Localized: Speed
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005764
+  - m_Id: 197115407095554052
     m_Localized: Now
     m_Metadata:
       m_Items: []
-  - m_Id: 197114262902005765
+  - m_Id: 197115407095554053
     m_Localized: Distance
     m_Metadata:
       m_Items: []

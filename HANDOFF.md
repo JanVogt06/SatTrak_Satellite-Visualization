@@ -17,7 +17,7 @@ The goal is to publish it as a WebGL build served from a container, installable 
 | Runs in the editor | yes, no account or API key needed |
 | WebGL build | works, 26 MB first load, models stream on demand, 5 to 10 minutes on a warm library |
 | Container | rebuilt on Unity 6 and verified end to end through nginx, music cache rule included |
-| Release | `v0.3.0` is the last published release; the `v0.4.0` run failed in CI and published nothing |
+| Release | every `v*` tag builds and publishes the image and the release; `v0.6.0` was the first with the city and satellite views |
 | Open blocker | none — the menu, the localization and the language switch all work in the browser |
 
 Cesium is gone, the TLE path no longer uses APIs WebGL lacks, and the asset budget has been
@@ -183,7 +183,8 @@ shapes below.
   Unity asks one frame later, which raised an error dialog on every switch to free flight.
   `PointerLockButton` tells the page when the mouse is over the button, and the script in the
   WebGL template then locks inside the click. Chrome is more lenient, so test this with Safari or
-  with a page that refuses `requestPointerLock` outside of an event.
+  with a page that refuses `requestPointerLock` outside of an event. The fix was checked in Chrome
+  under that simulated rule, not in Safari itself.
 - *Globe under the terrain.* `TerrainTiles` copies the main texture of the globe material, so the
   globe shader has to mark `_BaseMap` as `[MainTexture]`; without it the globe turns plain white.
 
