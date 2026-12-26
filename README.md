@@ -149,7 +149,7 @@ unity/
 | `Geo/Wgs84` | Ellipsoid math: geodetic and ECEF conversion, East-Up-North frame |
 | `Geo/Georeference` | Local frame origin, ECEF transforms, floating origin |
 | `Geo/GlobeAnchor` | Keeps a transform fixed to a geographic position |
-| `Geo/EarthGlobe` | Generates the textured globe mesh |
+| `Geo/EarthGlobe` | Globe mesh and its day and night shading |
 | `Geo/TerrainTiles` | Picks, loads and caches terrain tiles near the camera |
 | `Geo/TerrainTile`, `Geo/TerrainTileKey` | One tile's mesh and its Web Mercator address |
 | `Geo/City/CityTiles` | Loads OpenStreetMap vector tiles and builds the city near the camera |
@@ -163,7 +163,6 @@ unity/
 | `GlobeRotationController` | Orbit camera around the globe |
 | `CameraFlySequence` | Scripted camera moves in the main menu |
 | `Lighting/DayNightSystem` | Sun position and ambient light |
-| `Lighting/EarthDayNightOverlay` | Terminator overlay shader driver |
 | `Heatmap/HeatmapController` | Satellite density heatmap |
 | `Heatmap/HeatmapDensityJob` | Burst job computing density |
 | `TimeSlider/TimeSlider` | Simulated time and time multiplier |

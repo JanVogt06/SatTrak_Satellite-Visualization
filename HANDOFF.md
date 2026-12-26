@@ -124,11 +124,6 @@ All 25 came back identical — glTFast derives the id from the node name, and th
 kept that scheme. Scenes and prefabs were not touched at all; of 590 changed files, 572 were
 `.meta` files getting importer format bumps.
 
-`EarthDayNightOverlay.shader` was ported from `CGPROGRAM`/`UnityCG.cginc` to URP HLSL. It
-still compiled under the old syntax, but that path is legacy under an SRP and the shader had
-no `CBUFFER`, so it was not SRP Batcher compatible either. The translation is line for line,
-and the visual check it was waiting for has been done in the browser — see the next block.
-
 **Coordinates and time.** Checking the terminator turned up three faults that predate every
 change here and that nobody could have seen from orbit, because a cloud of 16000 dots around a
 sphere looks right in any orientation. All three are fixed and verified in the browser.
@@ -153,8 +148,8 @@ sphere looks right in any orientation. All three are fixed and verified in the b
   then in the browser: Europe and Africa lit at 13:00 UTC, the Arctic in polar night and
   Antarctica in sunlight a week after the equinox.
 
-The terminator shader itself was fine — the port is line for line, and the strong blue of the
-night side is `_NightColor (0, 0, 1, 0.4)`, unchanged since the day/night system was written.
+The terminator was a transparent blue and white sphere around the globe then. It hid the map and
+is gone; see the globe entry under cities, earth view and satellite shapes.
 
 **Terrain and the web page.** Earth mode streams real terrain and Sentinel-2 imagery without a
 key, and the Unity page is replaced by a SatTrak template. Both are written up under open items.
@@ -189,6 +184,10 @@ container image was not rebuilt.
   by changing that field. Without the service the terrain is still there. Terrain tiles load by
   urgency, and `Geo/Atmosphere` adds sky and haze. `GroundOrbitCamera` turns, zooms and moves
   the view with the mouse.
+- *Globe.* `Geo/EarthGlobe.shader` lights the map itself: full colour by day, dim but readable at
+  night, brighter water and a blue rim. All of it is adjustable on `Earth.mat`. With the day and
+  night cycle off or the heatmap on, `Atmosphere` sets `_DayNightAmount` to 0 and the whole globe
+  is lit evenly.
 - *Satellite shapes.* `tools/build-satellite-shapes.py` (Blender) reduces every glb to 420 and 60
   triangles with one colour per face, 252 KB for all of them. `SelectSatelliteShapesJob` picks
   size, detail and orientation and skips what is off screen or behind the earth. The full glb
