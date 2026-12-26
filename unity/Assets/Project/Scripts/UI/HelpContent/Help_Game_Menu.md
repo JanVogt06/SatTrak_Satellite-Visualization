@@ -131,7 +131,7 @@ These entries use **custom 3-D models** and include extended metadata.
 ![thumb](citysearch)
 
 1. Press **Cities & Villages**.  
-2. Type a name or choose from **Famous Places**.  
+2. Type a name or choose from **Famous Places**. Add the region or country to narrow it down, for example *Springfield Illinois*.  
 3. The camera moves to Earth View centred on the selected location.
 
 *(Search workflow and controls mirror the Satellite Search panel.)*

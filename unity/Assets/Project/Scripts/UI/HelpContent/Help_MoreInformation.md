@@ -10,7 +10,7 @@
 - **Orbit display** – up to nine coloured tracks at once, toggle-able per satellite  
 - **Heat-map overlay** – live density map on Earth’s surface  
 - **Day / Night lighting** – dynamic terminator line and realistic shadows  
-- **Object search** – instant jump to 1 000 + cities or any satellite by name  
+- **Object search** – instant jump to 64 000 + cities or any satellite by name  
 - **Satellite info panel** – inclination, eccentricity, period, apogee, and more  
 - **Performance-optimised** – GPU instancing and Unity Job System keep frame-rate high  
 
@@ -93,7 +93,7 @@
 
 - **Project Leads** – Jan Vogt, Yannik Köllmann, Leon Erdhütter, Niklas Maximilian Becker-Klöster  
 - **Development** – Friedrich-Schiller-University Jena (student project)  
-- **Data Sources** – CelesTrak (TLE), GeoNames (cities)  
+- **Data Sources** – CelesTrak (TLE), GeoNames (cities), OpenStreetMap contributors via OpenFreeMap (buildings, streets)  
 - **3-D Models** – NASA public domain assets
 
 \

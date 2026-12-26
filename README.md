@@ -7,6 +7,10 @@ from a container.
 
 ![SatTrak](screenshots/main-view.png)
 
+![Every satellite drawn as its model](screenshots/satellites-view.jpg)
+
+![Dresden with buildings from OpenStreetMap](screenshots/city-view.jpg)
+
 ![Terrain over the Colorado Front Range, 40 km up](screenshots/terrain-view.jpg)
 
 New to the project? [HANDOFF.md](HANDOFF.md) has the current state, what changed and what
@@ -25,7 +29,8 @@ The app is then served on port 8003, or whatever `SATTRAK_PORT` says. The image 
 No account and no API key are needed, neither for the container nor for the editor, nor for
 anyone opening the page. From orbit the globe is a generated WGS84 ellipsoid with NASA Blue
 Marble imagery. Closer in, terrain and Sentinel-2 imagery stream as tiles straight from two
-open services, Mapzen Terrain Tiles on AWS and EOX Sentinel-2 cloudless 2016.
+open services, Mapzen Terrain Tiles on AWS and EOX Sentinel-2 cloudless 2016. Near the ground,
+buildings, streets and water are built from OpenStreetMap vector tiles served by OpenFreeMap.
 
 ## TLE data
 
@@ -71,6 +76,7 @@ Space mode:
 | Input | Action |
 | --- | --- |
 | Left mouse drag | Rotate the globe |
+| Scroll wheel | Zoom |
 | Scroll wheel over the time slider | Change the slider step |
 | `Esc` | Close the help panel |
 
@@ -79,6 +85,9 @@ Earth mode:
 | Input | Action |
 | --- | --- |
 | `Esc` | Toggle inspection and camera mode |
+| Left mouse drag, inspection mode | Circle around the city |
+| Scroll wheel, inspection mode | Zoom |
+| Right mouse drag, inspection mode | Move over the ground |
 | `W` `A` `S` `D` or arrow keys | Move, faster the higher you are |
 | `Space` / `C` | Move up / down |
 | Mouse | Look around |
@@ -100,7 +109,8 @@ unity/
     Project/                  Everything written for this project
       Art/                    Animations, fonts, images, materials, UI sprites
       Art/Earth/              Blue Marble texture and globe material (Git LFS)
-      Data/Cities/            GeoNames city database (Git LFS)
+      Data/Cities/            GeoNames city database, built by tools/build-city-database.py
+      Data/Satellites/        Simplified satellite shapes, built by tools/build-satellite-shapes.py
       Localization/           German and English string tables
       Models/                 Satellite models (Git LFS)
       Prefabs/
@@ -129,7 +139,10 @@ unity/
 | `Satellites/SatelliteManager` | TLE download, satellite spawning, job scheduling |
 | `Satellites/Satellite` | Per-satellite state and orbital elements |
 | `Satellites/SatelliteOrbit` | Orbit path rendering |
-| `Satellites/SatelliteModelController` | Model and sphere switching per camera mode |
+| `Satellites/SatelliteModelController` | Loads and shows the full model up close |
+| `Satellites/SatelliteModelCatalog` | Picks the model for a satellite by its name |
+| `Satellites/SatelliteShapes` | Reads the simplified models |
+| `Satellites/SelectSatelliteShapesJob` | Burst job choosing shape, size and orientation of every visible satellite |
 | `Satellites/MoveSatelliteJobParallelForTransform` | Job moving satellite transforms |
 | `Satellites/ConversionExtensions` | ECI to earth fixed coordinate conversion |
 | `Satellites/TleSource` | Loads TLE data from the server, falls back to the bundled snapshot |
@@ -139,8 +152,14 @@ unity/
 | `Geo/EarthGlobe` | Generates the textured globe mesh |
 | `Geo/TerrainTiles` | Picks, loads and caches terrain tiles near the camera |
 | `Geo/TerrainTile`, `Geo/TerrainTileKey` | One tile's mesh and its Web Mercator address |
+| `Geo/City/CityTiles` | Loads OpenStreetMap vector tiles and builds the city near the camera |
+| `Geo/City/VectorTile`, `Geo/City/Polygon` | Vector tile decoding and triangulation |
+| `Geo/City/BuildingMesh`, `Geo/City/GroundMesh` | Meshes for buildings, streets, water and parks |
+| `Geo/Atmosphere` | Sky and haze |
+| `Geo/GlobeFlight` | Great circle camera flight |
 | `ViewModeController` | Transition between space and earth mode |
 | `FreeFlyCamera` | First person camera for earth mode |
+| `GroundOrbitCamera` | Mouse camera around a city |
 | `GlobeRotationController` | Orbit camera around the globe |
 | `CameraFlySequence` | Scripted camera moves in the main menu |
 | `Lighting/DayNightSystem` | Sun position and ambient light |
@@ -161,7 +180,8 @@ unity/
 | `UI/TOCButton` | Help table of contents entries |
 | `UI/HelpImageScaler` | Aspect ratio for help images |
 | `UI/ForceAspectRatio16x9` | Letterboxing |
-| `GeoNamesSearchFromJSON` | City search over the GeoNames database |
+| `GeoNamesSearchFromJSON`, `CityDatabase`, `CitySearch` | City search over the GeoNames database |
+| `UI/PlaceLabel` | Name and region above the chosen city |
 | `MenuManager` | Main menu, resolution and language settings |
 | `SceneSwitcher` | Async scene loading with progress bar |
 | `MusicManager` | Background music playback |
@@ -171,7 +191,10 @@ unity/
 ## Data sources
 
 - TLE data: [CelesTrak](https://celestrak.org/)
-- City database: [GeoNames](https://www.geonames.org/)
+- City database: [GeoNames](https://www.geonames.org/), CC BY 4.0
+- Buildings, streets and water: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+  ODbL, served by [OpenFreeMap](https://openfreemap.org/) in the
+  [OpenMapTiles](https://openmaptiles.org/) schema
 - Satellite models: NASA
 - Earth texture: NASA Visible Earth, Blue Marble Next Generation (public domain)
 - Terrain: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS Open

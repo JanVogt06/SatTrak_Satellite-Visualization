@@ -169,9 +169,30 @@ the rows were looked up by name: of the two Jenas, the one in Germany was never 
 row now hands its own entry over, and exact matches sort first, then prefixes. In space mode
 the ISS is its own model, about 1500 km across so it reads at globe distance, with a grey
 `emissiveFactor` through a property block so it stays visible on the night side; earth mode
-clears the block. The other satellites stay instanced spheres on purpose: 16000 glTF models
-would cost millions of triangles and over a hundred draws per model type, for objects a pixel
-or two wide at that distance.
+clears the block. The other satellites were instanced spheres then; see the entry on satellite
+shapes below.
+
+**Cities, earth view and satellite shapes, December 2026.** Not yet built for WebGL: checked in
+the editor (Metal), and every new shader compiles for GLES3. Test the build in a browser before
+releasing it.
+
+- *City search.* `tools/build-city-database.py` builds the database from the GeoNames dumps:
+  64768 places with region, population and elevation in German and English. Districts and
+  duplicates are gone and no two rows read the same. The flight used to stop above the city
+  while looking 40 degrees past it, so the city was never in view; `GlobeFlight` now aims at it.
+- *Earth view.* `Geo/City` turns OpenStreetMap vector tiles from OpenFreeMap into buildings,
+  streets, water and parks within 7 km of the camera. No key and no account. The tile address
+  comes from the TileJSON on `CityTiles`; another OpenMapTiles server or a self-hosted one works
+  by changing that field. Without the service the terrain is still there. Terrain tiles load by
+  urgency, and `Geo/Atmosphere` adds sky and haze. `GroundOrbitCamera` turns, zooms and moves
+  the view with the mouse.
+- *Satellite shapes.* `tools/build-satellite-shapes.py` (Blender) reduces every glb to 420 and 60
+  triangles with one colour per face, 252 KB for all of them. `SelectSatelliteShapesJob` picks
+  size, detail and orientation and skips what is off screen or behind the earth. The full glb
+  only loads within 400 km. In the editor space mode went from 56 to 69 frames per second
+  against the instanced spheres. `modelRules` on `SatelliteManager` maps names to models; the
+  model of a satellite that has no rule only stands for its family. Run the script again after
+  adding a model.
 
 **Performance and caching.** The ISS model now loads on demand, distant satellite models are
 hidden in earth mode, the build files carry content hashes, and the free fly speed follows the
@@ -427,17 +448,16 @@ whole UI German within a second or two.
 **Earth mode ran at three frames per second — fixed.** Every one of the 16045 satellites
 switched its full 3D model on in earth mode, including the ones on the far side of the planet.
 Measured on an M3: 3.4 frames per second with satellites shown, 51 with them hidden. Models are
-now only shown within `SatelliteModelController.earthModeModelDistance`, 2000 km by default,
-which is about the range `FreeFlyCamera.maxDistance` already used for picking. A 40 km model
-at that distance is around twenty pixels. Earth mode now runs at 33 frames per second.
+now only shown within `SatelliteModelController.fullModelDistance`, 400 km by default, and
+the simplified shapes take over beyond. Earth mode now runs at 33 frames per second.
 
 **Space mode ran at 13 to 17 frames per second — fixed, it runs at the 60 fps cap.** Measured
 with a stopwatch around each part on an M3: a frame took 52 ms, of which about 31 ms went to
 drawing 16045 separate sphere objects, 13 ms to the SGP4 job and 8 ms to 32000 per-satellite
 `Update` calls. Three changes:
 
-- The spheres are drawn by `SatelliteManager` with `Graphics.RenderMeshInstanced` from a matrix
-  array the move job fills. Only the ISS keeps its own yellow sphere object.
+- The satellites are drawn by `SatelliteManager` with `Graphics.RenderMeshInstanced`, first as
+  spheres, now as simplified shapes.
 - The job recomputes half the satellites per frame, alternating (`propagationPhases`). At 60 fps
   every satellite still moves 30 times a second.
 - `SatelliteModelController` and `SatelliteOrbit` have no `Update` any more. The manager
@@ -524,7 +544,7 @@ browsers fetch directly — no account, no key, CORS open, nothing proxied throu
 
 Use the 2016 layer specifically. EOX's later years are CC BY-NC-SA, which would make the
 project non-commercial. Both URLs are inspector fields on `TerrainTiles`. Both services ask
-for attribution: a line in the page's top left credits EOX, Mapzen and CelesTrak, and the info
+for attribution: a line in the page's top left credits EOX, Mapzen, OpenStreetMap and CelesTrak, and the info
 dialog carries the full list of Mapzen's upstream sources. Either service could change its terms
 or go away; the globe underneath is still there when that happens, it just stays blurry.
 
@@ -542,7 +562,7 @@ Measured from 40 km over Denver on the M3: 234 tile requests, the screen covered
 seconds, sharp to the horizon after thirty, 30 frames per second. The city fly-to altitude came
 down from 250 km to 40 km because the view now holds up there.
 
-Not done: no water mask, so sea level is flat imagery; no terrain collision; heights below
+Not done: no water mask away from cities, so sea level is flat imagery; heights below
 zero are clamped, so the Dead Sea is flat; and the imagery is 2016.
 
 **The web page is SatTrak's own now.** `unity/Assets/WebGLTemplates/SatTrak` replaces Unity's

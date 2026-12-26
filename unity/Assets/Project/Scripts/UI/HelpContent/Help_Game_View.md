@@ -6,14 +6,15 @@
 
 ![Space](spaceview)
 
-### The Yellow Dot  
-A **persistent yellow marker** highlights the *International Space Station (ISS)* so you can locate it instantly.
+### The ISS  
+The *International Space Station (ISS)* is drawn **much larger** than the other satellites so you can locate it instantly.
 
 \
 
 ### Rotating the Globe  
 - **Left-click and drag** anywhere on the Earth to spin it freely.  
 - Drag direction = rotation direction.
+- **Mouse wheel** – move closer or further away. Every satellite is drawn as its model.
 
 \
 
@@ -73,6 +74,14 @@ Searching for a city switches to **Earth View** centred on that location.
 - See the *Game Menu* tab for details on location search.
 
 ![image](CityViewFreeFly)
+
+\
+
+### Inspecting the City
+
+- **Left-click and drag** – circle around the city and tilt the view  
+- **Mouse wheel** – move closer or further away  
+- **Right-click and drag** – move over the ground
 
 \
 
