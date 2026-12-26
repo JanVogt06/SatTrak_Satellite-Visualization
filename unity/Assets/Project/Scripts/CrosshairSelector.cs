@@ -21,8 +21,6 @@ public class CrosshairSelector : MonoBehaviour
 
     public CustomCursor custCursor;
 
-    private int currentCrosshair = 0;
-
     private void Start()
     {
 
@@ -49,26 +47,23 @@ public class CrosshairSelector : MonoBehaviour
             int index = i;
             cursorColorButtons[i].onClick.AddListener(() => SelectCursorColor(index));
         }
-
-        int savedCrosshair = PlayerPrefs.GetInt("CrosshairIndex", 0);
-        SelectCrosshair(savedCrosshair);
-
-        int savedCrosshairColorIndex = PlayerPrefs.GetInt("CrosshairColorIndex", 0);
-        SelectColor(savedCrosshairColorIndex);
-
-        int savedCursorIndex = PlayerPrefs.GetInt("CursorIndex", 0);
-        SelectCursorTexture(savedCursorIndex);
-
-        int savedCursorColorIndex = PlayerPrefs.GetInt("CursorColorIndex", 0);
-        SelectCursorColor(savedCursorColorIndex);
     }
+
+    public void ApplySaved()
+    {
+        SelectCrosshair(Saved("CrosshairIndex", crosshairImages.Length));
+        SelectColor(Saved("CrosshairColorIndex", availableColors.Length));
+        SelectCursorTexture(Saved("CursorIndex", cursorTextures.Length));
+        SelectCursorColor(Saved("CursorColorIndex", availableColors.Length));
+    }
+
+    private static int Saved(string key, int count) => Mathf.Clamp(PlayerPrefs.GetInt(key, 0), 0, count - 1);
 
     void SelectCrosshair(int index)
     {
         PlayerPrefs.SetInt("CrosshairIndex", index);
         PlayerPrefs.Save();
 
-        currentCrosshair = index;
         CrosshairSettings.selectedSprite = crosshairImages[index].sprite;
 
         for (int i = 0; i < crosshairButtons.Length; i++)

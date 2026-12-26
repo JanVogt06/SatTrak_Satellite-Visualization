@@ -39,9 +39,7 @@ public class MenuManager : MonoBehaviour
 
     [Tooltip("Shows the build version, which BuildWebGL takes from the release tag")]
     public TMP_Text versionText;
-    private const string LocalePrefKey = "LocaleIndex";
-
-    private static readonly string[] LocaleCodes = { "en", "de" };
+    private const string QualityKey = "QualityLevel";
 
     private string tableName = "MainMenuTable";
     private string englishKey = "EnglishLbl";
@@ -62,15 +60,21 @@ public class MenuManager : MonoBehaviour
         InitializeLanguageDropdown();
 
         InitializeQualityDropdown();
-        InitializeResolutionDropdown();
+        if (Application.platform != RuntimePlatform.WebGLPlayer) InitializeResolutionDropdown();
 
+        settingsMenu.GetComponentInChildren<CrosshairSelector>(true).ApplySaved();
         UpdateAudioUI();
         BindEvents();
         OpenMainMenu();
     }
 
+    private void OnDestroy() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+    private void OnLocaleChanged(Locale locale) => StartCoroutine(RefreshLocalizedDropdowns());
+
     void Awake()
     {
+        if (PlayerPrefs.HasKey(QualityKey)) QualitySettings.SetQualityLevel(PlayerPrefs.GetInt(QualityKey), true);
         StartCoroutine(ApplySavedLocale());
     }
 
@@ -84,11 +88,11 @@ public class MenuManager : MonoBehaviour
                 yield return null;
         }
 
-        ApplyLocale(PlayerPrefs.GetInt(LocalePrefKey, 0));
+        ApplyLocale(LanguageSetting.Index);
 
         yield return RefreshLocalizedDropdowns();
 
-        LocalizationSettings.SelectedLocaleChanged += _ => StartCoroutine(RefreshLocalizedDropdowns());
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
     }
 
     private IEnumerator RefreshLocalizedDropdowns()
@@ -114,6 +118,7 @@ public class MenuManager : MonoBehaviour
         }
 
         qualityDropdown.options = opts;
+        qualityDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
         qualityDropdown.RefreshShownValue();
     }
 
@@ -131,9 +136,8 @@ public class MenuManager : MonoBehaviour
         }
 
         languageDropdown.options = opts;
+        languageDropdown.SetValueWithoutNotify(LanguageSetting.Index);
         languageDropdown.RefreshShownValue();
-
-        languageDropdown.SetValueWithoutNotify(PlayerPrefs.GetInt(LocalePrefKey, 0));
     }
 
     void InitializeLanguageDropdown()
@@ -143,25 +147,24 @@ public class MenuManager : MonoBehaviour
 
     private void OnLanguageChanged(int index)
     {
+        LanguageSetting.Index = index;
         ApplyLocale(index);
-        PlayerPrefs.SetInt(LocalePrefKey, index);
-        PlayerPrefs.Save();
     }
 
     private static void ApplyLocale(int index)
     {
-        if (index < 0 || index >= LocaleCodes.Length) return;
+        if (index < 0 || index >= LanguageSetting.Codes.Length) return;
 
         foreach (Locale known in LocalizationSettings.AvailableLocales.Locales)
         {
-            if (known.Identifier.Code.StartsWith(LocaleCodes[index]))
+            if (known.Identifier.Code.StartsWith(LanguageSetting.Codes[index]))
             {
                 LocalizationSettings.SelectedLocale = known;
                 return;
             }
         }
 
-        LocalizationSettings.SelectedLocale = Locale.CreateLocale(LocaleCodes[index]);
+        LocalizationSettings.SelectedLocale = Locale.CreateLocale(LanguageSetting.Codes[index]);
     }
 
     void BindEvents()
@@ -183,7 +186,6 @@ public class MenuManager : MonoBehaviour
 
     public void OnVolumeChanged(float value)
     {
-        musicManager.isMuted = false;
         musicManager.SetVolume(value);
         UpdateAudioUI();
     }
@@ -198,9 +200,7 @@ public class MenuManager : MonoBehaviour
     {
         float vol = musicManager.isMuted ? 0f : musicManager.volume;
 
-        volumeSlider.onValueChanged.RemoveAllListeners();
-        volumeSlider.value = vol;
-        volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
+        volumeSlider.SetValueWithoutNotify(vol);
 
         volumeText.text = Mathf.RoundToInt(vol * 100f) + "%";
 
@@ -262,6 +262,8 @@ public class MenuManager : MonoBehaviour
     void SetQualityLevel(int index)
     {
         QualitySettings.SetQualityLevel(index, true);
+        PlayerPrefs.SetInt(QualityKey, index);
+        PlayerPrefs.Save();
     }
 
     void InitializeResolutionDropdown()

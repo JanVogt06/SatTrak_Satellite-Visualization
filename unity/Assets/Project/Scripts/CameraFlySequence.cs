@@ -18,14 +18,10 @@ public sealed class CameraFlySequence : MonoBehaviour
     public float smoothness = 2f;
 
     private MainMenuCameraMovement orbitScript;
-    private Vector3 startPos;
-    private Quaternion startRot;
 
     private void Awake()
     {
         orbitScript = GetComponent<MainMenuCameraMovement>();
-        startPos = transform.position;
-        startRot = transform.rotation;
     }
 
     private Vector3 orbitResumePos;

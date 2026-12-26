@@ -70,9 +70,4 @@ public class SceneSwitcher : MonoBehaviour
         loadingSlider.value = progress;
         progressText.text = $"{Mathf.RoundToInt(progress * 100f)}%";
     }
-
-    public void EndProgramm()
-    {
-        Application.Quit();
-    }
 }
