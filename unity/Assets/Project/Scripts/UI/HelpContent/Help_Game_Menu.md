@@ -23,5 +23,5 @@ Switch between the two ways to move in a city. See the *Views* tab for the contr
 ## Time & filter
 
 - **Time** – drag the slider to go back or forward. The arrows change its range from months down to seconds, **Now** returns to the present
-- **Speed** – pause, play at normal speed or let time run faster
+- **Speed** – pause, play at normal speed or let time run up to 100 000 times faster
 - **Satellite height** – only show satellites between the two heights

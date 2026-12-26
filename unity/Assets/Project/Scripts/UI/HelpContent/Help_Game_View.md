@@ -34,7 +34,7 @@ Pick a place with **Find city** and the camera flies there. Terrain, streets and
 
 **Fly**
 
-- **W A S D** to fly, **Shift** to fly faster
+- **W A S D** to fly, **Space** and **C** to go up and down, **Shift** to fly faster
 - **Move the mouse** to look around
 - **Esc** to release the mouse again
 - Aim the crosshair at a satellite to see its name

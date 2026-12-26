@@ -3,13 +3,11 @@ using UnityEngine.UI;
 using TMPro;
 using System.Text.RegularExpressions;
 using System.IO;
-using System.Collections.Generic;
 
 public class HelpContentBuilder : MonoBehaviour
 {
 
-    [Header("Scroll View & Container")]
-    [SerializeField] private ScrollRect scrollRect;
+    [Header("Container")]
     [SerializeField] private Transform contentRoot;
 
     [Header("Markdown Asset")]
@@ -21,12 +19,6 @@ public class HelpContentBuilder : MonoBehaviour
     [SerializeField] private GameObject h3Prefab;
     [SerializeField] private GameObject bodyPrefab;
     [SerializeField] private GameObject imagePrefab;
-    [SerializeField] private GameObject thumbImagePrefab;
-    [SerializeField] private GameObject thumbRowPrefab;
-
-    [Header("TOC")]
-    [SerializeField] private GameObject tocContainerPrefab;
-    [SerializeField] private GameObject tocButtonPrefab;
 
     [Header("Spacers")]
     [SerializeField] private float spacerHeight = 12f;
@@ -39,18 +31,14 @@ public class HelpContentBuilder : MonoBehaviour
     readonly Regex bulletRx = new(@"^(\s*)([-+*])\s+(.*)");
     readonly Regex boldRx   = new(@"\*\*(.+?)\*\*");
     readonly Regex italicRx = new(@"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)|_(.+?)_");
-    readonly Regex thumbRx  = new(@"!\[\s*thumb\s*]\(([^)]+)\)", RegexOptions.IgnoreCase);
 
     const string imageFolder = "HelpImages";
-
-    readonly List<(string title, RectTransform section)> tocEntries = new();
-    RectTransform currentThumbRow = null;
 
     void Start() => Build();
 
     void Build()
     {
-        if (!markdownFile) { Debug.LogError($"{name}: Markdown fehlt"); return; }
+        if (!markdownFile) { Debug.LogError($"{name}: no markdown file assigned"); return; }
 
         foreach (string raw in markdownFile.text.Split('\n'))
         {
@@ -70,42 +58,13 @@ public class HelpContentBuilder : MonoBehaviour
 
             if (h2Rx.IsMatch(line))
             {
-                string title = h2Rx.Match(line).Groups[1].Value.Trim();
-                var rect = InstantiateTMP(h2Prefab, title);
-                tocEntries.Add((title, rect));
+                InstantiateTMP(h2Prefab, h2Rx.Match(line).Groups[1].Value.Trim());
                 continue;
             }
 
             if (h3Rx.IsMatch(line))
             {
                 InstantiateTMP(h3Prefab, h3Rx.Match(line).Groups[1].Value.Trim());
-                continue;
-            }
-
-            if (thumbRx.IsMatch(line))
-            {
-                int thumbCountInLine = thumbRx.Matches(line).Count;
-
-                if (currentThumbRow == null)
-                {
-                    currentThumbRow = Instantiate(thumbRowPrefab, contentRoot)
-                                    .GetComponent<RectTransform>();
-
-                    if (currentThumbRow.TryGetComponent(out HorizontalLayoutGroup rowHLG))
-                    {
-                        rowHLG.padding.left = 30;
-                        rowHLG.SetLayoutHorizontal();
-                    }
-                }
-
-                foreach (Match m in thumbRx.Matches(line))
-                {
-                    string shortName = Path.GetFileNameWithoutExtension(m.Groups[1].Value.Trim());
-                    bool   isSingle  = thumbCountInLine == 1;
-                    TryInstantiateThumb(shortName, currentThumbRow, isSingle);
-                }
-
-                currentThumbRow = null;
                 continue;
             }
 
@@ -132,61 +91,12 @@ public class HelpContentBuilder : MonoBehaviour
             }
         }
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(contentRoot as RectTransform);
-        BuildTOC();
         AddSpacer(bottomSpacerHeight);
         LayoutRebuilder.ForceRebuildLayoutImmediate(contentRoot as RectTransform);
     }
 
-    void BuildTOC()
-    {
-        if (tocEntries.Count == 0 || tocContainerPrefab == null
-            || tocButtonPrefab == null || scrollRect == null) return;
-
-        RectTransform NewRow(int siblingIndex)
-        {
-            var row = Instantiate(tocContainerPrefab, contentRoot)
-                    .GetComponent<RectTransform>();
-
-            if (row.TryGetComponent(out HorizontalLayoutGroup hlg))
-            {
-                hlg.padding.left = 30;
-                hlg.SetLayoutHorizontal();
-            }
-
-            row.transform.SetSiblingIndex(siblingIndex);
-            return row;
-        }
-
-        int            nextSibling = 1;
-        RectTransform  currentRow  = NewRow(nextSibling++);
-        int            btnInRow    = 0;
-
-        foreach (var entry in tocEntries)
-        {
-
-            if (btnInRow >= 4)
-            {
-                currentRow = NewRow(nextSibling++);
-                btnInRow   = 0;
-            }
-
-            var btn = Instantiate(tocButtonPrefab, currentRow);
-            btn.GetComponentInChildren<TMP_Text>().text = entry.title;
-
-            var tb = btn.GetComponent<TOCButton>() ?? btn.AddComponent<TOCButton>();
-            tb.Init(entry.section, scrollRect);
-
-            btnInRow++;
-        }
-    }
-
-    RectTransform InstantiateTMP(GameObject prefab, string text)
-    {
-        var go = Instantiate(prefab, contentRoot);
-        go.GetComponent<TMP_Text>().text = text;
-        return go.GetComponent<RectTransform>();
-    }
+    void InstantiateTMP(GameObject prefab, string text) =>
+        Instantiate(prefab, contentRoot).GetComponent<TMP_Text>().text = text;
 
     void TryInstantiateImage(string shortName)
     {
@@ -201,33 +111,6 @@ public class HelpContentBuilder : MonoBehaviour
             InstantiateTMP(bodyPrefab,
                 $"<i>[Image <b>{shortName}.png</b> not found]</i>");
         }
-    }
-
-    void TryInstantiateThumb(string shortName, RectTransform row, bool isSingle)
-    {
-        Sprite spr = Resources.Load<Sprite>($"{imageFolder}/{shortName}");
-        if (!spr)
-        {
-            InstantiateTMP(bodyPrefab,
-                $"<i>[Thumb <b>{shortName}.png</b> not found]</i>");
-            return;
-        }
-
-        var go  = Instantiate(thumbImagePrefab, row);
-        var img = go.GetComponent<Image>();
-        img.sprite = spr;
-        img.preserveAspect = true;
-
-        float w = isSingle ? 600f : Mathf.Min(120f, spr.rect.width);
-        float h = w * spr.rect.height / spr.rect.width;
-
-        var le = go.GetComponent<LayoutElement>();
-        le.preferredWidth  = w;
-        le.preferredHeight = h;
-        le.minWidth        = w;
-        le.minHeight       = h;
-        le.flexibleWidth   = 0;
-        le.flexibleHeight  = 0;
     }
 
     void AddSpacer(float height)
