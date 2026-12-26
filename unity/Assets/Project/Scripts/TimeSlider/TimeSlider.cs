@@ -49,27 +49,27 @@ namespace TimeSlider
             _currentZoom = _sliderSteps[0];
             var eventTrigger = dateSlider.gameObject.AddComponent<EventTrigger>();
 
-            var beginDragEntry = new EventTrigger.Entry();
-            beginDragEntry.eventID = EventTriggerType.BeginDrag;
-            beginDragEntry.callback.AddListener((data) => { OnBeginDrag(); });
-            eventTrigger.triggers.Add(beginDragEntry);
+            var pressEntry = new EventTrigger.Entry();
+            pressEntry.eventID = EventTriggerType.PointerDown;
+            pressEntry.callback.AddListener((data) => { OnPress(); });
+            eventTrigger.triggers.Add(pressEntry);
 
-            var endDragEntry = new EventTrigger.Entry();
-            endDragEntry.eventID = EventTriggerType.EndDrag;
-            endDragEntry.callback.AddListener((data) => { OnEndDrag(); });
-            eventTrigger.triggers.Add(endDragEntry);
+            var releaseEntry = new EventTrigger.Entry();
+            releaseEntry.eventID = EventTriggerType.PointerUp;
+            releaseEntry.callback.AddListener((data) => { OnRelease(); });
+            eventTrigger.triggers.Add(releaseEntry);
             _simulationStartTime = DateTime.Now;
             CurrentSimulatedTime = _simulationStartTime;
 
             UpdateVisuals();
         }
 
-        private void OnBeginDrag()
+        private void OnPress()
         {
             _isDragging = true;
         }
 
-        private void OnEndDrag()
+        private void OnRelease()
         {
             var newDate = _currentZoom.SetDate(CurrentSimulatedTime, (int)dateSlider.value);
             SetDate(newDate);
@@ -173,7 +173,7 @@ namespace TimeSlider
             dateSlider.minValue = _currentZoom.Min;
             dateSlider.maxValue = _currentZoom.Max;
             UpdateDateTexts();
-            zoomLevelText.text = GetLocalizedStepName(_currentZoom.Type) + ": \n" + dateSlider.value;
+            zoomLevelText.text = $"{GetLocalizedStepName(_currentZoom.Type)} {dateSlider.value}";
         }
 
         private void UpdateDateTexts()
@@ -184,7 +184,7 @@ namespace TimeSlider
 
         private void UpdateCurrentDateText()
         {
-            currentDateText.text = CurrentSimulatedTime.ToString("HH:mm:ss \ndd.MM.yyyy");
+            currentDateText.text = CurrentSimulatedTime.ToString("dd.MM.yyyy   HH:mm:ss");
         }
 
         public void SetPause()
