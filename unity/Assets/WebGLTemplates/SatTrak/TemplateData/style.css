@@ -262,6 +262,10 @@ body.running #toolbar:focus-within {
   transition: border-color 0.2s, color 0.2s;
 }
 
+#toolbar button[hidden] {
+  display: none;
+}
+
 #toolbar button:hover,
 #toolbar button:focus-visible,
 .close:hover,

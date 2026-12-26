@@ -85,10 +85,10 @@
           <dt>Drag</dt><dd>Rotate the globe or circle around the city</dd>
           <dt>Wheel</dt><dd>Zoom</dd>
           <dt>Right drag</dt><dd>Move over the ground</dd>
-          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly in earth view</dd>
+          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly over a city, after pressing <em>Fly</em></dd>
           <dt><kbd>Space</kbd> <kbd>C</kbd></dt><dd>Up and down</dd>
           <dt><kbd>Shift</kbd></dt><dd>Ten times faster</dd>
-          <dt><kbd>Esc</kbd></dt><dd>Camera or inspect mode</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Release the mouse</dd>
         </dl>
 
         <h3>Data</h3>
@@ -174,7 +174,9 @@
       addEventListener("mousemove", wakeToolbar, { passive: true });
       addEventListener("touchstart", wakeToolbar, { passive: true });
 
-      document.getElementById("fullscreen-button").addEventListener("click", () => {
+      const fullscreenButton = document.getElementById("fullscreen-button");
+      fullscreenButton.hidden = !document.fullscreenEnabled;
+      fullscreenButton.addEventListener("click", () => {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen().catch(() => {});
         canvas.focus();
