@@ -47,8 +47,8 @@ licence are still proven only by the first tagged Unity 6 run.
 
 ```bash
 git lfs install
-git clone https://github.com/JanVogt06/SatTrak-SatelliteVisualization.git
-cd SatTrak-SatelliteVisualization
+git clone https://github.com/JanVogt06/SatTrak_Satellite-Visualization.git
+cd SatTrak_Satellite-Visualization
 git lfs pull
 ```
 
@@ -166,6 +166,31 @@ the ISS is its own model, about 1500 km across so it reads at globe distance, wi
 `emissiveFactor` through a property block so it stays visible on the night side; earth mode
 clears the block. The other satellites were instanced spheres then; see the entry on satellite
 shapes below.
+
+**Code review, December 2026.** The whole project was read once. What changed in behaviour:
+
+- *View changes can overlap.* `ViewModeController` has one fade target and one place that stops
+  running flights, `SearchPanelController` one pending selection. The last choice wins; before,
+  picking a city right after a satellite left the camera tied to the satellite.
+- *Free flight ends with the pointer lock.* Browsers release the pointer on `Esc` without telling
+  the game, so `FreeFlyCamera` watches `Cursor.lockState`. It moves in `Update` now, `FixedUpdate`
+  made it stutter.
+- *Height filter.* `SatelliteManager` checks heights continuously from the current positions, 2000
+  satellites per frame. The old one ran once when the slider moved and stopped at the first
+  satellite that had decayed.
+- *Heatmap* counts only satellites that are shown and spreads its work over four frames.
+- *Day and night off* now lights cities and terrain evenly too, not just the globe.
+- *Speed slider* is curved (`SpeedCurve`), so low speeds can be set. Simulated time is a double.
+- *Orbits* are recomputed when 20 simulated seconds have passed instead of every frame.
+- *Saved settings.* Quality, crosshair and pointer are applied on start. The language follows the
+  system until one is chosen, see `LanguageSetting`.
+- *Language events* are unsubscribed. Every handler on `SelectedLocaleChanged` must be, the event
+  outlives the scene.
+- *Failed downloads.* City tiles and music are asked for again after a pause.
+- *Server.* nginx compresses the TLE file, 2.7 MB become 1 MB, and answers unknown paths with 404
+  instead of the start page.
+
+About 210 MB below `ThirdParty/Skyboxes` and `Art/UI` are not referenced by any scene any more.
 
 **New interface, December 2026.** Both scenes were laid out again on the existing objects.
 
@@ -595,7 +620,7 @@ a starfield and a glowing horizon — and reports failures on the page instead o
 dialog carries controls and data credits. The font is self-hosted as subset WOFF files (SIL
 OFL); Google Fonts was left out on purpose, because embedding it is a GDPR problem in Germany.
 Unity's own splash screen is off, which Unity 6 allows on every licence. The render resolution
-is capped at 1.5x the CSS pixel size to keep high DPI screens from costing frame rate.
+is capped at 2x the CSS pixel size to keep high DPI screens from costing frame rate.
 
 **Globe tessellation** is 256x128 segments, so one segment spans 156 km at the equator. It now
 only shows beyond the terrain, which hides it below 1500 km. Adjustable on `EarthGlobe`.

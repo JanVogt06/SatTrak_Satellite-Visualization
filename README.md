@@ -59,8 +59,8 @@ three line TLE format, and the runtime does the same check before accepting a re
 
 ```bash
 git lfs install
-git clone https://github.com/JanVogt06/SatTrak-SatelliteVisualization.git
-cd SatTrak-SatelliteVisualization
+git clone https://github.com/JanVogt06/SatTrak_Satellite-Visualization.git
+cd SatTrak_Satellite-Visualization
 git lfs pull
 ```
 
@@ -84,7 +84,7 @@ Earth mode:
 
 | Input | Action |
 | --- | --- |
-| `Esc` | Toggle inspection and camera mode |
+| `Esc` | Leave free flight and release the mouse |
 | Left mouse drag, inspection mode | Circle around the city |
 | Scroll wheel, inspection mode | Zoom |
 | Right mouse drag, inspection mode | Move over the ground |
@@ -92,7 +92,6 @@ Earth mode:
 | `Space` / `C` | Move up / down |
 | Mouse | Look around |
 | `Shift` | Move ten times faster |
-| `R` | Return to the start position |
 
 ## Repository layout
 
@@ -168,6 +167,7 @@ unity/
 | `TimeSlider/TimeSlider` | Simulated time and time multiplier |
 | `TimeSlider/SliderStep` | Slider zoom steps |
 | `UI/SearchPanelController` | Satellite search, filter and tracking |
+| `UI/PagedList`, `UI/GameText` | Paged result lists, localized texts and numbers |
 | `UI/GameHudController` | Bottom bar, time panel, info card, FPS display |
 | `UI/SlidePanel`, `UI/HudButton` | Sliding panels, button states |
 | `UI/PointerLockButton` | Pointer lock inside the click, needed by Safari |
@@ -183,6 +183,7 @@ unity/
 | `UI/ForceAspectRatio16x9` | Letterboxing |
 | `GeoNamesSearchFromJSON`, `CityDatabase`, `CitySearch` | City search over the GeoNames database |
 | `UI/PlaceLabel` | Name and region above the chosen city |
+| `LanguageSetting` | Saved language, the system language until one is chosen |
 | `MenuManager` | Main menu, resolution and language settings |
 | `SceneSwitcher` | Async scene loading with progress bar |
 | `MusicManager` | Background music playback |
