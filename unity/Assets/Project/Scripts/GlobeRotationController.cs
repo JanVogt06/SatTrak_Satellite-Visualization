@@ -8,6 +8,7 @@ public class GlobeRotationController : MonoBehaviour
     [Header("Mode Switch")]
     public FreeFlyCamera freeFlyCamera;
     public Georeference georeference;
+    public ViewModeController viewModeController;
     public float fovThreshold = 70f;
 
     [Header("Orbit Settings")]
@@ -40,7 +41,7 @@ public class GlobeRotationController : MonoBehaviour
         Camera cam = GetComponent<Camera>();
         bool spaceMode = cam.fieldOfView >= fovThreshold;
         freeFlyCamera.enabled = !spaceMode;
-        if (!spaceMode)
+        if (!spaceMode || viewModeController.IsFlying)
             return;
 
         if (EventSystem.current.IsPointerOverGameObject())
@@ -103,9 +104,15 @@ public class GlobeRotationController : MonoBehaviour
         Vector3 dir = transform.position - pivot;
         distance = dir.magnitude;
 
-        Vector3 e = transform.rotation.eulerAngles;
-        targetYaw = currentYaw = e.y;
-        targetPitch = currentPitch = e.x;
+        Vector3 right = transform.right;
+        Vector3 forward = transform.forward;
+        float yaw = Mathf.Atan2(-right.z, right.x);
+        float ahead = forward.x * Mathf.Sin(yaw) + forward.z * Mathf.Cos(yaw);
+
+        targetYaw = currentYaw = yaw * Mathf.Rad2Deg;
+        targetPitch = currentPitch = Mathf.Atan2(-forward.y, ahead) * Mathf.Rad2Deg;
+        inertia = Vector2.zero;
+        dragging = false;
     }
 
     private void UpdatePivotToEarth()

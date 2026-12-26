@@ -4,8 +4,6 @@ using Geo;
 using Unity.Mathematics;
 using UnityEngine.UI;
 using Satellites;
-using UnityEngine.Experimental.GlobalIllumination;
-using TMPro;
 
 public class ViewModeController : MonoBehaviour
 {
@@ -16,14 +14,35 @@ public class ViewModeController : MonoBehaviour
     public Vector3 spaceRotation = new Vector3(45f, 0f, 0f);
     public Vector3 earthRotation = new Vector3(25f, 0f, 0f);
 
+    [Header("Flight")]
+    [Tooltip("Seconds a flight takes, the second value for one to the other side of the globe")]
+    public Vector2 flightDuration = new Vector2(4f, 6.5f);
+
+    [Tooltip("Highest latitude the space view returns to, the orbit control cannot turn further")]
+    public double maxSpaceLatitude = 75.0;
+
+    public Geo.TerrainTiles terrain;
+
+    [Tooltip("Distance in metres from the local origin after which it moves to the camera, keeps the horizon level")]
+    public float originDistance = 30000f;
+
+    [Tooltip("Names the place the camera has flown to")]
+    public PlaceLabel placeLabel;
+
     [Header("FOV Transition")]
     public Camera targetCamera;
     public float earthFov = 60f;
     public float spaceFov = 80f;
-    public float fovTransitionDuration = 2.3f;
     public GlobeRotationController orbitController;
 
     private Coroutine zoomRoutine;
+    private Coroutine leaveSatelliteRoutine;
+
+    public bool IsFlying { get; private set; }
+
+    public bool IsGroundMode => !IsFlying && !insideSat && !IsSpaceMode;
+
+    public bool IsSpaceMode => targetCamera.fieldOfView >= orbitController.fovThreshold;
 
     public Button spaceButton;
 
@@ -47,7 +66,12 @@ public class ViewModeController : MonoBehaviour
 
     private DayNightSystem dayNightSystem;
 
+    [Tooltip("Largest near clip distance in earth mode")]
     public float nearEarth = 1000f;
+
+    [Tooltip("Near clip distance per metre above the ground in earth mode")]
+    public float nearPerHeight = 0.1f;
+
     public float nearSpace = 100f;
 
     public Sprite spaceButtonNormal;
@@ -69,7 +93,8 @@ public class ViewModeController : MonoBehaviour
 
         spaceButton.interactable = false;
         spaceButton.GetComponent<Image>().sprite = spaceButtonDisabled;
-        ZoomToSpace();
+        SetOrigin(spaceView.x, spaceView.y);
+        StartFlight(SpacePose(spaceView.x, spaceView.y), true, false);
     }
 
     private void SetLightIntensity(float intensity)
@@ -80,8 +105,17 @@ public class ViewModeController : MonoBehaviour
         }
     }
 
-    private void ApplyNearClip(bool space) =>
-    targetCamera.nearClipPlane = space ? nearSpace : nearEarth;
+    private void ApplyNearClip(bool space)
+    {
+        if (space)
+        {
+            targetCamera.nearClipPlane = nearSpace;
+            return;
+        }
+
+        float height = terrain != null ? terrain.HeightAboveGround(targetCamera.transform.position) : nearEarth / nearPerHeight;
+        targetCamera.nearClipPlane = Mathf.Clamp(height * nearPerHeight, 0.5f, nearEarth);
+    }
 
     private void SetLightRotation(Quaternion rotation)
     {
@@ -91,20 +125,34 @@ public class ViewModeController : MonoBehaviour
         }
     }
 
-    public void ZoomToEarth(double3 earthView)
+    public void FlyToPlace(double longitude, double latitude, double elevation, float distance, string place, string region)
     {
-        if (zoomRoutine != null) StopCoroutine(zoomRoutine);
-        zoomRoutine = null;
-        zoomRoutine = StartCoroutine(ZoomToPosition(earthView, Quaternion.Euler(earthRotation), false, 2.3f));
-        StartCoroutine(AnimateFOV(spaceFov, earthFov));
+        if (leaveSatelliteRoutine != null)
+        {
+            StopCoroutine(leaveSatelliteRoutine);
+            leaveSatelliteRoutine = null;
+        }
 
-        freeFlyCameraScript.cameraModeAllowed = true;
-        freeFlyCameraScript.UpdateModeUI();
+        if (insideSat)
+        {
+            searchPanelController.StopTracking();
+            zoomSlider.gameObject.SetActive(false);
+            insideSat = false;
+        }
+
+        if (fadePanel != null && fadePanel.color.a > 0f) StartCoroutine(FadeFromBlack());
+
+        var target = new double3(longitude, latitude, elevation);
+        StartFlight(GlobePose.LookingAt(target, earthRotation.x, distance), false, true, target);
+        if (placeLabel != null) placeLabel.Show(place, region, target);
     }
 
     public void SnapToSatellit(Satellite view)
     {
         if (zoomRoutine != null) StopCoroutine(zoomRoutine);
+        IsFlying = false;
+        if (terrain != null) terrain.Ahead = null;
+        if (placeLabel != null) placeLabel.Hide();
 
         zoomRoutine = StartCoroutine(ZoomToPositionSatellite(view, Quaternion.Euler(earthRotation), false));
 
@@ -113,55 +161,106 @@ public class ViewModeController : MonoBehaviour
 
     public void ZoomToSpace()
     {
-        ApplyNearClip(true);
-
-        freeFlyCameraScript.cameraModeAllowed = false;
-        freeFlyCameraScript.UpdateModeUI();
+        if (placeLabel != null) placeLabel.Hide();
 
         spaceButton.interactable = false;
         spaceButton.GetComponent<Image>().sprite = spaceButtonDisabled;
+        SetCameraModeAbility(false);
 
         if (insideSat)
         {
-            StartCoroutine(FadeToBlack());
-            StartCoroutine(BlackSpace());
+            leaveSatelliteRoutine = StartCoroutine(LeaveSatellite());
+            return;
         }
-        else
-        {
-            zoomSlider.gameObject.SetActive(false);
-            SetLightIntensity(1.3f);
-            if (zoomRoutine != null) StopCoroutine(zoomRoutine);
-            zoomRoutine = StartCoroutine(ZoomToPosition(spaceView, Quaternion.Euler(spaceRotation), true, 2.3f));
-            georeference.latitude = 51.21796;
-            georeference.longitude = 11.66699;
-            georeference.height = 400;
-            StartCoroutine(AnimateFOV(earthFov, spaceFov));
-        }
+
+        var here = globeAnchor.longitudeLatitudeHeight;
+        StartFlight(SpacePose(here.x, here.y), true, true, new double3(here.x, spaceView.y, 0.0));
     }
 
-    public IEnumerator BlackSpace()
+    private IEnumerator LeaveSatellite()
     {
-        yield return new WaitForSeconds(1.2f);
-
-        zoomSlider.gameObject.SetActive(false);
-
-        SetLightIntensity(1.3f);
+        yield return FadeToBlack();
 
         searchPanelController.StopTracking();
-
-        spaceButton.interactable = false;
-        spaceButton.GetComponent<Image>().sprite = spaceButtonDisabled;
-        if (zoomRoutine != null) StopCoroutine(zoomRoutine);
-        zoomRoutine = StartCoroutine(ZoomToPosition(spaceView, Quaternion.Euler(spaceRotation), true, 0.5f));
-        georeference.latitude = 51.21796;
-        georeference.longitude = 11.66699;
-        georeference.height = 400;
-        StartCoroutine(AnimateFOV(earthFov, spaceFov));
-
-        yield return new WaitForSeconds(2f);
-        StartCoroutine(FadeFromBlack());
-
+        zoomSlider.gameObject.SetActive(false);
         insideSat = false;
+
+        var here = globeAnchor.longitudeLatitudeHeight;
+        SetOrigin(here.x, spaceView.y);
+        StartFlight(SpacePose(here.x, here.y), true, false);
+
+        leaveSatelliteRoutine = null;
+        yield return FadeFromBlack();
+    }
+
+    private GlobePose SpacePose(double longitude, double latitude) => GlobePose.LookingAt(
+        new double3(longitude, math.clamp(latitude, -maxSpaceLatitude, maxSpaceLatitude), 0.0), 90f, (float)spaceView.z);
+
+    private void SetOrigin(double longitude, double latitude) =>
+        georeference.longitudeLatitudeHeight = new double3(longitude, latitude, 0.0);
+
+    private void FollowWithOrigin()
+    {
+        var position = transform.position;
+        if (new Vector2(position.x, position.z).sqrMagnitude < originDistance * originDistance) return;
+
+        var pose = GlobePose.Of(transform, georeference);
+        var here = globeAnchor.longitudeLatitudeHeight;
+        SetOrigin(here.x, here.y);
+        transform.rotation = pose.Rotation(georeference);
+        freeFlyCameraScript.SyncInitTransform();
+    }
+
+    private void StartFlight(GlobePose target, bool space, bool animate, double3? origin = null)
+    {
+        if (zoomRoutine != null) StopCoroutine(zoomRoutine);
+        zoomRoutine = StartCoroutine(Fly(target, space, animate, origin));
+    }
+
+    private IEnumerator Fly(GlobePose target, bool space, bool animate, double3? origin)
+    {
+        IsFlying = true;
+        SetCameraModeAbility(false);
+
+        var flight = new GlobeFlight(GlobePose.Of(transform, georeference), target);
+        float startFov = targetCamera.fieldOfView;
+        float targetFov = space ? spaceFov : earthFov;
+        float duration = Mathf.Lerp(flightDuration.x, flightDuration.y, (float)(flight.Angle / math.PI_DBL));
+        float progress = 0f;
+        if (terrain != null) terrain.Ahead = space ? null : target.Position;
+
+        while (animate && progress < 1f)
+        {
+            progress += Mathf.Min(Time.deltaTime, 0.05f) / duration;
+
+            if (origin.HasValue && progress >= 0.5f)
+            {
+                georeference.longitudeLatitudeHeight = origin.Value;
+                origin = null;
+            }
+
+            flight.Apply(transform, globeAnchor, georeference, progress);
+            targetCamera.fieldOfView = Mathf.SmoothStep(startFov, targetFov, progress);
+            yield return null;
+        }
+
+        flight.Apply(transform, globeAnchor, georeference, 1.0);
+        targetCamera.fieldOfView = targetFov;
+        IsFlying = false;
+        zoomRoutine = null;
+        if (terrain != null) terrain.Ahead = null;
+
+        freeFlyCameraScript.SyncInitTransform();
+        orbitController.InitializeOrbit();
+        SetLightIntensity(1.3f);
+        SetLightRotation(Quaternion.Euler(space ? 90f : -90f, 0f, 0f));
+        SetCameraModeAbility(!space);
+
+        if (!space)
+        {
+            spaceButton.interactable = true;
+            spaceButton.GetComponent<Image>().sprite = spaceButtonNormal;
+        }
     }
 
     public IEnumerator ZoomToPositionSatellite(Satellite sat, Quaternion targetRotation, bool space)
@@ -192,7 +291,6 @@ public class ViewModeController : MonoBehaviour
         searchPanelController.ResetZoomSlider();
 
         yield return FadeFromBlack();
-        ApplyNearClip(true);
 
         if (!space)
         {
@@ -212,76 +310,13 @@ public class ViewModeController : MonoBehaviour
 
     void LateUpdate()
     {
+        ApplyNearClip(insideSat || IsSpaceMode);
+        if (IsGroundMode) FollowWithOrigin();
+
         if (insideSat == true)
         {
             SetLightRotation(targetCamera.transform.rotation);
         }
-    }
-
-    IEnumerator ZoomToPosition(double3 targetLLH, Quaternion targetRotation, bool space, float zoomDuration)
-    {
-        double3 startLLH = globeAnchor.longitudeLatitudeHeight;
-        Quaternion startRotation = transform.rotation;
-
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / zoomDuration;
-            float smoothedT = Mathf.SmoothStep(0f, 1f, t);
-
-            double3 currentLLH = math.lerp(startLLH, targetLLH, smoothedT);
-            globeAnchor.longitudeLatitudeHeight = currentLLH;
-
-            transform.rotation = Quaternion.Slerp(startRotation, targetRotation, smoothedT);
-
-            yield return null;
-        }
-
-        globeAnchor.longitudeLatitudeHeight = targetLLH;
-        transform.rotation = targetRotation;
-
-        freeFlyCameraScript.SyncInitTransform();
-
-        if (this.orbitController != null)
-        {
-            this.orbitController.InitializeOrbit();
-        }
-
-        if (!space)
-        {
-            spaceButton.interactable = true;
-            spaceButton.GetComponent<Image>().sprite = spaceButtonNormal;
-            insideSat = false;
-            SetLightIntensity(1.3f);
-            SetLightRotation(Quaternion.Euler(-90f, 0f, 0f));
-        }
-        else
-        {
-            insideSat = false;
-            SetLightIntensity(1.3f);
-            SetLightRotation(Quaternion.Euler(90f, 0f, 0f));
-        }
-
-        ApplyNearClip(space);
-
-        SetCameraModeAbility(!space);
-    }
-
-    IEnumerator AnimateFOV(float from, float to)
-    {
-        if (targetCamera == null)
-            yield break;
-
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / fovTransitionDuration;
-            float eased = Mathf.SmoothStep(0, 1, t);
-            targetCamera.fieldOfView = Mathf.Lerp(from, to, eased);
-            yield return null;
-        }
-
-        targetCamera.fieldOfView = to;
     }
 
     public IEnumerator FadeToBlack()
@@ -319,7 +354,8 @@ public class ViewModeController : MonoBehaviour
     private void SetCameraModeAbility(bool allowed)
     {
         freeFlyCameraScript.cameraModeAllowed = allowed;
-        if (!allowed) freeFlyCameraScript.ForceInspectorMode();
+        if (allowed) freeFlyCameraScript.UpdateModeUI();
+        else freeFlyCameraScript.ForceInspectorMode();
     }
 
 }

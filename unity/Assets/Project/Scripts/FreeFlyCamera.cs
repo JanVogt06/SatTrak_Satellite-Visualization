@@ -1,7 +1,6 @@
 using Geo;
 using Satellites;
 using TMPro;
-using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,19 +44,23 @@ public class FreeFlyCamera : MonoBehaviour
 
     [SerializeField]
     [Tooltip("Lowest camera movement speed in metres per second, used close to the ground")]
-    private float _minimumSpeed = 100f;
+    private float _minimumSpeed = 20f;
 
     [SerializeField]
-    [Tooltip("Camera movement speed per metre of altitude, so the ground passes at the same rate at any height")]
-    private float _speedPerAltitude = 0.1f;
+    [Tooltip("Camera movement speed per metre above the ground, so it passes at the same rate at any height")]
+    private float _speedPerAltitude = 0.3f;
 
     [SerializeField]
     [Tooltip("Speed multiplier while holding the 'Left Shift' key")]
     private float _boostFactor = 10f;
 
     [SerializeField]
-    [Tooltip("Georeference used to measure the altitude above the ellipsoid")]
-    private Georeference _georeference;
+    [Tooltip("Terrain used to measure the height above the ground")]
+    private TerrainTiles _terrain;
+
+    [SerializeField]
+    [Tooltip("Lowest camera height above the ground in metres")]
+    private float _minimumHeight = 5f;
 
     [SerializeField]
     [Tooltip("Boost speed")]
@@ -295,12 +298,16 @@ public class FreeFlyCamera : MonoBehaviour
 
         if (_movementInput != Vector3.zero)
         {
-            float currentSpeed = Mathf.Max(_minimumSpeed, Altitude() * _speedPerAltitude);
+            float currentSpeed = Mathf.Max(_minimumSpeed, HeightAboveGround() * _speedPerAltitude);
             if (Input.GetKey(_boostSpeed))
                 currentSpeed *= _boostFactor;
             CalculateCurrentIncrease(true);
 
             transform.Translate(_movementInput.normalized * currentSpeed * _currentIncrease, Space.Self);
+
+            float height = HeightAboveGround();
+            if (height < _minimumHeight)
+                transform.position += Vector3.up * (_minimumHeight - height);
         }
         else
         {
@@ -308,19 +315,13 @@ public class FreeFlyCamera : MonoBehaviour
         }
     }
 
-    private float Altitude()
-    {
-        if (_georeference == null)
-            return 0f;
-
-        var p = transform.position;
-        var ecef = _georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(p.x, p.y, p.z));
-        return Mathf.Max(0f, (float)Wgs84.EcefToLongitudeLatitudeHeight(ecef).z);
-    }
+    private float HeightAboveGround() =>
+        _terrain != null ? _terrain.HeightAboveGround(transform.position) : 1000f;
 
     public void SyncInitTransform()
     {
         _initPosition = transform.position;
         _initRotation = transform.eulerAngles;
+        _initRotation.x = Mathf.DeltaAngle(0f, _initRotation.x);
     }
 }
