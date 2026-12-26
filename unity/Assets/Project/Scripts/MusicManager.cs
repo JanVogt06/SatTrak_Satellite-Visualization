@@ -21,8 +21,13 @@ public class MusicManager : MonoBehaviour
     private const string VolumeKey = "MusicVolume";
     private const string MuteKey = "MusicMuted";
 
-    private float savedVolumeBeforeMute = 0.5f;
+    private const float QuietestAudible = 0.01f;
+
+    [Tooltip("Seconds until the next attempt after a track could not be loaded")]
+    [SerializeField] private float retryDelay = 30f;
+
     private bool isLoading;
+    private int lastTrack = -1;
 
     void Awake()
     {
@@ -44,95 +49,45 @@ public class MusicManager : MonoBehaviour
         volume = PlayerPrefs.HasKey(VolumeKey) ? PlayerPrefs.GetFloat(VolumeKey) : 0.5f;
         isMuted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
 
-        savedVolumeBeforeMute = volume;
         ApplyVolume();
-    }
-
-    void Start()
-    {
-        PlayRandomTrack();
     }
 
     private void Update()
     {
-        if (audioSource == null)
-        {
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null)
-            {
-                Debug.LogError("MusicManager: AudioSource could not be restored");
-                return;
-            }
-
-            audioSource.loop = false;
-            audioSource.playOnAwake = false;
-            ApplyVolume();
-        }
-
         if (!audioSource.isPlaying && !isLoading && musicFiles.Length > 0)
-        {
-            PlayRandomTrack();
-        }
-
-        ApplyVolume();
+            StartCoroutine(LoadAndPlay(NextTrack()));
     }
 
     public void SetVolume(float value)
     {
-        value = Mathf.Clamp01(value);
-        if (Mathf.Approximately(value, volume)) return;
-
-        volume = value;
-        savedVolumeBeforeMute = volume;
-
-        if (!isMuted)
-            ApplyVolume();
-
-        PlayerPrefs.SetFloat(VolumeKey, volume);
-        PlayerPrefs.Save();
+        volume = Mathf.Clamp01(value);
+        isMuted = false;
+        Save();
     }
 
     public void ToggleMute()
     {
         isMuted = !isMuted;
+        if (!isMuted && volume < QuietestAudible) volume = 0.2f;
+        Save();
+    }
+
+    private void Save()
+    {
+        ApplyVolume();
+        PlayerPrefs.SetFloat(VolumeKey, volume);
         PlayerPrefs.SetInt(MuteKey, isMuted ? 1 : 0);
         PlayerPrefs.Save();
-
-        if (isMuted)
-        {
-            audioSource.volume = 0f;
-        }
-        else
-        {
-            if (Mathf.Approximately(savedVolumeBeforeMute, 0f))
-            {
-                savedVolumeBeforeMute = 0.2f;
-                volume = 0.2f;
-                PlayerPrefs.SetFloat(VolumeKey, 0.2f);
-                PlayerPrefs.Save();
-            }
-
-            volume = savedVolumeBeforeMute;
-            ApplyVolume();
-        }
     }
 
-    public void ApplyVolume()
+    private void ApplyVolume() => audioSource.volume = isMuted ? 0f : volume;
+
+    private string NextTrack()
     {
-        if (audioSource == null)
-        {
-            Debug.LogWarning("AudioSource is null, MusicManager was probably destroyed");
-            return;
-        }
-
-        audioSource.volume = isMuted ? 0f : volume;
-    }
-
-    public void PlayRandomTrack()
-    {
-        if (musicFiles.Length == 0 || isLoading) return;
-
-        StartCoroutine(LoadAndPlay(musicFiles[Random.Range(0, musicFiles.Length)]));
+        int track = Random.Range(0, musicFiles.Length);
+        if (track == lastTrack) track = (track + 1) % musicFiles.Length;
+        lastTrack = track;
+        return musicFiles[track];
     }
 
     private IEnumerator LoadAndPlay(string fileName)
@@ -148,25 +103,19 @@ public class MusicManager : MonoBehaviour
         using UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG);
         yield return request.SendWebRequest();
 
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogError($"MusicManager: could not load {fileName}: {request.error}");
-            isLoading = false;
-            yield break;
-        }
-
-        AudioClip clip = DownloadHandlerAudioClip.GetContent(request);
+        AudioClip clip = request.result == UnityWebRequest.Result.Success ? DownloadHandlerAudioClip.GetContent(request) : null;
         if (clip == null)
         {
-            Debug.LogError($"MusicManager: {fileName} did not decode into a clip");
+            Debug.LogWarning($"MusicManager: could not load {fileName}: {request.error}");
+            yield return new WaitForSecondsRealtime(retryDelay);
             isLoading = false;
             yield break;
         }
 
         clip.name = fileName;
+        if (audioSource.clip != null) Destroy(audioSource.clip);
         audioSource.clip = clip;
         audioSource.Play();
-
         isLoading = false;
     }
 }
