@@ -172,8 +172,9 @@ shapes below.
 - *View changes can overlap.* `ViewModeController` has one fade target and one place that stops
   running flights, `SearchPanelController` one pending selection. The last choice wins; before,
   picking a city right after a satellite left the camera tied to the satellite.
-- *Free flight ends with the pointer lock.* Browsers release the pointer on `Esc` without telling
-  the game, so `FreeFlyCamera` watches `Cursor.lockState`. It moves in `Update` now, `FixedUpdate`
+- *Free flight ends with the pointer lock.* Browsers release the pointer on `Esc`, but
+  `Cursor.lockState` stays `Locked` then, so `FreeFlyCamera` asks the page through
+  `PointerLockButton.HasPointer`. It moves in `Update` now, `FixedUpdate`
   made it stutter.
 - *Height filter.* `SatelliteManager` checks heights continuously from the current positions, 2000
   satellites per frame. The old one ran once when the slider moved and stopped at the first

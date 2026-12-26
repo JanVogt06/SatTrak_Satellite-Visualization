@@ -9,8 +9,15 @@ public class PointerLockButton : MonoBehaviour, IPointerEnterHandler, IPointerEx
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")]
     private static extern void SatTrakLockPointerOnClick(int enabled);
+
+    [DllImport("__Internal")]
+    private static extern int SatTrakHasPointer();
+
+    public static bool HasPointer => SatTrakHasPointer() != 0;
 #else
     private static void SatTrakLockPointerOnClick(int enabled) { }
+
+    public static bool HasPointer => Cursor.lockState == CursorLockMode.Locked;
 #endif
 
     private Button _button;

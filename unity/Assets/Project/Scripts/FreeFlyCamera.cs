@@ -97,7 +97,7 @@ public class FreeFlyCamera : MonoBehaviour
     {
         if (!_flying) return;
 
-        bool hasPointer = Cursor.lockState == CursorLockMode.Locked;
+        bool hasPointer = PointerLockButton.HasPointer;
         if (Input.GetKeyDown(KeyCode.Escape) || _hadPointer && !hasPointer)
         {
             SetFlying(false);
