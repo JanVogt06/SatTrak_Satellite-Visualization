@@ -102,7 +102,7 @@ namespace Satellites
         private readonly Plane[] _planes = new Plane[6];
         private SatelliteShapes _shapes;
         private SatelliteModelCatalog _models;
-        private NativeArray<quaternion> _rotations;
+        private NativeArray<Vector3> _velocities;
         private NativeArray<bool> _visible;
         private NativeArray<bool> _detailed;
         private NativeArray<int> _shapeOf;
@@ -174,7 +174,7 @@ namespace Satellites
                 EcefToLocalMatrix = _placedWith,
                 OrbitPropagator = _propagators,
                 Positions = _currentPositions,
-                Rotations = _rotations,
+                Velocities = _velocities,
                 Phase = _phase,
                 Phases = phases
             };
@@ -201,7 +201,7 @@ namespace Satellites
             _shapes?.Release();
             if (!_visible.IsCreated) return;
 
-            _rotations.Dispose();
+            _velocities.Dispose();
             _visible.Dispose();
             _detailed.Dispose();
             _shapeOf.Dispose();
@@ -231,6 +231,11 @@ namespace Satellites
             }
         }
 
+        private float3 EarthCenter => (float3)_placedWith.c3.xyz;
+
+        private float3x3 EcefToLocal =>
+            new((float3)_placedWith.c0.xyz, (float3)_placedWith.c1.xyz, (float3)_placedWith.c2.xyz);
+
         private void DrawShapes()
         {
             if (!_modeReference.zoomController) return;
@@ -244,14 +249,15 @@ namespace Satellites
             new SelectSatelliteShapesJob
             {
                 Positions = _currentPositions,
-                Rotations = _rotations,
+                Velocities = _velocities,
                 Visible = _visible,
                 Detailed = _detailed,
                 Shapes = _shapeOf,
                 Sizes = _sizes,
                 FrustumPlanes = _frustum,
+                EcefToLocal = EcefToLocal,
                 Camera = viewCamera.transform.position,
-                EarthCenter = _placedWith.c3.xyz.ToVector(),
+                EarthCenter = EarthCenter,
                 EarthRadius = EarthRadius,
                 PixelsPerRadian = viewCamera.pixelHeight * 0.5f / Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad),
                 PixelRange = earthMode ? earthModePixels : spaceModePixels,
@@ -289,7 +295,11 @@ namespace Satellites
                 _refreshCursor = (_refreshCursor + 1) % count;
                 var controller = _satellites[_refreshCursor].modelController;
                 controller.Refresh();
-                _detailed[_refreshCursor] = controller.ShowsModel;
+                bool detailed = controller.ShowsModel;
+                _detailed[_refreshCursor] = detailed;
+                if (detailed)
+                    controller.transform.rotation = SelectSatelliteShapesJob.Rotation(_currentPositions[_refreshCursor],
+                        _velocities[_refreshCursor], EarthCenter, EcefToLocal);
             }
         }
 
@@ -378,7 +388,7 @@ namespace Satellites
 
             _propagators = new NativeArray<Sgp4>(_satellites.Count, Allocator.Persistent);
             _currentPositions = new NativeArray<Vector3>(_satellites.Count, Allocator.Persistent);
-            _rotations = new NativeArray<quaternion>(_satellites.Count, Allocator.Persistent);
+            _velocities = new NativeArray<Vector3>(_satellites.Count, Allocator.Persistent);
             _visible = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
             _detailed = new NativeArray<bool>(_satellites.Count, Allocator.Persistent);
             _shapeOf = new NativeArray<int>(_satellites.Count, Allocator.Persistent);
@@ -396,7 +406,6 @@ namespace Satellites
             {
                 transforms[i] = _satellites[i].transform;
                 _propagators[i] = _satellites[i].OrbitPropagator;
-                _rotations[i] = quaternion.identity;
                 _visible[i] = _satellites[i].gameObject.activeSelf;
                 _shapeOf[i] = _shapes.IndexOf(_satellites[i].modelController.ModelFile);
                 _sizes[i] = _satellites[i].modelController.EarthModeSize;

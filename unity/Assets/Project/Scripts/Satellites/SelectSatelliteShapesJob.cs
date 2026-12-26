@@ -10,13 +10,14 @@ namespace Satellites
     public struct SelectSatelliteShapesJob : IJob
     {
         [ReadOnly] public NativeArray<Vector3> Positions;
-        [ReadOnly] public NativeArray<quaternion> Rotations;
+        [ReadOnly] public NativeArray<Vector3> Velocities;
         [ReadOnly] public NativeArray<bool> Visible;
         [ReadOnly] public NativeArray<bool> Detailed;
         [ReadOnly] public NativeArray<int> Shapes;
         [ReadOnly] public NativeArray<float> Sizes;
         [ReadOnly] public NativeArray<float4> FrustumPlanes;
 
+        public float3x3 EcefToLocal;
         public float3 Camera;
         public float3 EarthCenter;
         public float EarthRadius;
@@ -66,8 +67,15 @@ namespace Satellites
                 int shape = Selected[i];
                 if (shape < 0) continue;
                 Matrices[Starts[shape] + Counts[shape]++] =
-                    float4x4.TRS(Positions[i], Rotations[i], SelectedSizes[i]);
+                    float4x4.TRS(Positions[i], Rotation(Positions[i], Velocities[i], EarthCenter, EcefToLocal), SelectedSizes[i]);
             }
+        }
+
+        public static quaternion Rotation(float3 position, float3 velocity, float3 earthCenter, float3x3 ecefToLocal)
+        {
+            float3 up = math.normalizesafe(position - earthCenter, math.up());
+            float3 flight = math.mul(ecefToLocal, velocity);
+            return quaternion.LookRotationSafe(flight - up * math.dot(flight, up), up);
         }
 
         private bool InView(float3 position, float radius)

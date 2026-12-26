@@ -16,7 +16,7 @@ namespace Satellites
         [ReadOnly]public int Phase;
         [ReadOnly]public int Phases;
         public NativeArray<Vector3> Positions;
-        public NativeArray<quaternion> Rotations;
+        public NativeArray<Vector3> Velocities;
 
         public void Execute(int index, TransformAccess transform)
         {
@@ -24,25 +24,19 @@ namespace Satellites
 
             double tsince = (CurrentTime - OrbitPropagator[index].Orbit.Epoch).TotalMinutes;
             Vector3 position;
-            quaternion rotation = quaternion.identity;
             try
             {
-                var eci = OrbitPropagator[index].FindPosition(tsince);
-                var ecef = eci.ToEcef();
+                var ecef = OrbitPropagator[index].FindPosition(tsince).ToEcef(out var velocity);
                 position = (math.mul(EcefToLocalMatrix, new double4(ecef, 1.0)).xyz).ToVector();
-
-                var up = (float3)math.normalize(math.mul(EcefToLocalMatrix, new double4(ecef, 0.0)).xyz);
-                var flight = (float3)math.mul(EcefToLocalMatrix, new double4(eci.VelocityToEcef(), 0.0)).xyz;
-                rotation = quaternion.LookRotationSafe(flight - up * math.dot(flight, up), up);
+                Velocities[index] = velocity;
             }
             catch (Exception)
             {
-                position = new Vector3(0, 0, 0);
+                position = EcefToLocalMatrix.c3.xyz.ToVector();
             }
 
             Positions[index] = position;
-            Rotations[index] = rotation;
-            transform.SetPositionAndRotation(position, rotation);
+            transform.position = position;
         }
     }
 }
