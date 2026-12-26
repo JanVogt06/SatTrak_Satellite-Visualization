@@ -90,7 +90,7 @@ public class EarthDayNightOverlay : MonoBehaviour
     {
         if (sphereRenderer == null || sphereRenderer.material == null) return;
 
-        Vector3 sunDirection = -dayNightSystem.sunLight.transform.forward;
+        Vector3 sunDirection = dayNightSystem.SunDirection;
 
         sphereRenderer.material.SetVector("_SunDirection", sunDirection);
         sphereRenderer.material.SetFloat("_ShadowStrength", shadowStrength);
@@ -122,7 +122,7 @@ public class EarthDayNightOverlay : MonoBehaviour
         if (dayNightSystem != null && dayNightSystem.sunLight != null)
         {
             Gizmos.color = Color.yellow;
-            Vector3 sunDir = -dayNightSystem.sunLight.transform.forward;
+            Vector3 sunDir = dayNightSystem.SunDirection;
 
             if (shadowSphere != null)
             {

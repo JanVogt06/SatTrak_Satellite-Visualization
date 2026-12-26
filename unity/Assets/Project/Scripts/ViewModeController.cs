@@ -66,6 +66,9 @@ public class ViewModeController : MonoBehaviour
 
     private DayNightSystem dayNightSystem;
 
+    [Tooltip("Angles in degrees by which the light on a followed satellite differs from the view direction")]
+    public Vector3 satelliteLight = new Vector3(25f, -30f, 0f);
+
     [Tooltip("Largest near clip distance in earth mode")]
     public float nearEarth = 1000f;
 
@@ -313,10 +316,10 @@ public class ViewModeController : MonoBehaviour
         ApplyNearClip(insideSat || IsSpaceMode);
         if (IsGroundMode) FollowWithOrigin();
 
-        if (insideSat == true)
-        {
-            SetLightRotation(targetCamera.transform.rotation);
-        }
+        if (insideSat)
+            directionalLight.transform.rotation = targetCamera.transform.rotation * Quaternion.Euler(satelliteLight);
+        else if (useDayNightSystem && dayNightSystem != null)
+            directionalLight.transform.rotation = Quaternion.LookRotation(-dayNightSystem.SunDirection);
     }
 
     public IEnumerator FadeToBlack()

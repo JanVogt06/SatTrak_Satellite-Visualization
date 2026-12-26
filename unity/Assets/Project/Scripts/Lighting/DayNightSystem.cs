@@ -44,6 +44,8 @@ public class DayNightSystem : MonoBehaviour
     [Header("Debug")]
     public bool showDebugInfo = false;
 
+    public Vector3 SunDirection { get; private set; } = Vector3.up;
+
     void Start()
     {
 
@@ -75,6 +77,7 @@ public class DayNightSystem : MonoBehaviour
         var sunLocal = math.normalize(georeference.TransformEarthCenteredEarthFixedDirectionToUnity(sunEcef));
         Vector3 sunDirection = new Vector3((float)sunLocal.x, (float)sunLocal.y, (float)sunLocal.z);
 
+        SunDirection = sunDirection;
         sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection);
 
         sunLight.intensity = sunIntensity;
