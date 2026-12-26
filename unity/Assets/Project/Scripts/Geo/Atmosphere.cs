@@ -30,6 +30,7 @@ namespace Geo
         private static readonly int ZenithId = Shader.PropertyToID("_AtmosphereZenith");
         private static readonly int HeightId = Shader.PropertyToID("_AtmosphereCameraHeight");
         private static readonly int DensityId = Shader.PropertyToID("_AtmosphereDensity");
+        private static readonly int DayNightId = Shader.PropertyToID("_DayNightAmount");
 
         private Material _material;
         private Transform _sky;
@@ -64,6 +65,7 @@ namespace Geo
             Shader.SetGlobalVector(ZenithId, Color.Lerp(_nightZenith.linear, _dayZenith.linear, day));
             Shader.SetGlobalFloat(HeightId, (float)height);
             Shader.SetGlobalFloat(DensityId, 1f / _visibility);
+            Shader.SetGlobalFloat(DayNightId, _dayNight.isActiveAndEnabled ? 1f : 0f);
 
             _sky.gameObject.SetActive(height <= _maxHeight);
             _sky.SetPositionAndRotation(p, Quaternion.identity);

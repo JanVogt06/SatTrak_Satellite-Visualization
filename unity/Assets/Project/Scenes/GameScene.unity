@@ -16812,58 +16812,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   infoPanel: {fileID: 755279447}
---- !u!1 &1044133107
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1044133109}
-  - component: {fileID: 1044133108}
-  m_Layer: 0
-  m_Name: EarthLightOverlay
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1044133108
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1044133107}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 114416b572a92436991e8a04b248ce10, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  georeference: {fileID: 1786786860}
-  dayNightSystem: {fileID: 1052321864}
-  overlayMaterial: {fileID: 2100000, guid: aa00c51cfd4ce4ec7a65a00d869dbe65, type: 2}
-  shadowStrength: 0.9
-  terminatorSoftness: 0.5
-  sphereScale: 1.05
-  fadeHeights: {x: 1200000, y: 3000000}
-  viewCamera: {fileID: 1952269534}
---- !u!4 &1044133109
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1044133107}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1050011675
 GameObject:
   m_ObjectHideFlags: 0
@@ -30808,18 +30756,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1044133107}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
   m_IsOn: 1
 --- !u!1 &1987863804
 GameObject:
@@ -32059,7 +31995,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c01c7a033ff5b46a913d6cd0e4e184, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  EarthDayNightOverlay: {fileID: 1044133108}
   DayNightSystem: {fileID: 1052321864}
   DayNightSystemToggle: {fileID: 1977053504}
   isVisible: 0
@@ -33669,4 +33604,3 @@ SceneRoots:
   - {fileID: 308697200}
   - {fileID: 33570803}
   - {fileID: 1052321865}
-  - {fileID: 1044133109}

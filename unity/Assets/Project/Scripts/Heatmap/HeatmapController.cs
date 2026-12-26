@@ -10,7 +10,6 @@ namespace Heatmap
 {
     public class HeatmapController : MonoBehaviour
     {
-        public EarthDayNightOverlay EarthDayNightOverlay;
         public DayNightSystem DayNightSystem;
         public Toggle DayNightSystemToggle;
 
@@ -36,7 +35,6 @@ namespace Heatmap
             heatMapHelper.SetActive(value);
             isVisible = value;
             _meshRenderer.enabled = value;
-            EarthDayNightOverlay.enabled = !value;
             DayNightSystem.enabled = !value;
             DayNightSystemToggle.isOn = !value;
         }
