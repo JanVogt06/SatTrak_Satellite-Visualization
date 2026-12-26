@@ -186,6 +186,39 @@
       });
       about.addEventListener("close", () => canvas.focus());
 
+      if (canvas.requestPointerLock) {
+        const lock = canvas.requestPointerLock.bind(canvas);
+        const unlock = document.exitPointerLock.bind(document);
+        let wanted = false;
+        let pressed = false;
+
+        const tryLock = () => {
+          if (document.pointerLockElement === canvas) return;
+          try {
+            Promise.resolve(lock()).catch(() => {});
+          } catch {}
+        };
+
+        canvas.requestPointerLock = () => {
+          wanted = document.pointerLockElement !== canvas;
+          tryLock();
+        };
+        document.exitPointerLock = () => {
+          wanted = false;
+          unlock();
+        };
+        document.addEventListener("pointerlockchange", () => {
+          if (document.pointerLockElement === canvas) wanted = false;
+        });
+        canvas.addEventListener("mousedown", () => { pressed = window.lockPointerOnClick; }, true);
+        canvas.addEventListener("click", () => {
+          if (wanted || (pressed && window.lockPointerOnClick)) tryLock();
+        }, true);
+        addEventListener("keydown", (e) => {
+          if (wanted && e.key !== "Escape") tryLock();
+        }, true);
+      }
+
       createUnityInstance(canvas, {
         arguments: [],
 #if PROGRESSIVE_ASSET_LOADING

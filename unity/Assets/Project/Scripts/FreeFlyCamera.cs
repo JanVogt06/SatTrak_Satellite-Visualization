@@ -142,6 +142,7 @@ public class FreeFlyCamera : MonoBehaviour
         Cursor.visible = true;
 
         cameraButton.onClick.AddListener(() => TrySetMode(true));
+        cameraButton.gameObject.AddComponent<PointerLockButton>();
         inspectorButton.onClick.AddListener(() => TrySetMode(false));
         UpdateModeUI();
     }
