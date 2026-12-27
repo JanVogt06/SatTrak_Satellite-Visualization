@@ -9,6 +9,10 @@ from a container.
 
 ![SatTrak](screenshots/main-view.jpg)
 
+![Satellites coloured by group, ground track and visible area of the ISS](screenshots/groups-view.jpg)
+
+![The ISS passing over Jena](screenshots/sky-view.jpg)
+
 ![Hubble with its orbit data](screenshots/satellites-view.jpg)
 
 ![Denver at night with streets and buildings from OpenStreetMap](screenshots/city-view.jpg)
@@ -140,6 +144,9 @@ unity/
 | `Satellites/Satellite` | Per-satellite state and orbital elements |
 | `Satellites/SatelliteOrbit` | Orbit path rendering |
 | `Satellites/OrbitClass` | Sorts orbits into LEO, MEO, GEO and HEO |
+| `Satellites/SatelliteGroup` | Sorts satellites into groups by their name |
+| `Satellites/GroundTrack`, `Satellites/Ribbon` | Track and visible area on the ground, thin lines |
+| `Satellites/PassFinder` | Computes the passes visible from a place |
 | `Satellites/SatelliteModelController` | Loads and shows the full model up close |
 | `Satellites/SatelliteModelCatalog` | Picks the model for a satellite by its name |
 | `Satellites/SatelliteShapes` | Reads the simplified models |
@@ -160,7 +167,9 @@ unity/
 | `Geo/GlobeFlight` | Great circle camera flight |
 | `ViewModeController` | Transition between space and earth mode |
 | `FreeFlyCamera` | First person camera for earth mode |
-| `GroundOrbitCamera` | Mouse camera around a city |
+| `PointerGestures` | Mouse, trackpad and touch as turn, move and zoom |
+| `GroundOrbitCamera` | Camera around a city and into its sky |
+| `SkyWatcher` | Follows a satellite across the sky |
 | `GlobeRotationController` | Orbit camera around the globe |
 | `CameraFlySequence` | Scripted camera moves in the main menu |
 | `Lighting/DayNightSystem` | Sun position and ambient light |
@@ -171,6 +180,9 @@ unity/
 | `UI/SearchPanelController` | Satellite search, filter and tracking |
 | `UI/PagedList`, `UI/GameText` | Paged result lists, localized texts and numbers |
 | `UI/GameHudController` | Bottom bar, time panel, info card, FPS display |
+| `UI/PassPanel`, `UI/GroupPanel` | Visible passes above a city, satellite groups |
+| `UI/ResponsiveCanvas`, `UI/ScrollCard` | Layouts for small screens, cards that scroll |
+| `UI/FlightTouch` | Flying with two thumbs |
 | `UI/StatusBar` | Live state, simulated time and satellite count at the top |
 | `UI/OrbitCard`, `UI/OrbitDiagram` | Live height, speed and position, orbit drawn to scale |
 | `UI/SlidePanel`, `UI/HudButton`, `UI/VerticalGradient` | Sliding panels, button states, shading of panels |
@@ -201,6 +213,8 @@ unity/
   [OpenMapTiles](https://openmaptiles.org/) schema
 - Satellite models: NASA
 - Earth texture: NASA Visible Earth, Blue Marble Next Generation (public domain)
+- City lights: NASA Earth Observatory, [Black Marble 2016](https://earthobservatory.nasa.gov/features/NightLights)
+  (public domain), images by Joshua Stevens using Suomi NPP VIIRS data from Miguel Román, NASA GSFC
 - Terrain: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS Open
   Data, with the upstream sources listed in the page's info dialog
 - Imagery: [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified

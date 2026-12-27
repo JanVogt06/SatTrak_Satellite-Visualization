@@ -193,6 +193,33 @@ shapes below.
 
 `ThirdParty/Skyboxes` and the old icon packs in `Art/UI`, 232 MB, are gone; no scene used them.
 
+**Passes, city lights, groups, ground track and touch, December 2026.**
+
+- *Input.* `PointerGestures` turns mouse, trackpad and touch into turn, move, twist and zoom, measured
+  in screen heights, and all cameras read only that. Unity sees a trackpad swipe as a mouse wheel, so
+  in the browser `PointerGestures.jslib` listens itself: a wheel with full 120 steps zooms, everything
+  else turns, `ctrl` or a Safari gesture event is a pinch.
+- *Globe.* `GlobeRotationController` keeps longitude, latitude and height. It used to turn around an
+  axis through the start place, so dragging sideways rolled the picture. The place under the pointer
+  now stays there.
+- *Touch.* Flying without a pointer lock works with `FlightTouch`. `ResponsiveCanvas` holds the
+  positions that differ on small screens, one list held sideways and one held upright; everything
+  else keeps the layout of the scene.
+- *Passes.* `PassFinder` looks five days ahead. A pass counts while the place is dark, sun lower than
+  6 degrees below the horizon, and the satellite is in sunlight. It skips the time a satellite needs
+  at least to come into reach, so the search takes a few frames. Which satellites are bright enough is
+  a list of names, the catalogue has no brightness. The result is only as good as the orbit data,
+  after two weeks times are off by minutes.
+- *City lights.* `CityLights.jpg` is Black Marble 2016 reduced to the lights: red minus half of blue
+  removes the bluish land. `CityLights` in `Atmosphere.hlsl` is used by globe and terrain and fades
+  out when the camera comes down, there the streets glow.
+- *Groups.* `SatelliteGroup` goes by the beginning of the name, or by any part after `*`. The first
+  match counts, the rest is geostationary or other. The colour is an instanced property, written only
+  while colouring is on.
+- *Bloom* is clamped to 6. A satellite mirroring the sun lit up half the sky otherwise.
+- *Ground track.* Lines on the ground are drawn nearer to the camera in the depth buffer (`_Lift`),
+  the globe would flicker through them otherwise.
+
 **New look, December 2026.** The game now carries on what the loading page starts: thin word mark,
 blue glow on the horizon, orbits with a bright head.
 
