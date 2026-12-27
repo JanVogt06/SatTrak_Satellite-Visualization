@@ -91,6 +91,12 @@ namespace TimeSlider
             EventSystem.current.SetSelectedGameObject(null);
         }
 
+        public void JumpTo(DateTime utc)
+        {
+            SetDate(utc.ToLocalTime());
+            SetSpeed(1f);
+        }
+
         private void SetDate(DateTime date)
         {
             CurrentSimulatedTime = date;

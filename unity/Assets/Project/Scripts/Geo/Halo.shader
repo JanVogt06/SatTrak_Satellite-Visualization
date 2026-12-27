@@ -31,8 +31,6 @@ Shader "SatTrak/Halo"
             half _Strength;
             CBUFFER_END
 
-            float _DayNightAmount;
-
             struct v2f
             {
                 float4 pos : SV_POSITION;

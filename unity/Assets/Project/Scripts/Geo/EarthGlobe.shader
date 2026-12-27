@@ -39,8 +39,6 @@ Shader "SatTrak/EarthGlobe"
             half _Twilight;
             CBUFFER_END
 
-            float _DayNightAmount;
-
             struct appdata
             {
                 float4 vertex : POSITION;
@@ -78,7 +76,7 @@ Shader "SatTrak/EarthGlobe"
                 half3 light = lerp(half3(1.0, 1.0, 1.0), sunlit, _DayNightAmount);
 
                 half rim = pow(1.0 - saturate(dot(normal, towardsCamera)), 3.0) * _RimStrength;
-                return half4(lerp(albedo, _RimColor.rgb, rim) * light, 1);
+                return half4(lerp(albedo, _RimColor.rgb, rim) * light + CityLights(i.positionWS) * (1.0 - rim), 1);
             }
             ENDHLSL
         }

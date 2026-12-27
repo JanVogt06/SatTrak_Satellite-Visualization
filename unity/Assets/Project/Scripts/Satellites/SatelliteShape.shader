@@ -4,6 +4,7 @@ Shader "SatTrak/SatelliteShape"
     {
         _Brightness ("Brightness", Range(0.5, 4)) = 1.7
         _Lift ("Lift of dark colours", Range(0, 0.5)) = 0.1
+        [HideInInspector] _Tint ("Tint", Color) = (0, 0, 0, 0)
         _Shade ("Light on the side facing away from the sun", Range(0, 1)) = 0.45
     }
 
@@ -31,6 +32,10 @@ Shader "SatTrak/SatelliteShape"
             half _Lift;
             half _Shade;
             CBUFFER_END
+
+            UNITY_INSTANCING_BUFFER_START(Props)
+                UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
+            UNITY_INSTANCING_BUFFER_END(Props)
 
             float4 _AtmosphereSun;
 
@@ -61,6 +66,8 @@ Shader "SatTrak/SatelliteShape"
                 half facing = dot(normal, view);
                 half3 albedo = SRGBToLinear(v.color.rgb) + _Lift;
                 o.color = albedo * (_Shade * (0.6 + 0.4 * facing) + (1.0 - _Shade) * sun) * _Brightness;
+                half4 tint = UNITY_ACCESS_INSTANCED_PROP(Props, _Tint);
+                o.color = lerp(o.color, tint.rgb * (0.75 + 0.45 * facing), tint.a);
                 o.pos = TransformWorldToHClip(position);
                 return o;
             }

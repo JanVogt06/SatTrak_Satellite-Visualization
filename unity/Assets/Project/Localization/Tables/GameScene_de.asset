@@ -152,7 +152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17361754259456
-    m_Localized: Bahn zeigen
+    m_Localized: Bahn
     m_Metadata:
       m_Items: []
   - m_Id: 17434651262976
@@ -400,6 +400,118 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 197350454817972237
     m_Localized: W
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595137523712
+    m_Localized: Gruppen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912320
+    m_Localized: Satellitengruppen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912321
+    m_Localized: "Nach Gruppe einf\xE4rben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912322
+    m_Localized: Alle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912323
+    m_Localized: Keine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912324
+    m_Localized: Raumstationen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912325
+    m_Localized: Starlink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912326
+    m_Localized: Anderes Internet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912327
+    m_Localized: Navigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912328
+    m_Localized: Wetter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912329
+    m_Localized: Erdbeobachtung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912330
+    m_Localized: "Geostation\xE4r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912331
+    m_Localized: "\xDCbrige"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912332
+    m_Localized: Bodenspur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912333
+    m_Localized: "\xDCber {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912334
+    m_Localized: "Gerade {0} Satelliten \xFCber dem Horizont, {1} davon hoch am Himmel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912335
+    m_Localized: "In den n\xE4chsten Tagen mit blo\xDFem Auge sichtbar, in deiner Ortszeit. W\xE4hle einen \xDCberflug, um ihn anzusehen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912336
+    m_Localized: "\xDCberfl\xFCge werden berechnet \u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912337
+    m_Localized: "In den n\xE4chsten f\xFCnf Tagen kein sichtbarer \xDCberflug."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912338
+    m_Localized: "{0} \u2192 {1} \xB7 {2} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912339
+    m_Localized: N
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106624
+    m_Localized: NO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106625
+    m_Localized: O
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106626
+    m_Localized: SO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106627
+    m_Localized: S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106628
+    m_Localized: SW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106629
+    m_Localized: W
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106630
+    m_Localized: NW
     m_Metadata:
       m_Items: []
   references:

@@ -10,6 +10,8 @@ namespace Satellites
     public class Satellite : MonoBehaviour
     {
         public const int IssId = 25544;
+        private const int TiangongId = 48274;
+        private const int HubbleId = 20580;
 
         [FormerlySerializedAs("controller")] public SatelliteOrbit orbit;
         [FormerlySerializedAs("materialController")] public SatelliteModelController modelController;
@@ -21,13 +23,23 @@ namespace Satellites
         private static readonly Dictionary<int, string> FullNames = new()
         {
             { IssId, "International Space Station" },
-            { 20580, "Hubble Space Telescope" },
+            { TiangongId, "Tiangong Space Station" },
+            { HubbleId, "Hubble Space Telescope" },
             { 46984, "Sentinel-6 Michael Freilich" },
             { 56217, "Kepler-20" }
         };
 
+        private static readonly Dictionary<int, string> ShortNames = new()
+        {
+            { IssId, "ISS" },
+            { TiangongId, "Tiangong" },
+            { HubbleId, "Hubble" }
+        };
+
         public int NoradId { get; private set; }
         public string Label { get; private set; }
+        public string DisplayName => ShortNames.TryGetValue(NoradId, out string shortName) ? shortName : Tle.Name;
+        public bool IsStation => NoradId is IssId or TiangongId;
         public bool IsISS => NoradId == IssId;
 
         public bool Init(Tle tle, SatelliteModelCatalog models)

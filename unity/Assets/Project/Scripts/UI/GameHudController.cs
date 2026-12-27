@@ -21,6 +21,7 @@ public class GameHudController : MonoBehaviour
     [Header("Search")]
     public SearchPanelController satelliteSearch;
     public GeoNamesSearchFromJSON citySearch;
+    public GroupPanel groupPanel;
 
     [Header("Frame rate")]
     public GameObject showFpsObject;
@@ -30,6 +31,7 @@ public class GameHudController : MonoBehaviour
     private float _measured;
     private int _frames;
     private bool _searching;
+    private bool _dockMadeWay;
 
     private void Awake()
     {
@@ -44,10 +46,11 @@ public class GameHudController : MonoBehaviour
 
     private void Update()
     {
-        bool searching = satelliteSearch.panel.activeSelf || citySearch.panel.activeSelf;
+        bool searching = satelliteSearch.panel.activeSelf || citySearch.panel.activeSelf || groupPanel.panel.activeSelf;
         if (searching && !_searching) SetTimePanel(false);
         _searching = searching;
         orbitsCard.Open = !searching;
+        MakeWay(searching && ResponsiveCanvas.IsCompact);
 
         if (!showFpsObject.activeSelf) return;
 
@@ -58,6 +61,13 @@ public class GameHudController : MonoBehaviour
         fpsText.text = $"{Mathf.RoundToInt(_frames / _measured)} FPS";
         _frames = 0;
         _measured = 0f;
+    }
+
+    private void MakeWay(bool away)
+    {
+        if (away == _dockMadeWay) return;
+        _dockMadeWay = away;
+        dock.Open = !away;
     }
 
     public void ToggleDock()
@@ -96,6 +106,7 @@ public class GameHudController : MonoBehaviour
     {
         satelliteSearch.ClosePanel();
         citySearch.ClosePanel();
+        groupPanel.Close();
     }
 
     public void SwitchToMenu()

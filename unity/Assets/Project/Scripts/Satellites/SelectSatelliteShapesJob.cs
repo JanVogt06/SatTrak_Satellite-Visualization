@@ -15,6 +15,8 @@ namespace Satellites
         [ReadOnly] public NativeArray<bool> Detailed;
         [ReadOnly] public NativeArray<int> Shapes;
         [ReadOnly] public NativeArray<float> Sizes;
+        [ReadOnly] public NativeArray<int> Groups;
+        [ReadOnly] public NativeArray<Vector4> GroupColors;
         [ReadOnly] public NativeArray<float4> FrustumPlanes;
 
         public float3x3 EcefToLocal;
@@ -31,6 +33,7 @@ namespace Satellites
         public NativeArray<int> Starts;
         public NativeArray<int> Counts;
         public NativeArray<Matrix4x4> Matrices;
+        public NativeArray<Vector4> Tints;
 
         public void Execute()
         {
@@ -66,7 +69,9 @@ namespace Satellites
             {
                 int shape = Selected[i];
                 if (shape < 0) continue;
-                Matrices[Starts[shape] + Counts[shape]++] =
+                int place = Starts[shape] + Counts[shape]++;
+                Tints[place] = GroupColors[Groups[i]];
+                Matrices[place] =
                     float4x4.TRS(Positions[i], Rotation(Positions[i], Velocities[i], EarthCenter, EcefToLocal), SelectedSizes[i]);
             }
         }

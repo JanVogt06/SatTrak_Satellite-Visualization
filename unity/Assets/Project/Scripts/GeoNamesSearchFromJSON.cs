@@ -12,6 +12,8 @@ using UnityEngine.Serialization;
 public class GeoNamesSearchFromJSON : MonoBehaviour
 {
 
+    public GroupPanel groupPanel;
+
     [Header("City Database")]
     [FormerlySerializedAs("geoJson")]
     public TextAsset cityDatabase;
@@ -124,6 +126,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
 
         if (open)
         {
+            groupPanel.Close();
             searchInputField.SetTextWithoutNotify(string.Empty);
             _mode = FilterMode.All;
             filterDropdown.SetValueWithoutNotify(0);

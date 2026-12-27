@@ -10,6 +10,9 @@ public sealed class CameraFlySequence : MonoBehaviour
     [Header("Fixed Z value for the close-up view")]
     public float fixedTargetZ = -987f;
 
+    [Tooltip("Width in units that has to fit on the screen, the camera stays further away for it")]
+    public float neededWidth = 1800f;
+
     [Header("Travel duration per direction in seconds")]
     public float travelTime = 2.5f;
 
@@ -18,9 +21,11 @@ public sealed class CameraFlySequence : MonoBehaviour
     public float smoothness = 2f;
 
     private MainMenuCameraMovement orbitScript;
+    private Camera _camera;
 
     private void Awake()
     {
+        _camera = GetComponent<Camera>();
         orbitScript = GetComponent<MainMenuCameraMovement>();
     }
 
@@ -34,7 +39,7 @@ public sealed class CameraFlySequence : MonoBehaviour
         orbitResumeRot = transform.rotation;
 
         Vector3 uiPos = uiAnchor.position;
-        uiPos.z = fixedTargetZ;
+        uiPos.z = -Mathf.Max(-fixedTargetZ, neededWidth * 0.5f / (Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * _camera.aspect));
         uiPos.y = 1023f;
 
         StartCoroutine(Fly(transform.position, transform.rotation,

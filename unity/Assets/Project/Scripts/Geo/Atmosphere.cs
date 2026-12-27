@@ -25,6 +25,15 @@ namespace Geo
 
         [Range(0f, 2f)] [SerializeField] private float _haloStrength = 0.85f;
 
+        [Header("City lights")]
+        [SerializeField] private Texture2D _cityLights;
+
+        [Range(0f, 4f)] [SerializeField] private float _cityLightStrength = 1.4f;
+
+        [Tooltip("Heights in metres between which the lights seen from space appear, below them the streets glow")]
+        [SerializeField] private Vector2 _cityLightHeight = new(100000f, 1500000f);
+
+        [Header("Colours")]
         [SerializeField] private Color _dayHaze = new(0.72f, 0.81f, 0.91f);
         [SerializeField] private Color _dayZenith = new(0.24f, 0.44f, 0.76f);
         [SerializeField] private Color _nightHaze = new(0.09f, 0.12f, 0.19f);
@@ -38,6 +47,11 @@ namespace Geo
         private static readonly int DensityId = Shader.PropertyToID("_AtmosphereDensity");
         private static readonly int DayNightId = Shader.PropertyToID("_DayNightAmount");
 
+        private static readonly int AxisXId = Shader.PropertyToID("_EarthAxisX");
+        private static readonly int AxisYId = Shader.PropertyToID("_EarthAxisY");
+        private static readonly int AxisZId = Shader.PropertyToID("_EarthAxisZ");
+        private static readonly int CityLightsId = Shader.PropertyToID("_CityLights");
+        private static readonly int CityLightAmountId = Shader.PropertyToID("_CityLightAmount");
         private static readonly int StrengthId = Shader.PropertyToID("_Strength");
 
         private Material _material;
@@ -85,6 +99,13 @@ namespace Geo
             Shader.SetGlobalFloat(DensityId, 1f / _visibility);
             Shader.SetGlobalFloat(DayNightId, sunlit ? 1f : 0f);
 
+            var axes = _georeference.ecefToLocalMatrix;
+            Shader.SetGlobalVector(AxisXId, Axis(axes.c0));
+            Shader.SetGlobalVector(AxisYId, Axis(axes.c1));
+            Shader.SetGlobalVector(AxisZId, Axis(axes.c2));
+            Shader.SetGlobalTexture(CityLightsId, _cityLights);
+            Shader.SetGlobalFloat(CityLightAmountId, Mathf.InverseLerp(_cityLightHeight.x, _cityLightHeight.y, (float)height) * _cityLightStrength);
+
             _sky.gameObject.SetActive(height <= _maxHeight);
             _sky.SetPositionAndRotation(p, Quaternion.identity);
             _sky.localScale = Vector3.one * _camera.nearClipPlane * 8f;
@@ -94,6 +115,12 @@ namespace Geo
             _halo.SetPositionAndRotation(center, Quaternion.identity);
             _halo.localScale = Vector3.one * (float)(Wgs84.SemiMajorAxis * 2.5);
             _haloMaterial.SetFloat(StrengthId, halo);
+        }
+
+        private static Vector4 Axis(double4 column)
+        {
+            var axis = math.normalize(column.xyz);
+            return new Vector4((float)axis.x, (float)axis.y, (float)axis.z, 0f);
         }
 
         private void OnDestroy()

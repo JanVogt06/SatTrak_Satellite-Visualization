@@ -1185,7 +1185,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 8000
+  far clip plane: 18000
   field of view: 60.000004
   orthographic: 0
   orthographic size: 5
@@ -1292,6 +1292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uiAnchor: {fileID: 1644753457}
   fixedTargetZ: -987
+  neededWidth: 1800
   travelTime: 4
   smoothness: 1.01
 --- !u!1 &137071135
@@ -6245,7 +6246,7 @@ MonoBehaviour:
   m_Spacing: 12
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
+  m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
@@ -8902,7 +8903,7 @@ MonoBehaviour:
   m_Spacing: 12
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
+  m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
@@ -16996,7 +16997,7 @@ MonoBehaviour:
   m_Spacing: 12
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
+  m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
@@ -19792,6 +19793,7 @@ GameObject:
   - component: {fileID: 1880342058}
   - component: {fileID: 1880342057}
   - component: {fileID: 1880342056}
+  - component: {fileID: 1880342060}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -19887,6 +19889,123 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1880342060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880342055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcc511e0a038c4b61983ef59a0ce40f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResponsiveCanvas
+  height: 1080
+  compactHeight: 760
+  neededWidth: 1800
+  narrowWidth: 760
+  narrowHeight: 1540
+  narrowBelow: 1.05
+  smallBelow: 520
+  compact: []
+  narrow:
+  - target: {fileID: 1516373710}
+    hidden: 0
+    anchorMin: {x: 0.5, y: 1}
+    anchorMax: {x: 0.5, y: 1}
+    pivot: {x: 0.5, y: 1}
+    position: {x: 0, y: -230}
+    size: {x: 640, y: 390}
+    scale: 1
+  - target: {fileID: 1470041047}
+    hidden: 0
+    anchorMin: {x: 0.5, y: 1}
+    anchorMax: {x: 0.5, y: 1}
+    pivot: {x: 0.5, y: 1}
+    position: {x: 0, y: -640}
+    size: {x: 640, y: 320}
+    scale: 1
+  - target: {fileID: 580250310}
+    hidden: 0
+    anchorMin: {x: 0.5, y: 1}
+    anchorMax: {x: 0.5, y: 1}
+    pivot: {x: 0.5, y: 1}
+    position: {x: 0, y: -980}
+    size: {x: 640, y: 410}
+    scale: 1
+  - target: {fileID: 1862196610}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 60, y: -122}
+    size: {x: 640, y: 76}
+    scale: 1
+  - target: {fileID: 1124897199}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 60, y: -122}
+    size: {x: 640, y: 76}
+    scale: 1
+  - target: {fileID: 985069530}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 60, y: -122}
+    size: {x: 640, y: 76}
+    scale: 1
+  - target: {fileID: 1599101679}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 40, y: -220}
+    size: {x: 680, y: 120}
+    scale: 1
+  - target: {fileID: 516076767}
+    hidden: 0
+    anchorMin: {x: 0, y: 0}
+    anchorMax: {x: 1, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+    position: {x: 0, y: -105}
+    size: {x: -80, y: -530}
+    scale: 1
+  - target: {fileID: 1155527956}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 0, y: -0}
+    size: {x: 336, y: 54}
+    scale: 1
+  - target: {fileID: 1072777165}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 344, y: -0}
+    size: {x: 336, y: 54}
+    scale: 1
+  - target: {fileID: 279953387}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 0, y: -62}
+    size: {x: 336, y: 54}
+    scale: 1
+  - target: {fileID: 114867957}
+    hidden: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0, y: 1}
+    position: {x: 344, y: -62}
+    size: {x: 336, y: 54}
+    scale: 1
 --- !u!1 &1883353728
 GameObject:
   m_ObjectHideFlags: 0
@@ -21432,7 +21551,7 @@ MonoBehaviour:
   m_Spacing: 12
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
+  m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
@@ -21484,8 +21603,8 @@ Transform:
   m_GameObject: {fileID: 2035457304}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1650, y: -1150, z: 3000}
-  m_LocalScale: {x: 3900, y: 3900, z: 3900}
+  m_LocalPosition: {x: 3300, y: -2300, z: 6000}
+  m_LocalScale: {x: 7800, y: 7800, z: 7800}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 131508265}
@@ -21505,6 +21624,8 @@ MonoBehaviour:
   earthMaterial: {fileID: 2100000, guid: a363c7f9479ce4ef3839714bd31c1d15, type: 2}
   haloShader: {fileID: 4800000, guid: 650ea4adaefc54bedbb4e7b14bd7691e, type: 3}
   sun: {fileID: 334171516}
+  cityLights: {fileID: 2800000, guid: 859ed530bd7fe4c6ca043d7d63ed3f93, type: 3}
+  cityLightStrength: 1.6
   rings:
   - radius: 1.07
     tilt: {x: -38, y: 22}
@@ -21531,7 +21652,7 @@ MonoBehaviour:
   spin: 1.5
   riseFrom: 0.35
   riseDuration: 2.6
-  lineWidth: 9
+  lineWidth: 18
 --- !u!1 &2046073462
 GameObject:
   m_ObjectHideFlags: 0

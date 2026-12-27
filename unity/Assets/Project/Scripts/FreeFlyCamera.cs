@@ -31,6 +31,12 @@ public class FreeFlyCamera : MonoBehaviour
     [SerializeField] private KeyCode _moveUp = KeyCode.Space;
     [SerializeField] private KeyCode _moveDown = KeyCode.C;
 
+    [Header("Touch")]
+    [SerializeField] private FlightTouch _touch;
+
+    [Tooltip("Degrees the view turns while a finger crosses the height of the screen")]
+    [SerializeField] private float _touchDegrees = 90f;
+
     [Header("Satellite names")]
     [SerializeField] private Image crosshairImage;
     [SerializeField] private SatelliteLabelUI satelliteLabelUI;
@@ -50,6 +56,9 @@ public class FreeFlyCamera : MonoBehaviour
     private float _pitch;
     private bool _flying;
     private bool _hadPointer;
+    private bool _byTouch;
+
+    public bool IsFlying => _flying;
 
     private void Start()
     {
@@ -77,7 +86,9 @@ public class FreeFlyCamera : MonoBehaviour
     {
         _flying = flying && cameraModeAllowed;
         _hadPointer = false;
-        Cursor.lockState = _flying ? CursorLockMode.Locked : CursorLockMode.None;
+        _byTouch = _flying && PointerGestures.UsesTouch;
+        _touch.gameObject.SetActive(_byTouch);
+        Cursor.lockState = _flying && !_byTouch ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !_flying;
         crosshairImage.gameObject.SetActive(_flying);
 
@@ -97,6 +108,14 @@ public class FreeFlyCamera : MonoBehaviour
     {
         if (!_flying) return;
 
+        if (_byTouch)
+        {
+            Turn(_touch.Look * _touchDegrees);
+            Fly(new Vector3(_touch.Stick.x, 0f, _touch.Stick.y), _touch.Stick.magnitude > 0.95f ? 3f : 1f);
+            NameSatellite();
+            return;
+        }
+
         bool hasPointer = PointerLockButton.HasPointer;
         if (Input.GetKeyDown(KeyCode.Escape) || _hadPointer && !hasPointer)
         {
@@ -112,10 +131,12 @@ public class FreeFlyCamera : MonoBehaviour
         NameSatellite();
     }
 
-    private void Look()
+    private void Look() => Turn(new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * _mouseSense);
+
+    private void Turn(Vector2 degrees)
     {
-        _yaw += Input.GetAxis("Mouse X") * _mouseSense;
-        _pitch = Mathf.Clamp(_pitch - Input.GetAxis("Mouse Y") * _mouseSense, -90f, 90f);
+        _yaw += degrees.x;
+        _pitch = Mathf.Clamp(_pitch - degrees.y, -90f, 90f);
         transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
     }
 
@@ -125,11 +146,15 @@ public class FreeFlyCamera : MonoBehaviour
             Axis(KeyCode.D, KeyCode.RightArrow) - Axis(KeyCode.A, KeyCode.LeftArrow),
             Axis(_moveUp, _moveUp) - Axis(_moveDown, _moveDown),
             Axis(KeyCode.W, KeyCode.UpArrow) - Axis(KeyCode.S, KeyCode.DownArrow));
+        Fly(direction.normalized, Input.GetKey(_boostSpeed) ? _boostFactor : 1f);
+    }
+
+    private void Fly(Vector3 direction, float boost)
+    {
         if (direction == Vector3.zero) return;
 
-        float speed = Mathf.Max(_minimumSpeed, _terrain.HeightAboveGround(transform.position) * _speedPerAltitude);
-        if (Input.GetKey(_boostSpeed)) speed *= _boostFactor;
-        transform.Translate(direction.normalized * speed * Time.deltaTime, Space.Self);
+        float speed = Mathf.Max(_minimumSpeed, _terrain.HeightAboveGround(transform.position) * _speedPerAltitude) * boost;
+        transform.Translate(direction * speed * Time.deltaTime, Space.Self);
 
         float height = _terrain.HeightAboveGround(transform.position);
         if (height < _minimumHeight) transform.position += Vector3.up * (_minimumHeight - height);

@@ -399,6 +399,118 @@ MonoBehaviour:
     m_Key: gs.west
     m_Metadata:
       m_Items: []
+  - m_Id: 197359595137523712
+    m_Key: gs.groups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912320
+    m_Key: gs.groupsHeader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912321
+    m_Key: gs.colorGroups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912322
+    m_Key: gs.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912323
+    m_Key: gs.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912324
+    m_Key: gs.groupStations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912325
+    m_Key: gs.groupStarlink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912326
+    m_Key: gs.groupInternet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912327
+    m_Key: gs.groupNavigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912328
+    m_Key: gs.groupWeather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912329
+    m_Key: gs.groupObservation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912330
+    m_Key: gs.groupGeostationary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912331
+    m_Key: gs.groupOthers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912332
+    m_Key: gs.groundtrack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912333
+    m_Key: gs.passesOver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912334
+    m_Key: gs.aboveHorizon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912335
+    m_Key: gs.passesHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912336
+    m_Key: gs.passesSearching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912337
+    m_Key: gs.passesNone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912338
+    m_Key: gs.passPath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912339
+    m_Key: gs.windN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106624
+    m_Key: gs.windNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106625
+    m_Key: gs.windE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106626
+    m_Key: gs.windSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106627
+    m_Key: gs.windS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106628
+    m_Key: gs.windSW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106629
+    m_Key: gs.windW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106630
+    m_Key: gs.windNW
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

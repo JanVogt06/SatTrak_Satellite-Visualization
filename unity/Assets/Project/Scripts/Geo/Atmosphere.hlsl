@@ -11,6 +11,54 @@ float4 _AtmosphereZenith;
 float _AtmosphereCameraHeight;
 float _AtmosphereDensity;
 
+float3 _EarthAxisX;
+float3 _EarthAxisY;
+float3 _EarthAxisZ;
+float _DayNightAmount;
+half _CityLightAmount;
+TEXTURE2D(_CityLights);
+SAMPLER(sampler_CityLights);
+
+float4 _CityLights_TexelSize;
+
+half SoftLights(float2 uv)
+{
+    float2 texel = uv * _CityLights_TexelSize.zw - 0.5;
+    float2 f = frac(texel);
+    float2 base = texel - f;
+    float2 g0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
+    float2 g1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+    float2 g3 = f * f * f / 6.0;
+    float2 g2 = 1.0 - g0 - g1 - g3;
+    float2 low = g0 + g1;
+    float2 high = g2 + g3;
+    float2 a = (base + g1 / low - 0.5) * _CityLights_TexelSize.xy;
+    float2 b = (base + g3 / high + 1.5) * _CityLights_TexelSize.xy;
+    half4 taps = half4(SAMPLE_TEXTURE2D_LOD(_CityLights, sampler_CityLights, a, 0).r,
+                       SAMPLE_TEXTURE2D_LOD(_CityLights, sampler_CityLights, float2(b.x, a.y), 0).r,
+                       SAMPLE_TEXTURE2D_LOD(_CityLights, sampler_CityLights, float2(a.x, b.y), 0).r,
+                       SAMPLE_TEXTURE2D_LOD(_CityLights, sampler_CityLights, b, 0).r);
+    return dot(taps, half4(low.x * low.y, high.x * low.y, low.x * high.y, high.x * high.y));
+}
+
+half3 CityLights(float3 positionWS)
+{
+    float3 up = normalize(positionWS - _AtmosphereCenter.xyz);
+    half night = smoothstep(0.02, -0.16, dot(up, _AtmosphereSun.xyz)) * _DayNightAmount * _CityLightAmount;
+    if (night <= 0.0) return 0;
+
+    float2 uv = float2(atan2(dot(up, _EarthAxisY), dot(up, _EarthAxisX)) * 0.15915494 + 0.5,
+                       asin(clamp(dot(up, _EarthAxisZ), -1.0, 1.0)) * 0.31830989 + 0.5);
+    float2 along = ddx(uv);
+    float2 across = ddy(uv);
+    along.x -= round(along.x);
+    across.x -= round(across.x);
+    half light = length(along * _CityLights_TexelSize.zw) < 0.6
+        ? SoftLights(uv)
+        : SAMPLE_TEXTURE2D_GRAD(_CityLights, sampler_CityLights, uv, along, across).r;
+    return lerp(half3(1.0, 0.52, 0.18), half3(1.0, 0.86, 0.62), light) * (light * (0.55 + light)) * night;
+}
+
 half DayAmount()
 {
     return _AtmosphereSun.w;

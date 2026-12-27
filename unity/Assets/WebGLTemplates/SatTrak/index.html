@@ -82,9 +82,11 @@
 
         <h3>Controls</h3>
         <dl class="keys">
-          <dt>Drag</dt><dd>Rotate the globe or circle around the city</dd>
+          <dt>Drag</dt><dd>Turn the globe, circle around a city or a satellite</dd>
           <dt>Wheel</dt><dd>Zoom</dd>
           <dt>Right drag</dt><dd>Move over the ground</dd>
+          <dt>Trackpad</dt><dd>Swipe with two fingers to turn, pinch to zoom</dd>
+          <dt>Touch</dt><dd>One finger turns, pinch zooms, two fingers move over the ground</dd>
           <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly over a city, after pressing <em>Fly</em></dd>
           <dt><kbd>Space</kbd> <kbd>C</kbd></dt><dd>Up and down</dd>
           <dt><kbd>Shift</kbd></dt><dd>Ten times faster</dd>
@@ -95,6 +97,7 @@
         <ul class="sources">
           <li>Orbital elements: <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a></li>
           <li>Earth: NASA Visible Earth, Blue Marble Next Generation</li>
+          <li>City lights: NASA Earth Observatory, Black Marble 2016, images by Joshua Stevens using Suomi NPP VIIRS data from Miguel Román, NASA GSFC</li>
           <li>Imagery: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0</li>
           <li>
             <details>
@@ -147,7 +150,7 @@
       })();
 
       if (matchMedia("(pointer: coarse)").matches) {
-        hint.textContent = "Made for mouse and keyboard. It runs on phones, but slowly.";
+        hint.textContent = "Works with touch as well. A computer or a tablet shows it best.";
       }
 
       function setProgress(value) {

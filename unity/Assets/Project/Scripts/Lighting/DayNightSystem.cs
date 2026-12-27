@@ -44,7 +44,7 @@ public class DayNightSystem : MonoBehaviour
 
     private void OnDisable() => RenderSettings.ambientLight = dayAmbientColor;
 
-    private static double3 CalculateSunDirectionEcef(DateTime utc)
+    public static double3 CalculateSunDirectionEcef(DateTime utc)
     {
         double n = TimeExtensions.ToJulian(utc) - 2451545.0;
 

@@ -23,6 +23,8 @@ public class MenuGlobe : MonoBehaviour
     public Material earthMaterial;
     public Shader haloShader;
     public Light sun;
+    public Texture2D cityLights;
+    public float cityLightStrength = 1.6f;
     public Ring[] rings;
 
     [Tooltip("Tilt of the globe, decides which part of the earth is in view")]
@@ -43,6 +45,12 @@ public class MenuGlobe : MonoBehaviour
     private static readonly int CenterId = Shader.PropertyToID("_AtmosphereCenter");
     private static readonly int SunId = Shader.PropertyToID("_AtmosphereSun");
     private static readonly int DayNightId = Shader.PropertyToID("_DayNightAmount");
+
+    private static readonly int AxisXId = Shader.PropertyToID("_EarthAxisX");
+    private static readonly int AxisYId = Shader.PropertyToID("_EarthAxisY");
+    private static readonly int AxisZId = Shader.PropertyToID("_EarthAxisZ");
+    private static readonly int CityLightsId = Shader.PropertyToID("_CityLights");
+    private static readonly int CityLightAmountId = Shader.PropertyToID("_CityLightAmount");
 
     private Transform _earth;
     private Transform[] _rings;
@@ -123,6 +131,11 @@ public class MenuGlobe : MonoBehaviour
         Shader.SetGlobalVector(CenterId, new Vector4(center.x, center.y, center.z, Radius));
         Shader.SetGlobalVector(SunId, new Vector4(towardsSun.x, towardsSun.y, towardsSun.z, 1f));
         Shader.SetGlobalFloat(DayNightId, 1f);
+        Shader.SetGlobalVector(AxisXId, -_earth.right);
+        Shader.SetGlobalVector(AxisYId, -_earth.forward);
+        Shader.SetGlobalVector(AxisZId, _earth.up);
+        Shader.SetGlobalTexture(CityLightsId, cityLights);
+        Shader.SetGlobalFloat(CityLightAmountId, cityLightStrength);
     }
 
     private void OnDestroy()

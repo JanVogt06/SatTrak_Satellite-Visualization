@@ -1,126 +1,98 @@
 using Geo;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class GlobeRotationController : MonoBehaviour
 {
-    private const float EarthRadius = 6371000f;
-
     [Header("Mode Switch")]
     public FreeFlyCamera freeFlyCamera;
     public Georeference georeference;
     public ViewModeController viewModeController;
+    public PointerGestures gestures;
     public float fovThreshold = 70f;
 
     [Header("Orbit Settings")]
-    public float rotationSpeed = 0.2f;
+    [Tooltip("Turn of the globe relative to the pointer, 1 keeps the place under the pointer")]
+    public float grip = 1f;
+
+    [Tooltip("How fast the globe comes to rest after letting go")]
     public float inertiaDamping = 3f;
-    public float maxPitchUp;
-    public float maxPitchDown;
+
+    [Tooltip("Highest latitude in degrees the camera reaches")]
+    public float maxLatitude = 85f;
 
     [Header("Zoom")]
-    [Tooltip("Share of the height one wheel step moves")]
-    public float zoomStep = 0.1f;
-
     [Tooltip("Lowest and highest camera height above the globe in metres")]
     public Vector2 heightRange = new Vector2(1500000f, 45000000f);
 
-    [Tooltip("Height in metres at which dragging turns the globe with the full rotation speed")]
-    public float fullSpeedHeight = 9000000f;
-
     [Header("Smoothing")]
-    public float smoothFactor = 5f;
+    public float smoothFactor = 9f;
 
-    private Vector2 lastMouse;
-    private Vector2 inertia;
-    private bool dragging;
+    private Camera _camera;
+    private Vector2 _place, _targetPlace;
+    private double _height, _targetHeight;
+    private Vector2 _speed;
 
-    private Vector3 pivot;
-    private float targetYaw, targetPitch;
-    private float currentYaw, currentPitch;
-    private float distance, targetDistance;
+    private void Awake() => _camera = GetComponent<Camera>();
 
-    void Start()
-    {
-        InitializeOrbit();
-    }
+    private void Start() => InitializeOrbit();
 
-    void Update()
+    private void Update()
     {
         bool spaceMode = viewModeController.IsSpaceMode;
         freeFlyCamera.enabled = !spaceMode;
-        if (!spaceMode || viewModeController.IsFlying)
-            return;
+        if (!spaceMode || viewModeController.IsFlying) return;
 
-        bool overUi = EventSystem.current.IsPointerOverGameObject();
+        _targetHeight = math.clamp(_targetHeight * gestures.Zoom, heightRange.x, heightRange.y);
 
-        if (!overUi && Input.GetMouseButtonDown(0))
+        var drag = gestures.Turn + gestures.Move;
+        float step = Mathf.Max(Time.deltaTime, 0.001f);
+        if (gestures.Pressed)
         {
-            dragging = true;
-            lastMouse = Input.mousePosition;
-            inertia = Vector2.zero;
+            Turn(drag);
+            var speed = gestures.Glides ? drag / step : Vector2.zero;
+            _speed = Vector2.Lerp(_speed, speed, 1f - Mathf.Exp(-20f * step));
         }
-
-        float wheel = overUi ? 0f : Mathf.Clamp(Input.mouseScrollDelta.y, -3f, 3f);
-        if (wheel != 0f)
+        else if (drag != Vector2.zero)
         {
-            float height = (targetDistance - EarthRadius) * Mathf.Pow(1f - zoomStep, wheel);
-            targetDistance = EarthRadius + Mathf.Clamp(height, heightRange.x, heightRange.y);
+            Turn(drag);
+            _speed = Vector2.zero;
         }
-        distance = Mathf.Lerp(distance, targetDistance, 1f - Mathf.Exp(-smoothFactor * Time.deltaTime));
-        float turnSpeed = rotationSpeed * Mathf.Clamp((distance - EarthRadius) / fullSpeedHeight, 0.15f, 1f);
-
-        if (Input.GetMouseButton(0) && dragging)
+        else if (_speed.sqrMagnitude > 1e-6f)
         {
-            Vector2 delta = (Vector2)Input.mousePosition - lastMouse;
-            lastMouse = Input.mousePosition;
-
-            targetYaw += delta.x * turnSpeed;
-            targetPitch -= delta.y * turnSpeed;
-            targetPitch = Mathf.Clamp(targetPitch, maxPitchDown, maxPitchUp);
-
-            inertia = delta / Mathf.Max(Time.deltaTime, 0.001f);
-        }
-
-        if (Input.GetMouseButtonUp(0))
-            dragging = false;
-
-        if (!dragging && inertia.magnitude > 0.01f)
-        {
-            targetYaw += inertia.x * turnSpeed * Time.deltaTime;
-            targetPitch -= inertia.y * turnSpeed * Time.deltaTime;
-            targetPitch = Mathf.Clamp(targetPitch, maxPitchDown, maxPitchUp);
-
-            inertia = Vector2.Lerp(inertia, Vector2.zero, inertiaDamping * Time.deltaTime);
+            Turn(_speed * step);
+            _speed *= Mathf.Exp(-inertiaDamping * step);
         }
 
         float blend = 1f - Mathf.Exp(-smoothFactor * Time.deltaTime);
-        currentYaw = Mathf.Lerp(currentYaw, targetYaw, blend);
-        currentPitch = Mathf.Lerp(currentPitch, targetPitch, blend);
+        _place = Vector2.Lerp(_place, _targetPlace, blend);
+        _height = math.lerp(_height, _targetHeight, blend);
+        Apply();
+    }
 
-        Quaternion rot = Quaternion.Euler(currentPitch, currentYaw, 0f);
-        Vector3 dir = rot * Vector3.forward;
-        transform.position = pivot - dir * distance;
-        transform.rotation = rot;
+    private void Turn(Vector2 drag)
+    {
+        double metres = _height * 2.0 * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        var degrees = drag * (float)math.degrees(metres / Wgs84.SemiMajorAxis) * grip;
+        float narrowing = Mathf.Max(Mathf.Cos(_targetPlace.y * Mathf.Deg2Rad), 0.25f);
+        _targetPlace.x -= degrees.x / narrowing;
+        _targetPlace.y = Mathf.Clamp(_targetPlace.y - degrees.y, -maxLatitude, maxLatitude);
+    }
+
+    private void Apply()
+    {
+        var pose = GlobePose.LookingAt(new double3(_place.x, _place.y, 0.0), 90f, (float)_height);
+        var position = georeference.TransformEarthCenteredEarthFixedPositionToUnity(pose.Position);
+        transform.SetPositionAndRotation(new Vector3((float)position.x, (float)position.y, (float)position.z), pose.Rotation(georeference));
     }
 
     public void InitializeOrbit()
     {
-        var center = georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
-        pivot = new Vector3((float)center.x, (float)center.y, (float)center.z);
-
-        Vector3 dir = transform.position - pivot;
-        distance = targetDistance = dir.magnitude;
-
-        Vector3 right = transform.right;
-        Vector3 forward = transform.forward;
-        float yaw = Mathf.Atan2(-right.z, right.x);
-        float ahead = forward.x * Mathf.Sin(yaw) + forward.z * Mathf.Cos(yaw);
-
-        targetYaw = currentYaw = yaw * Mathf.Rad2Deg;
-        targetPitch = currentPitch = Mathf.Atan2(-forward.y, ahead) * Mathf.Rad2Deg;
-        inertia = Vector2.zero;
-        dragging = false;
+        var p = transform.position;
+        var here = Wgs84.EcefToLongitudeLatitudeHeight(
+            georeference.TransformUnityPositionToEarthCenteredEarthFixed(new double3(p.x, p.y, p.z)));
+        _place = _targetPlace = new Vector2((float)here.x, (float)here.y);
+        _height = _targetHeight = here.z;
+        _speed = Vector2.zero;
     }
 }

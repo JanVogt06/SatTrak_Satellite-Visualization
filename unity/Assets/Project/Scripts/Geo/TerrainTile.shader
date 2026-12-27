@@ -85,7 +85,7 @@ Shader "SatTrak/TerrainTile"
                 half3 up = SurfaceUp(i.positionWS);
                 half3 color = albedo * GroundLight(normalize(i.normalWS), up);
                 color += half3(1.0, 0.55, 0.20) * lamps * 0.55 * (1.0 - DayAmount());
-                return half4(ApplyHaze(color, i.positionWS), 1);
+                return half4(ApplyHaze(color, i.positionWS) + CityLights(i.positionWS) * saturate(0.15 + 2.2 * dot(albedo, half3(0.3, 0.5, 0.2))), 1);
             }
             ENDHLSL
         }

@@ -19,6 +19,7 @@ public class HelpImageScaler : MonoBehaviour, ILayoutSelfController
         rt  = GetComponent<RectTransform>();
 
         if (img) img.preserveAspect = true;
+        if (le) le.flexibleWidth = 1f;
     }
 
     public void SetLayoutHorizontal() => Adjust();
@@ -33,7 +34,7 @@ public class HelpImageScaler : MonoBehaviour, ILayoutSelfController
         RectTransform parentRT = rt.parent as RectTransform;
         if (parentRT == null) return;
 
-        float maxW = parentRT.rect.width * maxRelativeWidth;
+        float maxW = parentRT.rect.width * (ResponsiveCanvas.IsNarrow ? 0.9f : maxRelativeWidth);
 
         float spriteW = img.sprite.rect.width;
         float spriteH = img.sprite.rect.height;

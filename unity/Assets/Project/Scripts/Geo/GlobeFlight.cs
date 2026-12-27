@@ -27,6 +27,18 @@ namespace Geo
             };
         }
 
+        public static GlobePose LookingFrom(double3 longitudeLatitudeHeight, double azimuth, double elevation)
+        {
+            var position = Wgs84.LongitudeLatitudeHeightToEcef(longitudeLatitudeHeight);
+            var frame = Wgs84.EastUpNorthToEcef(position, longitudeLatitudeHeight, 1.0);
+            math.sincos(math.radians(azimuth), out var sin, out var cos);
+            var ahead = frame.c0.xyz * sin + frame.c2.xyz * cos;
+            double3 up = frame.c1.xyz;
+            math.sincos(math.radians(elevation), out var rise, out var level);
+
+            return new GlobePose { Position = position, Forward = ahead * level + up * rise, Up = up * level - ahead * rise };
+        }
+
         public static GlobePose Of(Transform transform, Georeference georeference)
         {
             var p = transform.position;

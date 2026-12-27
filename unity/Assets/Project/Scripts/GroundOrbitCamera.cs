@@ -1,6 +1,5 @@
 using Geo;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class GroundOrbitCamera : MonoBehaviour
 {
@@ -8,22 +7,24 @@ public class GroundOrbitCamera : MonoBehaviour
     public ViewModeController viewModeController;
     public TerrainTiles terrain;
 
+    public PointerGestures gestures;
+
     [Header("Orbit")]
-    [Tooltip("Degrees per pixel while dragging with the left mouse button")]
-    public float rotationSpeed = 0.18f;
+    [Tooltip("Degrees the view turns while dragging across the height of the screen")]
+    public float degreesPerScreen = 150f;
+
+    [Tooltip("The same while looking up into the sky")]
+    public float skyDegreesPerScreen = 60f;
 
     public float minPitch = 4f;
     public float maxPitch = 89f;
 
     [Header("Zoom")]
-    [Tooltip("Share of the distance one wheel step moves")]
-    public float zoomStep = 0.12f;
-
     public float minDistance = 120f;
     public float maxDistance = 60000f;
 
     [Header("Pan")]
-    [Tooltip("Share of the distance the ground moves per screen height while dragging with the right mouse button")]
+    [Tooltip("Share of the distance the ground moves per screen height while dragging with the right mouse button or two fingers")]
     public float panSpeed = 1.2f;
 
     [Header("Smoothing")]
@@ -38,40 +39,28 @@ public class GroundOrbitCamera : MonoBehaviour
     private float _distance, _targetDistance;
     private Vector3 _lastPosition;
     private Quaternion _lastRotation;
-    private Vector3 _lastMouse;
-    private int _button = -1;
     private bool _moving;
+    private bool _skyward;
+
+    public bool Touched { get; private set; }
 
     private void LateUpdate()
     {
-        if (!viewModeController.IsGroundMode || Cursor.lockState == CursorLockMode.Locked)
+        Touched = false;
+        if (!viewModeController.IsGroundMode || viewModeController.freeFlyCameraScript.IsFlying)
         {
-            _button = -1;
             _moving = false;
             return;
         }
 
         if (transform.position != _lastPosition || transform.rotation != _lastRotation) _moving = false;
 
-        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-        float wheel = overUi ? 0f : Mathf.Clamp(Input.mouseScrollDelta.y, -3f, 3f);
-
-        for (int button = 0; button <= 2 && _button < 0; button++)
+        if (gestures.Active)
         {
-            if (overUi || !Input.GetMouseButtonDown(button)) continue;
-            _button = button;
-            _lastMouse = Input.mousePosition;
-        }
-
-        if (_button >= 0 && !Input.GetMouseButton(_button)) _button = -1;
-
-        if (_button >= 0 || wheel != 0f)
-        {
+            Touched = true;
             if (!_moving) TakeOver();
-            if (wheel != 0f)
-                _targetDistance = Mathf.Clamp(_targetDistance * Mathf.Pow(1f - zoomStep, wheel), minDistance, maxDistance);
-            if (_button >= 0) Drag(Input.mousePosition - _lastMouse);
-            _lastMouse = Input.mousePosition;
+            if (_skyward && gestures.Zoom > 1.001f) LeaveSky();
+            Drag();
         }
 
         if (_moving) Move();
@@ -82,11 +71,20 @@ public class GroundOrbitCamera : MonoBehaviour
         var angles = transform.eulerAngles;
         _yaw = _targetYaw = angles.y;
         _pitch = _targetPitch = Mathf.DeltaAngle(0f, angles.x);
-        _distance = _targetDistance = Mathf.Clamp(DistanceToGround(), minDistance, maxDistance);
+        _skyward = _pitch < minPitch;
+        _distance = _targetDistance = _skyward ? 0f : Mathf.Clamp(DistanceToGround(), minDistance, maxDistance);
         _pivot = _targetPivot = transform.position + transform.forward * _distance;
         _lastPosition = transform.position;
         _lastRotation = transform.rotation;
         _moving = true;
+    }
+
+    private void LeaveSky()
+    {
+        _skyward = false;
+        _targetPitch = 25f;
+        _targetDistance = 1500f;
+        _targetPivot = _pivot + Vector3.down * terrain.HeightAboveGround(_pivot);
     }
 
     private float DistanceToGround()
@@ -103,18 +101,24 @@ public class GroundOrbitCamera : MonoBehaviour
         return Mathf.Clamp(height * 3f, minDistance, maxDistance);
     }
 
-    private void Drag(Vector3 delta)
+    private void Drag()
     {
-        if (_button == 0)
+        _targetYaw -= gestures.Twist;
+        if (_skyward)
         {
-            _targetYaw += delta.x * rotationSpeed;
-            _targetPitch = Mathf.Clamp(_targetPitch - delta.y * rotationSpeed, minPitch, maxPitch);
+            var look = (gestures.Turn + gestures.Move) * skyDegreesPerScreen;
+            _targetYaw -= look.x;
+            _targetPitch = Mathf.Clamp(_targetPitch + look.y, -89f, 60f);
             return;
         }
 
-        float metres = _distance * panSpeed / Screen.height;
+        _targetDistance = Mathf.Clamp(_targetDistance * gestures.Zoom, minDistance, maxDistance);
+        _targetYaw += gestures.Turn.x * degreesPerScreen;
+        _targetPitch = Mathf.Clamp(_targetPitch - gestures.Turn.y * degreesPerScreen, minPitch, maxPitch);
+        if (gestures.Move == Vector2.zero) return;
+
         var heading = Quaternion.Euler(0f, _yaw, 0f);
-        _targetPivot -= heading * new Vector3(delta.x, 0f, delta.y) * metres;
+        _targetPivot -= heading * new Vector3(gestures.Move.x, 0f, gestures.Move.y) * (_distance * panSpeed);
         _targetPivot += Vector3.down * terrain.HeightAboveGround(_targetPivot);
     }
 

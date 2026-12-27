@@ -16,6 +16,8 @@ public class SearchPanelController : MonoBehaviour
 {
     private const float StartSliderPosition = 0.03f;
     private const float HighlightSliderPosition = 0.4f;
+    private const float DegreesPerScreen = 160f;
+    private const float LowestCameraRadius = 6480000f;
 
     [Header("UI References")]
     public GameObject panel;
@@ -36,6 +38,7 @@ public class SearchPanelController : MonoBehaviour
     public ViewModeController zoomController;
     public Georeference georeference;
     public GameHudController hud;
+    public PointerGestures gestures;
 
     [Header("Orbits")]
     public GridLayoutGroup trackedLayoutGroup;
@@ -43,6 +46,7 @@ public class SearchPanelController : MonoBehaviour
     public GameObject SatelliteTrackList;
     public Button disableAllOrbitsButton;
     public Toggle OrbitToggle;
+    public Toggle groundTrackToggle;
 
     [Header("Camera Distance")]
     public Slider zoomSlider;
@@ -84,6 +88,9 @@ public class SearchPanelController : MonoBehaviour
         public Satellite Satellite;
         public GameObject Entry;
         public Color Color;
+        public GroundTrack Ground;
+
+        public bool ShowsOrbit => Satellite.orbit.ShouldCalculateOrbit;
     }
 
     private static readonly Dictionary<int, string> InfoKeys = new()
@@ -117,6 +124,8 @@ public class SearchPanelController : MonoBehaviour
     private float _distance;
     private float _targetDistance;
     private float _distanceVelocity;
+    private Vector2 _turn;
+    private Vector2 _targetTurn;
 
     private void Awake()
     {
@@ -142,6 +151,7 @@ public class SearchPanelController : MonoBehaviour
     private void Start()
     {
         openButton.onClick.AddListener(OpenButtonPanel);
+        groundTrackToggle.onValueChanged.AddListener(ToggleGroundTrack);
         disableAllOrbitsButton.onClick.AddListener(DisableAllOrbits);
         searchInputField.onValueChanged.AddListener(ApplySearch);
         filterDropdown.onValueChanged.AddListener(OnFilterChanged);
@@ -193,6 +203,7 @@ public class SearchPanelController : MonoBehaviour
 
         if (open)
         {
+            hud.groupPanel.Close();
             searchInputField.SetTextWithoutNotify(string.Empty);
             filterDropdown.SetValueWithoutNotify(0);
             _filter = FilterMode.All;
@@ -269,6 +280,8 @@ public class SearchPanelController : MonoBehaviour
 
         if (_followed != null) _followed.modelController.SetHighlight(false);
         _followed = satellite;
+        satelliteManager.Followed = satellite;
+        _turn = _targetTurn = Vector2.zero;
 
         var position = satellite.transform.position;
         georeference.longitudeLatitudeHeight = Wgs84.EcefToLongitudeLatitudeHeight(
@@ -284,6 +297,7 @@ public class SearchPanelController : MonoBehaviour
     {
         CancelSelection();
         if (_followed != null) _followed.modelController.SetHighlight(false);
+        if (_followed != null) satelliteManager.Followed = null;
         _followed = null;
         infoPanel.SetActive(false);
     }
@@ -305,7 +319,7 @@ public class SearchPanelController : MonoBehaviour
     {
         var orbit = satellite.OrbitPropagator.Orbit;
 
-        OrbitToggle.SetIsOnWithoutNotify(satellite.orbit.ShouldCalculateOrbit);
+        ShowToggles();
         nameValue.text = satellite.Tle.Name;
         orbitCard.Show(satellite);
         epochValue.text = orbit.Epoch.ToString("yyyy-MM-dd HH:mm:ss");
@@ -329,16 +343,56 @@ public class SearchPanelController : MonoBehaviour
         hud.SetInfoCard(true);
     }
 
+    private void ShowToggles()
+    {
+        var track = _followed != null ? FindTrack(_followed) : null;
+        OrbitToggle.SetIsOnWithoutNotify(track is { ShowsOrbit: true });
+        groundTrackToggle.SetIsOnWithoutNotify(track?.Ground != null);
+    }
+
     public void ToggleOrbit(bool visible)
     {
         if (_followed == null) return;
-
-        var track = _tracks.Find(t => t.Satellite == _followed);
-        if (visible && track == null) AddTrack(_followed);
-        else if (!visible && track != null) RemoveTrack(track);
+        if (visible) ShowOrbit(_followed);
+        else HideOrbit(_followed);
     }
 
-    private void AddTrack(Satellite satellite)
+    public bool ShowsOrbit(Satellite satellite) => FindTrack(satellite) is { ShowsOrbit: true };
+
+    public void HideOrbit(Satellite satellite)
+    {
+        if (FindTrack(satellite) is not { } track) return;
+        satellite.orbit.Hide();
+        RemoveIfEmpty(track);
+    }
+
+    public void ShowOrbit(Satellite satellite)
+    {
+        var track = FindTrack(satellite) ?? AddTrack(satellite);
+        satellite.orbit.Show(track.Color);
+    }
+
+    private void ToggleGroundTrack(bool visible)
+    {
+        if (_followed == null) return;
+
+        var track = FindTrack(_followed);
+        if (visible)
+        {
+            track ??= AddTrack(_followed);
+            if (track.Ground == null) track.Ground = GroundTrack.Show(_followed, track.Color);
+        }
+        else if (track?.Ground != null)
+        {
+            Destroy(track.Ground.gameObject);
+            track.Ground = null;
+            RemoveIfEmpty(track);
+        }
+    }
+
+    private Track FindTrack(Satellite satellite) => _tracks.Find(t => t.Satellite == satellite);
+
+    private Track AddTrack(Satellite satellite)
     {
         if (_tracks.Count == TrackColors.Length) RemoveTrack(_tracks[0]);
 
@@ -348,15 +402,22 @@ public class SearchPanelController : MonoBehaviour
         entry.GetComponentsInChildren<Image>().Single(child => child.CompareTag("Color")).color = color;
         entry.GetComponentInChildren<TMP_Text>().text = satellite.Tle.Name;
 
-        _tracks.Add(new Track { Satellite = satellite, Entry = entry, Color = color });
-        satellite.orbit.Show(color);
+        var track = new Track { Satellite = satellite, Entry = entry, Color = color };
+        _tracks.Add(track);
         SatelliteTrackList.SetActive(true);
+        return track;
+    }
+
+    private void RemoveIfEmpty(Track track)
+    {
+        if (!track.ShowsOrbit && track.Ground == null) RemoveTrack(track);
     }
 
     private void RemoveTrack(Track track)
     {
         _tracks.Remove(track);
         Destroy(track.Entry);
+        if (track.Ground != null) Destroy(track.Ground.gameObject);
         track.Satellite.orbit.Hide();
         SatelliteTrackList.SetActive(_tracks.Count > 0);
     }
@@ -364,7 +425,7 @@ public class SearchPanelController : MonoBehaviour
     private void DisableAllOrbits()
     {
         while (_tracks.Count > 0) RemoveTrack(_tracks[^1]);
-        OrbitToggle.SetIsOnWithoutNotify(false);
+        ShowToggles();
         EventSystem.current.SetSelectedGameObject(null);
     }
 
@@ -376,12 +437,26 @@ public class SearchPanelController : MonoBehaviour
         var center = georeference.TransformEarthCenteredEarthFixedPositionToUnity(double3.zero);
         var outward = (satellite - new Vector3((float)center.x, (float)center.y, (float)center.z)).normalized;
 
+        if (gestures.Zoom != 1f)
+            zoomSlider.value = Mathf.InverseLerp(minDistance, maxDistance, _targetDistance * gestures.Zoom);
+        _targetTurn += (gestures.Turn + gestures.Move) * DegreesPerScreen;
+        _targetTurn.y = Mathf.Clamp(_targetTurn.y, -110f, 110f);
+        _turn = Vector2.Lerp(_turn, _targetTurn, 1f - Mathf.Exp(-9f * Time.deltaTime));
+
         _distance = Mathf.SmoothDamp(_distance, _targetDistance, ref _distanceVelocity, 0.25f);
 
         var up = Vector3.Cross(outward, Vector3.right);
         if (up.sqrMagnitude < 1e-6f) up = Vector3.Cross(outward, Vector3.forward);
 
-        zoomController.targetCamera.transform.SetPositionAndRotation(
-            satellite + outward * _distance, Quaternion.LookRotation(-outward, up));
+        var view = Quaternion.LookRotation(-outward, up) * Quaternion.Euler(-_turn.y, _turn.x, 0f);
+        var position = satellite - view * Vector3.forward * _distance;
+        var middle = new Vector3((float)center.x, (float)center.y, (float)center.z);
+        if ((position - middle).magnitude < LowestCameraRadius)
+        {
+            position = middle + (position - middle).normalized * LowestCameraRadius;
+            view = Quaternion.LookRotation(satellite - position, view * Vector3.up);
+        }
+
+        zoomController.targetCamera.transform.SetPositionAndRotation(position, view);
     }
 }

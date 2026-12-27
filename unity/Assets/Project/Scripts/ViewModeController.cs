@@ -27,6 +27,8 @@ public class ViewModeController : MonoBehaviour
     [Tooltip("Names the place the camera has flown to")]
     public PlaceLabel placeLabel;
 
+    public PassPanel passPanel;
+
     [Header("FOV Transition")]
     public Camera targetCamera;
     public float earthFov = 60f;
@@ -113,6 +115,12 @@ public class ViewModeController : MonoBehaviour
         var target = new double3(longitude, latitude, elevation);
         StartFlight(GlobePose.LookingAt(target, earthRotation.x, distance), false, true, target);
         if (placeLabel != null) placeLabel.Show(place, region, target);
+        passPanel.SetPlace(target, place);
+    }
+
+    public void LookIntoSky(double3 longitudeLatitudeHeight, double azimuth, double elevation)
+    {
+        StartFlight(GlobePose.LookingFrom(longitudeLatitudeHeight, azimuth, elevation), false, true);
     }
 
     public void FollowSatellite()
@@ -122,6 +130,7 @@ public class ViewModeController : MonoBehaviour
         insideSat = true;
         if (terrain != null) terrain.Ahead = null;
         if (placeLabel != null) placeLabel.Hide();
+        passPanel.Clear();
 
         targetCamera.fieldOfView = earthFov;
         freeFlyCameraScript.AllowFlying(false);
@@ -162,6 +171,7 @@ public class ViewModeController : MonoBehaviour
     public void ZoomToSpace()
     {
         if (placeLabel != null) placeLabel.Hide();
+        passPanel.Clear();
 
         spaceButton.interactable = false;
         freeFlyCameraScript.AllowFlying(false);

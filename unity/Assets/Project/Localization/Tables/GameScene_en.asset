@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17361754259456
-    m_Localized: Show orbit
+    m_Localized: Orbit
     m_Metadata:
       m_Items: []
   - m_Id: 17434651262976
@@ -401,6 +401,118 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 197350454817972237
     m_Localized: W
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595137523712
+    m_Localized: Groups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912320
+    m_Localized: Satellite groups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912321
+    m_Localized: Colour by group
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912322
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912323
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912324
+    m_Localized: Space stations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912325
+    m_Localized: Starlink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912326
+    m_Localized: Other internet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912327
+    m_Localized: Navigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912328
+    m_Localized: Weather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912329
+    m_Localized: Earth observation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912330
+    m_Localized: Geostationary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912331
+    m_Localized: Others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912332
+    m_Localized: Ground track
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912333
+    m_Localized: Above {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912334
+    m_Localized: '{0} satellites above the horizon right now, {1} of them high in the sky'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912335
+    m_Localized: Visible to the naked eye in the next days, in your local time. Choose one to watch it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912336
+    m_Localized: "Computing passes \u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912337
+    m_Localized: No visible pass in the next five days.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912338
+    m_Localized: "{0} \u2192 {1} \xB7 {2} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595145912339
+    m_Localized: N
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106624
+    m_Localized: NE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106625
+    m_Localized: E
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106626
+    m_Localized: SE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106627
+    m_Localized: S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106628
+    m_Localized: SW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106629
+    m_Localized: W
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197359595150106630
+    m_Localized: NW
     m_Metadata:
       m_Items: []
   references:

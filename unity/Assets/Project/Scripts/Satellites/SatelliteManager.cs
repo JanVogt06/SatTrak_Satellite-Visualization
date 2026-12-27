@@ -68,6 +68,12 @@ namespace Satellites
         [Tooltip("Draws the orbits that are switched on")]
         public Material orbitMaterial;
 
+        [Tooltip("Draws lines on the ground below a satellite")]
+        public Material groundLineMaterial;
+
+        [Tooltip("Fills the area that sees a satellite")]
+        public Material footprintMaterial;
+
         [Tooltip("Largest extent in metres in space mode")]
         public float spaceModeSize = 105000f;
 
@@ -113,6 +119,12 @@ namespace Satellites
         private NativeArray<int> _starts;
         private NativeArray<int> _counts;
         private NativeArray<Matrix4x4> _matrices;
+        private NativeArray<int> _groups;
+        private NativeArray<Vector4> _groupColors;
+        private NativeArray<Vector4> _tints;
+        private readonly Vector4[] _batchTints = new Vector4[InstancesPerDraw];
+        private readonly bool[] _groupShown = new bool[SatelliteGroup.All.Length];
+        private MaterialPropertyBlock _tintBlock;
         private double4x4 _placedWith;
         private int _phase;
         private SatelliteModelController _modeReference;
@@ -122,12 +134,23 @@ namespace Satellites
 
         private bool _ready;
 
+        private static readonly int TintId = Shader.PropertyToID("_Tint");
+
+        public bool ColorGroups { get; set; }
+
+        public Satellite Followed { get; set; }
+
+        public int[] GroupSizes { get; } = new int[SatelliteGroup.All.Length];
+
         void Awake()
         {
             if (Instance != null && Instance != this)
                 Destroy(this);
             else
                 Instance = this;
+
+            Array.Fill(_groupShown, true);
+            _tintBlock = new MaterialPropertyBlock();
         }
 
         void Start()
@@ -203,12 +226,35 @@ namespace Satellites
             _starts.Dispose();
             _counts.Dispose();
             _matrices.Dispose();
+            _groups.Dispose();
+            _groupColors.Dispose();
+            _tints.Dispose();
         }
 
         public void OnAltitudeSliderChanged(float min, float max)
         {
             bool unlimited = Mathf.Approximately(altitudeSlider._maxValue, max);
             _altitudes = new Vector2(min, unlimited ? float.PositiveInfinity : max) * 1000f;
+        }
+
+        public bool IsGroupShown(int group) => _groupShown[group];
+
+        public void ShowGroup(int group, bool shown) => _groupShown[group] = shown;
+
+        public (int aboveHorizon, int high) CountAbove(Vector3 place, Vector3 up)
+        {
+            int above = 0;
+            int high = 0;
+            if (!_ready) return (0, 0);
+
+            for (int i = 0; i < _currentPositions.Length; i++)
+            {
+                float elevation = Vector3.Dot((_currentPositions[i] - place).normalized, up);
+                if (elevation > 0f) above++;
+                if (elevation > 0.7071f) high++;
+            }
+
+            return (above, high);
         }
 
         private bool IsWithinAltitudes(Vector3 position)
@@ -254,7 +300,10 @@ namespace Satellites
                 SelectedSizes = _selectedSizes,
                 Starts = _starts,
                 Counts = _counts,
-                Matrices = _matrices
+                Matrices = _matrices,
+                Groups = _groups,
+                GroupColors = _groupColors,
+                Tints = _tints
             }.Run();
 
             var renderParams = new RenderParams(shapeMaterial)
@@ -263,11 +312,19 @@ namespace Satellites
                 receiveShadows = false
             };
 
+            if (ColorGroups) renderParams.matProps = _tintBlock;
+
             for (int shape = 0; shape < _counts.Length; shape++)
             {
                 for (int drawn = 0; drawn < _counts[shape]; drawn += InstancesPerDraw)
                 {
                     int count = Mathf.Min(InstancesPerDraw, _counts[shape] - drawn);
+                    if (ColorGroups)
+                    {
+                        NativeArray<Vector4>.Copy(_tints, _starts[shape] + drawn, _batchTints, 0, count);
+                        _tintBlock.SetVectorArray(TintId, _batchTints);
+                    }
+
                     Graphics.RenderMeshInstanced(renderParams, _shapes.Mesh(shape), 0, _matrices, count, _starts[shape] + drawn);
                 }
             }
@@ -281,7 +338,8 @@ namespace Satellites
             {
                 _refreshCursor = (_refreshCursor + 1) % count;
                 var satellite = _satellites[_refreshCursor];
-                bool visible = IsWithinAltitudes(_currentPositions[_refreshCursor]);
+                bool visible = satellite == Followed
+                               || _groupShown[_groups[_refreshCursor]] && IsWithinAltitudes(_currentPositions[_refreshCursor]);
                 if (visible != _visible[_refreshCursor])
                 {
                     _visible[_refreshCursor] = visible;
@@ -349,10 +407,9 @@ namespace Satellites
             }
 
             Debug.Log($"Initialized {_satellites.Count} satellites, {modelledSatellites} with models");
-            OnSatellitesLoaded?.Invoke(_satellites);
-
             AllocateTransformAccessArray();
             _ready = _transformAccessArray.isCreated;
+            OnSatellitesLoaded?.Invoke(_satellites);
         }
 
         private bool CreateSatellite(Tle tle)
@@ -395,6 +452,16 @@ namespace Satellites
             _frustum = new NativeArray<float4>(_planes.Length, Allocator.Persistent);
             _starts = new NativeArray<int>(_shapes.Count, Allocator.Persistent);
             _counts = new NativeArray<int>(_shapes.Count, Allocator.Persistent);
+            _groups = new NativeArray<int>(_satellites.Count, Allocator.Persistent);
+            _tints = new NativeArray<Vector4>(_satellites.Count, Allocator.Persistent);
+            _groupColors = new NativeArray<Vector4>(SatelliteGroup.All.Length, Allocator.Persistent);
+            for (int i = 0; i < _groupColors.Length; i++)
+            {
+                Vector4 color = SatelliteGroup.All[i].Color.linear;
+                color.w = 0.85f;
+                _groupColors[i] = color;
+            }
+
             _modeReference = _satellites[0].modelController;
 
             var transforms = new Transform[_satellites.Count];
@@ -404,6 +471,8 @@ namespace Satellites
                 _propagators[i] = _satellites[i].OrbitPropagator;
                 _visible[i] = _satellites[i].gameObject.activeSelf;
                 _shapeOf[i] = _shapes.IndexOf(_satellites[i].modelController.ModelFile);
+                _groups[i] = SatelliteGroup.IndexOf(_satellites[i]);
+                GroupSizes[_groups[i]]++;
                 _sizes[i] = _satellites[i].modelController.EarthModeSize;
             }
 
