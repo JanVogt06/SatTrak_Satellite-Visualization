@@ -65,6 +65,9 @@ namespace Satellites
 
         public Material shapeMaterial;
 
+        [Tooltip("Draws the orbits that are switched on")]
+        public Material orbitMaterial;
+
         [Tooltip("Largest extent in metres in space mode")]
         public float spaceModeSize = 105000f;
 

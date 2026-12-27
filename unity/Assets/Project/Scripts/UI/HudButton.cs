@@ -1,9 +1,13 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Selectable))]
-public class HudButton : MonoBehaviour
+public class HudButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    private const float HoverScale = 1.12f;
+    private const float HoverSpeed = 1.2f;
+
     [Tooltip("Icon and label, tinted by the state of the button")]
     public Graphic[] content;
 
@@ -18,6 +22,7 @@ public class HudButton : MonoBehaviour
     private Toggle _toggle;
     private bool _selected;
     private bool _usable = true;
+    private bool _hovered;
 
     public bool Selected
     {
@@ -38,11 +43,26 @@ public class HudButton : MonoBehaviour
 
     private void OnEnable() => Refresh();
 
+    private void OnDisable()
+    {
+        _hovered = false;
+        content[0].rectTransform.localScale = Vector3.one;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData) => _hovered = true;
+
+    public void OnPointerExit(PointerEventData eventData) => _hovered = false;
+
     private void LateUpdate()
     {
         bool usable = _selectable.IsInteractable();
         bool selected = _toggle != null ? _toggle.isOn : _selected;
         if (usable != _usable || selected != _selected) Refresh();
+
+        var icon = content[0].rectTransform;
+        float scale = _hovered && usable ? HoverScale : 1f;
+        if (icon.localScale.x != scale)
+            icon.localScale = Vector3.one * Mathf.MoveTowards(icon.localScale.x, scale, HoverSpeed * Time.unscaledDeltaTime);
     }
 
     private void Refresh()
@@ -56,6 +76,6 @@ public class HudButton : MonoBehaviour
     {
         Color color = !_usable ? disabledColor : _selected ? selectedColor : normalColor;
         foreach (var graphic in content) graphic.color = color;
-        if (marker != null) marker.enabled = _selected && _usable;
+        if (marker != null) marker.gameObject.SetActive(_selected && _usable);
     }
 }

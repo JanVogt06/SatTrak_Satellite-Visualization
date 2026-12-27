@@ -343,6 +343,66 @@ MonoBehaviour:
     m_Localized: Distance
     m_Metadata:
       m_Items: []
+  - m_Id: 197350454805389312
+    m_Localized: Live
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972224
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972225
+    m_Localized: Other time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972226
+    m_Localized: '{0} satellites'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972227
+    m_Localized: low orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972228
+    m_Localized: medium orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972229
+    m_Localized: geosynchronous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972230
+    m_Localized: high orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972231
+    m_Localized: Altitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972232
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972233
+    m_Localized: Above
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972234
+    m_Localized: N
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972235
+    m_Localized: S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972236
+    m_Localized: E
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972237
+    m_Localized: W
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

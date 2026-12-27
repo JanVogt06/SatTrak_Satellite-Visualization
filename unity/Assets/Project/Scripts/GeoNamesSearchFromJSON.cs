@@ -72,7 +72,7 @@ public class GeoNamesSearchFromJSON : MonoBehaviour
         _german = LanguageSetting.IsGerman;
         _list = new PagedList<LocationEntry>(contentParent, rowPrefab, firstPageButton, prevPageButton, nextPageButton,
             lastPageButton, pageLabel, foundPlacesText,
-            place => (place.DisplayName(_german), place.Region(_german)), OnItemSelected);
+            place => new ListRow { Title = place.DisplayName(_german), Detail = place.Region(_german) }, OnItemSelected);
 
         _famousList = _famous
             .Select(name => _allLocations.FirstOrDefault(l => l.name == name))

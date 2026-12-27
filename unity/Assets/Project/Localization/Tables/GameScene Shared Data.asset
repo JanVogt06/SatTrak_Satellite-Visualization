@@ -339,6 +339,66 @@ MonoBehaviour:
     m_Key: gs.distance
     m_Metadata:
       m_Items: []
+  - m_Id: 197350454805389312
+    m_Key: gs.live
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972224
+    m_Key: gs.paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972225
+    m_Key: gs.otherTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972226
+    m_Key: gs.satelliteCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972227
+    m_Key: gs.orbitLow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972228
+    m_Key: gs.orbitMedium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972229
+    m_Key: gs.orbitGeo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972230
+    m_Key: gs.orbitElliptical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972231
+    m_Key: gs.altitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972232
+    m_Key: gs.velocity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972233
+    m_Key: gs.above
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972234
+    m_Key: gs.north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972235
+    m_Key: gs.south
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972236
+    m_Key: gs.east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972237
+    m_Key: gs.west
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1713,6 +1713,7 @@ MonoBehaviour:
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
   m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: c9563ed526d4241699e1e2f150810ba9, type: 2}
   - {fileID: 11400000, guid: a556e2d1485354afd83088a8f349b3ff, type: 2}
   - {fileID: 11400000, guid: f64ae219355cc4d7c9333572b7c4ca5f, type: 2}
   m_FontWeightTable:

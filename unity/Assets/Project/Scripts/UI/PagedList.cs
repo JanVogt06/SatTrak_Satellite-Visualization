@@ -6,6 +6,14 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
+public struct ListRow
+{
+    public string Title;
+    public string Detail;
+    public string Badge;
+    public Color BadgeColor;
+}
+
 public class PagedList<T>
 {
     private const int PageSize = 20;
@@ -19,7 +27,7 @@ public class PagedList<T>
     private readonly Button _last;
     private readonly TMP_Text _pageLabel;
     private readonly TMP_Text _countLabel;
-    private readonly Func<T, (string title, string detail)> _describe;
+    private readonly Func<T, ListRow> _describe;
     private readonly Action<T> _select;
 
     private IReadOnlyList<T> _items = Array.Empty<T>();
@@ -28,7 +36,7 @@ public class PagedList<T>
     private int LastPage => Mathf.Max(0, (_items.Count - 1) / PageSize);
 
     public PagedList(RectTransform content, GameObject rowPrefab, Button first, Button previous, Button next, Button last,
-        TMP_Text pageLabel, TMP_Text countLabel, Func<T, (string title, string detail)> describe, Action<T> select)
+        TMP_Text pageLabel, TMP_Text countLabel, Func<T, ListRow> describe, Action<T> select)
     {
         _content = content;
         _scroll = content.GetComponentInParent<ScrollRect>(true);
@@ -81,8 +89,12 @@ public class PagedList<T>
         {
             T item = _items[i];
             var row = Object.Instantiate(_rowPrefab, _content);
+            var description = _describe(item);
             var texts = row.GetComponentsInChildren<TextMeshProUGUI>(true);
-            (texts[0].text, texts[1].text) = _describe(item);
+            texts[0].text = description.Title;
+            texts[1].text = description.Detail;
+            texts[2].text = description.Badge;
+            texts[2].color = description.BadgeColor;
             row.GetComponent<Button>().onClick.AddListener(() => _select(item));
         }
 

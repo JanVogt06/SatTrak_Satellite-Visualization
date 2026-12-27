@@ -11,6 +11,7 @@ namespace Geo
         [SerializeField] private Camera _camera;
         [SerializeField] private DayNightSystem _dayNight;
         [SerializeField] private Shader _skyShader;
+        [SerializeField] private Shader _haloShader;
 
         [Header("Look")]
         [Tooltip("Distance in metres at sea level after which about two thirds of the light is haze")]
@@ -18,6 +19,11 @@ namespace Geo
 
         [Tooltip("Height in metres above which the sky is not drawn")]
         [SerializeField] private float _maxHeight = 1500000f;
+
+        [Tooltip("Heights in metres between which the glow around the globe appears")]
+        [SerializeField] private Vector2 _haloHeight = new(1500000f, 6000000f);
+
+        [Range(0f, 2f)] [SerializeField] private float _haloStrength = 0.85f;
 
         [SerializeField] private Color _dayHaze = new(0.72f, 0.81f, 0.91f);
         [SerializeField] private Color _dayZenith = new(0.24f, 0.44f, 0.76f);
@@ -32,19 +38,30 @@ namespace Geo
         private static readonly int DensityId = Shader.PropertyToID("_AtmosphereDensity");
         private static readonly int DayNightId = Shader.PropertyToID("_DayNightAmount");
 
+        private static readonly int StrengthId = Shader.PropertyToID("_Strength");
+
         private Material _material;
+        private Material _haloMaterial;
         private Transform _sky;
+        private Transform _halo;
 
         private void Awake()
         {
             _material = new Material(_skyShader) { name = "Sky" };
+            _haloMaterial = new Material(_haloShader) { name = "Halo" };
+            _sky = CreateShell("Sky", 48, _material);
+            _halo = CreateShell("Halo", 96, _haloMaterial);
+        }
 
-            _sky = Primitives.Sphere("Sky", 48).transform;
-            _sky.SetParent(transform, false);
-            var renderer = _sky.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = _material;
+        private Transform CreateShell(string shellName, int segments, Material material)
+        {
+            var shell = Primitives.Sphere(shellName, segments);
+            shell.transform.SetParent(transform, false);
+            var renderer = shell.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            return shell.transform;
         }
 
         private void LateUpdate()
@@ -71,11 +88,18 @@ namespace Geo
             _sky.gameObject.SetActive(height <= _maxHeight);
             _sky.SetPositionAndRotation(p, Quaternion.identity);
             _sky.localScale = Vector3.one * _camera.nearClipPlane * 8f;
+
+            float halo = Mathf.InverseLerp(_haloHeight.x, _haloHeight.y, (float)height) * _haloStrength;
+            _halo.gameObject.SetActive(halo > 0f);
+            _halo.SetPositionAndRotation(center, Quaternion.identity);
+            _halo.localScale = Vector3.one * (float)(Wgs84.SemiMajorAxis * 2.5);
+            _haloMaterial.SetFloat(StrengthId, halo);
         }
 
         private void OnDestroy()
         {
-            if (_material != null) Destroy(_material);
+            Destroy(_material);
+            Destroy(_haloMaterial);
         }
     }
 }

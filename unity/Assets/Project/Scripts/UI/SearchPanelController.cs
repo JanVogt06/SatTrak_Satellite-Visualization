@@ -51,6 +51,7 @@ public class SearchPanelController : MonoBehaviour
 
     [Header("Info Panel")]
     public GameObject infoPanel;
+    public OrbitCard orbitCard;
     public GameObject famousInfoPanel;
     public TextMeshProUGUI famousInfoText;
 
@@ -96,15 +97,15 @@ public class SearchPanelController : MonoBehaviour
 
     private static readonly Color[] TrackColors =
     {
-        Color.blue,
-        Color.green,
-        Color.magenta,
-        Color.red,
-        Color.cyan,
-        Color.yellow,
-        new(1.0f, 0.647f, 0.0f),
-        new(0.616f, 0.0f, 1.0f),
-        new(0.6f, 0.3f, 0.0f)
+        new(0.35f, 0.67f, 1f),
+        new(1f, 0.71f, 0.10f),
+        new(0.46f, 0.88f, 0.60f),
+        new(1f, 0.47f, 0.70f),
+        new(0.71f, 0.58f, 1f),
+        new(1f, 0.50f, 0.33f),
+        new(0.38f, 0.90f, 0.90f),
+        new(0.96f, 0.90f, 0.42f),
+        new(0.88f, 0.90f, 0.96f)
     };
 
     private readonly List<Track> _tracks = new();
@@ -121,8 +122,7 @@ public class SearchPanelController : MonoBehaviour
     {
         _list = new PagedList<Satellite>(contentParent, rowPrefab, firstPageButton, prevPageButton, nextPageButton,
             lastPageButton, pageLabel, foundSatText,
-            satellite => (satellite.Label, GameText.Number(satellite.OrbitPropagator.Orbit.Perigee, "F0") + " km"),
-            OnItemSelected);
+            Describe, OnItemSelected);
 
         satelliteManager.OnSatellitesLoaded += OnSatellitesLoaded;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
@@ -154,6 +154,19 @@ public class SearchPanelController : MonoBehaviour
     {
         satelliteManager.OnSatellitesLoaded -= OnSatellitesLoaded;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    private static ListRow Describe(Satellite satellite)
+    {
+        var orbit = satellite.OrbitPropagator.Orbit;
+        var orbitClass = OrbitClass.Of(orbit);
+        return new ListRow
+        {
+            Title = satellite.Tle.Name,
+            Detail = $"NORAD {satellite.NoradId} · {GameText.Number(orbit.Perigee, "N0")} km",
+            Badge = orbitClass.Code,
+            BadgeColor = orbitClass.Color
+        };
     }
 
     private void OnSatellitesLoaded(List<Satellite> satellites)
@@ -293,7 +306,8 @@ public class SearchPanelController : MonoBehaviour
         var orbit = satellite.OrbitPropagator.Orbit;
 
         OrbitToggle.SetIsOnWithoutNotify(satellite.orbit.ShouldCalculateOrbit);
-        nameValue.text = satellite.Label;
+        nameValue.text = satellite.Tle.Name;
+        orbitCard.Show(satellite);
         epochValue.text = orbit.Epoch.ToString("yyyy-MM-dd HH:mm:ss");
         inclinationValue.text = GameText.Number(orbit.Inclination.Degrees, "F4") + "°";
         raanValue.text = GameText.Number(orbit.AscendingNode.Degrees, "F4") + "°";
@@ -308,7 +322,7 @@ public class SearchPanelController : MonoBehaviour
         bStarValue.text = GameText.Number(orbit.BStar, "E2");
 
         bool famous = InfoKeys.TryGetValue(satellite.NoradId, out string key);
-        if (famous) famousInfoText.text = GameText.Get(key);
+        if (famous) famousInfoText.text = "<line-height=1.25em>" + GameText.Get(key);
         famousInfoPanel.SetActive(famous);
 
         infoPanel.SetActive(true);
@@ -332,7 +346,7 @@ public class SearchPanelController : MonoBehaviour
         var entry = Instantiate(SatelliteTrackPrefab, trackedLayoutGroup.transform);
         entry.name = satellite.Label;
         entry.GetComponentsInChildren<Image>().Single(child => child.CompareTag("Color")).color = color;
-        entry.GetComponentInChildren<TMP_Text>().text = satellite.Label;
+        entry.GetComponentInChildren<TMP_Text>().text = satellite.Tle.Name;
 
         _tracks.Add(new Track { Satellite = satellite, Entry = entry, Color = color });
         satellite.orbit.Show(color);

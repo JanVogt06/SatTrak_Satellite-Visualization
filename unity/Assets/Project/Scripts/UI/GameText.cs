@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine.Localization.Settings;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -25,6 +26,8 @@ public static class GameText
         string text = loading.Status == AsyncOperationStatus.Succeeded ? loading.Result : null;
         onLoaded(string.IsNullOrEmpty(text) ? key : text);
     }
+
+    public static string Digits(string text) => Regex.Replace(text, @"\d+", "<mspace=0.56em>$0</mspace>");
 
     public static string Number(double value, string format) => value.ToString(format, Culture);
 

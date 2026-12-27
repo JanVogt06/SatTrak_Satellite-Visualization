@@ -342,6 +342,66 @@ MonoBehaviour:
     m_Localized: Abstand
     m_Metadata:
       m_Items: []
+  - m_Id: 197350454805389312
+    m_Localized: Live
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972224
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972225
+    m_Localized: Andere Zeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972226
+    m_Localized: '{0} Satelliten'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972227
+    m_Localized: niedrige Bahn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972228
+    m_Localized: mittlere Bahn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972229
+    m_Localized: geosynchron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972230
+    m_Localized: hohe Bahn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972231
+    m_Localized: "H\xF6he"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972232
+    m_Localized: Geschwindigkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972233
+    m_Localized: "Position \xFCber"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972234
+    m_Localized: N
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972235
+    m_Localized: S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972236
+    m_Localized: O
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197350454817972237
+    m_Localized: W
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
