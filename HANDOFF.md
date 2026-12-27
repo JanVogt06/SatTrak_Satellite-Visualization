@@ -191,7 +191,7 @@ shapes below.
 - *Server.* nginx compresses the TLE file, 2.7 MB become 1 MB, and answers unknown paths with 404
   instead of the start page.
 
-About 210 MB below `ThirdParty/Skyboxes` and `Art/UI` are not referenced by any scene any more.
+`ThirdParty/Skyboxes` and the old icon packs in `Art/UI`, 232 MB, are gone; no scene used them.
 
 **New interface, December 2026.** Both scenes were laid out again on the existing objects.
 

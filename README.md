@@ -126,7 +126,6 @@ unity/
       DoubleSlider/           Altitude range slider
       SGP/                    SGP4 propagator port
       SimpleSpinner/          Loading spinner
-      Skyboxes/               Space skyboxes
   Packages/                   Unity Package Manager manifest and lock file
   ProjectSettings/
 ```
