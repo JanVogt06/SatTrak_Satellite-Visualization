@@ -16,6 +16,10 @@ Search more than 64 000 places. Add a region or country to narrow the list down,
 
 Switch between the two ways to move in a city. See the *Views* tab for the controls.
 
+## Groups
+
+Show or hide space stations, Starlink, navigation, weather satellites and more, and colour every satellite by its group. The number behind a group is how many satellites it has.
+
 ## Satellites, Day & night, Heatmap
 
 - **Satellites** shows or hides all satellites
