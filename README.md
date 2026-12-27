@@ -5,11 +5,13 @@ CelesTrak and propagated with an SGP4 implementation to place the full active ca
 around 16000 satellites, on a textured globe. It runs in the browser as a WebGL build served
 from a container.
 
+![Main menu](screenshots/menu-view.jpg)
+
 ![SatTrak](screenshots/main-view.jpg)
 
 ![Hubble with its orbit data](screenshots/satellites-view.jpg)
 
-![Denver with buildings from OpenStreetMap](screenshots/city-view.jpg)
+![Denver at night with streets and buildings from OpenStreetMap](screenshots/city-view.jpg)
 
 ![Terrain over the Colorado Front Range, 40 km up](screenshots/terrain-view.jpg)
 
@@ -137,6 +139,7 @@ unity/
 | `Satellites/SatelliteManager` | TLE download, satellite spawning, job scheduling |
 | `Satellites/Satellite` | Per-satellite state and orbital elements |
 | `Satellites/SatelliteOrbit` | Orbit path rendering |
+| `Satellites/OrbitClass` | Sorts orbits into LEO, MEO, GEO and HEO |
 | `Satellites/SatelliteModelController` | Loads and shows the full model up close |
 | `Satellites/SatelliteModelCatalog` | Picks the model for a satellite by its name |
 | `Satellites/SatelliteShapes` | Reads the simplified models |
@@ -153,7 +156,7 @@ unity/
 | `Geo/City/CityTiles` | Loads OpenStreetMap vector tiles and builds the city near the camera |
 | `Geo/City/VectorTile`, `Geo/City/Polygon` | Vector tile decoding and triangulation |
 | `Geo/City/BuildingMesh`, `Geo/City/GroundMesh` | Meshes for buildings, streets, water and parks |
-| `Geo/Atmosphere` | Sky and haze |
+| `Geo/Atmosphere` | Sky, haze and the glow around the globe |
 | `Geo/GlobeFlight` | Great circle camera flight |
 | `ViewModeController` | Transition between space and earth mode |
 | `FreeFlyCamera` | First person camera for earth mode |
@@ -168,18 +171,17 @@ unity/
 | `UI/SearchPanelController` | Satellite search, filter and tracking |
 | `UI/PagedList`, `UI/GameText` | Paged result lists, localized texts and numbers |
 | `UI/GameHudController` | Bottom bar, time panel, info card, FPS display |
-| `UI/SlidePanel`, `UI/HudButton` | Sliding panels, button states |
+| `UI/StatusBar` | Live state, simulated time and satellite count at the top |
+| `UI/OrbitCard`, `UI/OrbitDiagram` | Live height, speed and position, orbit drawn to scale |
+| `UI/SlidePanel`, `UI/HudButton`, `UI/VerticalGradient` | Sliding panels, button states, shading of panels |
 | `UI/PointerLockButton` | Pointer lock inside the click, needed by Safari |
 | `UI/HelpContentBuilder` | Renders the markdown help pages |
 | `UI/HelpPanelController` | Help panel visibility |
 | `UI/TabBarController` | Tab switching |
 | `UI/SatelliteLabelUI` | Satellite name labels |
 | `UI/SatelliteShowHide` | Satellite visibility toggle |
-| `UI/ISSQuickButton` | Jump to the ISS |
 | `UI/TooltipController` | Tooltips |
-| `UI/TOCButton` | Help table of contents entries |
 | `UI/HelpImageScaler` | Aspect ratio for help images |
-| `UI/ForceAspectRatio16x9` | Letterboxing |
 | `GeoNamesSearchFromJSON`, `CityDatabase`, `CitySearch` | City search over the GeoNames database |
 | `UI/PlaceLabel` | Name and region above the chosen city |
 | `LanguageSetting` | Saved language, the system language until one is chosen |
@@ -187,6 +189,7 @@ unity/
 | `SceneSwitcher` | Async scene loading with progress bar |
 | `MusicManager` | Background music playback |
 | `CrosshairSelector`, `CrosshairSettings`, `CustomCursor` | Crosshair and cursor customization |
+| `MenuGlobe` | Earth and orbits behind the main menu |
 | `MainMenuCameraMovement`, `MainMenuSatelliteSpawner`, `FlyingUIPhysics` | Main menu decoration |
 
 ## Data sources

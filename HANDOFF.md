@@ -15,7 +15,7 @@ The goal is to publish it as a WebGL build served from a container, installable 
 | --- | --- |
 | Unity | 6000.6.7f1 |
 | Runs in the editor | yes, no account or API key needed |
-| WebGL build | works, 26 MB first load, models stream on demand, 5 to 10 minutes on a warm library |
+| WebGL build | works, 21 MB first load, models stream on demand, 5 to 10 minutes on a warm library |
 | Container | rebuilt on Unity 6 and verified end to end through nginx, music cache rule included |
 | Release | every `v*` tag builds and publishes the image and the release; `v0.6.0` was the first with the city and satellite views |
 | Open blocker | none — the menu, the localization and the language switch all work in the browser |
@@ -193,12 +193,36 @@ shapes below.
 
 `ThirdParty/Skyboxes` and the old icon packs in `Art/UI`, 232 MB, are gone; no scene used them.
 
+**New look, December 2026.** The game now carries on what the loading page starts: thin word mark,
+blue glow on the horizon, orbits with a bright head.
+
+- *Sky.* `Art/Sky/Stars.shader` computes the stars, `SpaceSkybox.mat` uses it. They are kept small
+  and dim on purpose, brighter ones look like satellites. `Geo/Halo.shader` draws the glow around
+  the globe on the inside of a larger sphere; `Atmosphere` fades it in between the two heights of
+  `_haloHeight`. `plain_starfield_1.png` and `StarsBG.PNG` are no longer used.
+- *Menu.* `MenuGlobe` hangs below the camera, so the earth keeps its place while the stars turn. It
+  sets the shader globals that `Atmosphere` sets in the game. The light hangs below the camera too.
+- *Panels.* `VerticalGradient` shades the white shapes from top to bottom through the vertex
+  colours. `HudButton.marker` is switched on and off as an object now, with everything below it.
+- *Satellite card.* `OrbitCard` asks the propagator five times a second. `OrbitDiagram` draws the
+  ellipse from the elements at epoch, so the point drifts a little when the data is weeks old; the
+  numbers beside it do not. The colours of the orbit classes are in `OrbitClass`.
+- *Orbits.* `SatelliteOrbit` builds a ribbon and `OrbitLine.shader` widens it on the screen, so it is
+  as thin up close as from afar. It covers one revolution, three hours at least.
+- *Own canvases.* `StatusBar` and the satellite card have a nested canvas each. They change all the
+  time, and without it the whole interface was rebuilt every frame: 49 instead of 59 frames per
+  second.
+- *Digits.* `GameText.Digits` sets numbers in fixed width, otherwise the clock jumps every second.
+- *Thin font.* `LeagueSpartan-Thin SDF` lacks K, digits and more, `LeagueSpartan-ThinLatin SDF` is
+  its first fallback and fills the gaps.
+
 **New interface, December 2026.** Both scenes were laid out again on the existing objects.
 
 - *Look.* Everything is built from the white shapes and line icons in `Art/Interface`, drawn for
   this project and tinted on the `Image`. `panel` and `panel_line` are nine-sliced, the corner
   radius is 40 divided by `Pixels Per Unit Multiplier`. Colours: panel `0B101C`, text `EEF1F8`,
-  muted `9AA5BC`, accent `FFB400`.
+  muted `9AA5BC`, accent `FFB400`; panels run from `1A2540` to `080C18`, controls are tinted
+  `A9C4FF`.
 - *Behaviour.* `SlidePanel` moves and fades a panel, `HudButton` tints icon and label for the
   normal, selected and disabled state. They replace the animator controllers and the sprite and
   colour swaps that were spread over five scripts. The time panel stays active while closed,
