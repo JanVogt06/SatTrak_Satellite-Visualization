@@ -2,6 +2,8 @@
 
 The bar at the bottom holds everything you need. The arrow at its right end hides it, the small button that stays brings it back. Active entries are amber, greyed-out entries are not available in the current view.
 
+The display at the top shows the simulated time. It says **Live** while the simulation runs in real time, otherwise the speed or that the time was changed. Click it to open *Time & filter*.
+
 ## Find satellite
 
 Search by name or number, or filter the list by group. **Famous satellites** have their own detailed models and a description.

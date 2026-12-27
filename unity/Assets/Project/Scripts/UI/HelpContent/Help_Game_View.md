@@ -15,7 +15,8 @@
 
 Pick a satellite with **Find satellite** and the camera flies to it.
 
-- The card on the right lists its orbit data, well-known satellites also have a short description
+- The card on the right shows its current height, speed and position, and its orbit drawn to scale. Below are the orbit data, well-known satellites also have a short description
+- The coloured label names the kind of orbit: **LEO** below 2000 km, **MEO** in between, **GEO** one turn per day, **HEO** strongly elliptical or higher up
 - **Distance** moves the camera closer or further away
 - **Show orbit** draws its path. You can show several orbits at once, **Clear** in the list on the left removes them
 - The **i** explains every value, the arrow beside the card hides it
